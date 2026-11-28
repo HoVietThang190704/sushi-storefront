@@ -23,6 +23,8 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
+const emptySubscribe = () => () => {};
+
 interface ProductDetailViewProps {
   product: Product;
   relatedProducts: Product[];
@@ -34,11 +36,11 @@ export function ProductDetailView({
 }: ProductDetailViewProps) {
   const [quantity, setQuantity] = React.useState(1);
   const [isAdded, setIsAdded] = React.useState(false);
-  const [isMounted, setIsMounted] = React.useState(false);
-
-  React.useEffect(() => {
-    setIsMounted(true);
-  }, []);
+  const isMounted = React.useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   // Tự động đồng bộ dữ liệu món ăn theo thời gian thực khi Admin chỉnh sửa (tên, giá, kèm theo, mô tả)
   const { data: allProducts } = useProducts();
