@@ -25,17 +25,26 @@ import {
   Store,
   Truck,
   AlertCircle,
+  LogIn,
+  Sparkles,
+  BookMarked,
+  CheckCircle2,
 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useCartStore } from "@/lib/cart-store";
 import {
   formatPrice,
   createOrder,
+  type CustomerAddress,
 } from "@/lib/api";
 import {
+  queryKeys,
   useShippingLocations,
   useShippingFee,
   usePaymentConfig,
+  useCustomerAddresses,
 } from "@/hooks/use-queries";
+import { useAuth } from "@/hooks/use-auth";
 import { saveRecentOrder } from "@/lib/recent-orders";
 import { VIETNAM_PHONE_REGEX } from "@/config/site.config";
 import { SafeImage } from "@/components/ui/safe-image";
@@ -51,6 +60,7 @@ import { BranchSelectionModal } from "@/components/checkout/branch-selection-mod
 
 export function CheckoutView() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const isMounted = React.useSyncExternalStore(
     () => () => {},
     () => true,
@@ -59,21 +69,70 @@ export function CheckoutView() {
   const { items, clearCart, totalPrice } = useCartStore();
   const { customerOrderingEnabled, contactPhone, contactPhoneTel } =
     useStoreConfig();
+  const { customer, isAuthenticated, hasInitialized } = useAuth();
+  const { data: savedAddresses = [] } = useCustomerAddresses(isAuthenticated);
 
   const [step, setStep] = React.useState<1 | 2>(1);
   const [showMobileSummary, setShowMobileSummary] = React.useState(false);
 
-  // Form Fields
-  const [customerName, setCustomerName] = React.useState("");
-  const [customerPhone, setCustomerPhone] = React.useState("");
-  const [customerEmail, setCustomerEmail] = React.useState("");
-  const [streetAddress, setStreetAddress] = React.useState("");
-  const [selectedDistrict, setSelectedDistrict] = React.useState("");
-  const [selectedWard, setSelectedWard] = React.useState("");
+  // Sổ địa chỉ đã lưu của thành viên
+  const [selectedSavedAddressId, setSelectedSavedAddressId] = React.useState<string | null>(null);
+  const [isAddressBookPickerOpen, setIsAddressBookPickerOpen] = React.useState(false);
+
+  // Form Fields (lưu dạng draft nullable để tự điền thông tin tài khoản nếu chưa nhập)
+  const [draftCustomerName, setDraftCustomerName] = React.useState<string | null>(null);
+  const [draftCustomerPhone, setDraftCustomerPhone] = React.useState<string | null>(null);
+  const [draftCustomerEmail, setDraftCustomerEmail] = React.useState<string | null>(null);
+  const [draftStreetAddress, setDraftStreetAddress] = React.useState<string | null>(null);
+  const [draftDistrict, setDraftDistrict] = React.useState<string | null>(null);
+  const [draftWard, setDraftWard] = React.useState<string | null>(null);
   const [selectedBranchId, setSelectedBranchId] = React.useState<string>("");
   const [note, setNote] = React.useState("");
   const [paymentMethod, setPaymentMethod] = React.useState<"CASH" | "VIETQR">("CASH");
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+
+  const defaultSavedAddress = React.useMemo(() => {
+    if (!savedAddresses.length) return null;
+    return savedAddresses.find((addr) => addr.isDefault) || savedAddresses[0];
+  }, [savedAddresses]);
+
+  const activeSavedAddress = React.useMemo(() => {
+    if (!savedAddresses.length) return null;
+    if (selectedSavedAddressId) {
+      return (
+        savedAddresses.find((addr) => addr.id === selectedSavedAddressId) ||
+        defaultSavedAddress
+      );
+    }
+    return defaultSavedAddress;
+  }, [savedAddresses, selectedSavedAddressId, defaultSavedAddress]);
+
+  const customerName =
+    draftCustomerName ??
+    activeSavedAddress?.recipientName ??
+    customer?.fullName ??
+    "";
+  const customerPhone =
+    draftCustomerPhone ??
+    activeSavedAddress?.recipientPhone ??
+    customer?.phone ??
+    "";
+  const customerEmail = draftCustomerEmail ?? customer?.email ?? "";
+  const streetAddress = draftStreetAddress ?? activeSavedAddress?.address ?? "";
+  const selectedWard = draftWard ?? activeSavedAddress?.ward ?? "";
+  const selectedDistrict = draftDistrict ?? activeSavedAddress?.district ?? "";
+
+  const handleSelectSavedAddress = (addr: CustomerAddress) => {
+    setSelectedSavedAddressId(addr.id);
+    setDraftCustomerName(addr.recipientName);
+    setDraftCustomerPhone(addr.recipientPhone);
+    setDraftStreetAddress(addr.address);
+    setDraftWard(addr.ward);
+    setDraftDistrict(addr.district);
+    setSelectedBranchId("");
+    setIsAddressBookPickerOpen(false);
+    toast.success(`Đã áp dụng địa chỉ "${addr.label}".`);
+  };
 
   const { data: paymentConfig = null } = usePaymentConfig();
 
@@ -272,6 +331,9 @@ export function CheckoutView() {
       });
 
       clearCart();
+      if (isAuthenticated) {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.myOrders });
+      }
       toast.success("Đặt hàng giao tận nơi thành công!");
 
       const orderCode = res.order.code || res.order.orderCode || "ORD-SUCCESS";
@@ -522,6 +584,117 @@ export function CheckoutView() {
                     </Badge>
                   </div>
 
+                  {/* Gợi ý đăng nhập cho Khách (không bắt buộc) hoặc Sổ địa chỉ của tôi */}
+                  {isAuthenticated && customer ? (
+                    <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 sm:p-3.5 space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Sparkles className="size-4 text-primary shrink-0" />
+                          <p className="text-xs text-foreground truncate">
+                            Thành viên: <strong className="font-semibold">{customer.fullName}</strong>
+                          </p>
+                        </div>
+                        {savedAddresses.length > 0 ? (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setIsAddressBookPickerOpen((prev) => !prev)}
+                            className="h-7.5 px-2.5 text-xs font-semibold border-primary/30 text-primary hover:bg-primary/10 rounded-lg gap-1.5"
+                          >
+                            <BookMarked className="size-3.5" />
+                            <span>Sổ địa chỉ của tôi ({savedAddresses.length})</span>
+                            <ChevronDown
+                              className={cn(
+                                "size-3.5 transition-transform",
+                                isAddressBookPickerOpen && "rotate-180"
+                              )}
+                            />
+                          </Button>
+                        ) : (
+                          <Link
+                            href="/account?tab=addresses"
+                            className="text-xs font-medium text-primary hover:underline underline-offset-4"
+                          >
+                            + Lưu vào sổ địa chỉ
+                          </Link>
+                        )}
+                      </div>
+
+                      {isAddressBookPickerOpen && savedAddresses.length > 0 && (
+                        <div className="space-y-1.5 pt-1 border-t border-primary/15">
+                          {savedAddresses.map((addr) => {
+                            const isSelected = activeSavedAddress?.id === addr.id;
+                            return (
+                              <button
+                                key={addr.id}
+                                type="button"
+                                onClick={() => handleSelectSavedAddress(addr)}
+                                className={cn(
+                                  "w-full text-left rounded-lg border p-2.5 transition-colors flex items-start justify-between gap-2.5",
+                                  isSelected
+                                    ? "border-primary bg-background shadow-2xs"
+                                    : "border-border/70 bg-background/80 hover:border-primary/40 hover:bg-background"
+                                )}
+                              >
+                                <div className="min-w-0 space-y-0.5">
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <span className="text-xs font-semibold text-foreground">
+                                      {addr.label}
+                                    </span>
+                                    {addr.isDefault && (
+                                      <Badge
+                                        variant="secondary"
+                                        className="bg-primary/10 text-primary border border-primary/20 text-[10px] px-1.5 py-0"
+                                      >
+                                        Mặc định
+                                      </Badge>
+                                    )}
+                                  </div>
+                                  <p className="text-[11px] font-medium text-foreground/90">
+                                    {addr.recipientName} • {addr.recipientPhone}
+                                  </p>
+                                  <p className="text-[11px] text-muted-foreground truncate">
+                                    {[addr.address, addr.ward, addr.district]
+                                      .filter(Boolean)
+                                      .join(", ")}
+                                  </p>
+                                </div>
+                                {isSelected && (
+                                  <CheckCircle2 className="size-4 text-primary shrink-0 mt-0.5" />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  ) : hasInitialized ? (
+                    <div className="rounded-lg border border-border/80 border-l-2 border-l-primary/70 bg-muted/25 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        Bạn có tài khoản thành viên? Đăng nhập để chọn nhanh sổ địa chỉ — hoặc điền trực tiếp bên dưới như{" "}
+                        <span className="font-semibold text-foreground">Khách vãng lai</span>.{" "}
+                        <Link
+                          href="/account?mode=register&redirect=/checkout"
+                          className="font-medium text-primary underline-offset-4 hover:underline"
+                        >
+                          Tạo tài khoản
+                        </Link>
+                      </p>
+                      <Button
+                        asChild
+                        variant="outline"
+                        size="sm"
+                        className="h-8 px-3.5 text-xs font-semibold rounded-full border-primary/30 text-primary hover:bg-primary/10 shrink-0 self-start sm:self-auto"
+                      >
+                        <Link href="/account?mode=login&redirect=/checkout">
+                          <LogIn className="mr-1.5 size-3.5" />
+                          <span>Đăng nhập</span>
+                        </Link>
+                      </Button>
+                    </div>
+                  ) : null}
+
                   {/* Họ tên và SĐT */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                     <div className="space-y-1.5">
@@ -535,7 +708,7 @@ export function CheckoutView() {
                         required
                         placeholder="Nguyễn Văn A"
                         value={customerName}
-                        onChange={(e) => setCustomerName(e.target.value)}
+                        onChange={(e) => setDraftCustomerName(e.target.value)}
                         className="rounded-xl h-11 text-base sm:text-sm"
                       />
                     </div>
@@ -551,7 +724,7 @@ export function CheckoutView() {
                         required
                         placeholder="0912 345 678"
                         value={customerPhone}
-                        onChange={(e) => setCustomerPhone(e.target.value)}
+                        onChange={(e) => setDraftCustomerPhone(e.target.value)}
                         className="rounded-xl h-11 text-base sm:text-sm"
                       />
                     </div>
@@ -704,7 +877,7 @@ export function CheckoutView() {
                       required
                       placeholder="Ví dụ: 123/4 Nguyễn Trãi, Chung cư Flora, Tầng 5"
                       value={streetAddress}
-                      onChange={(e) => setStreetAddress(e.target.value)}
+                      onChange={(e) => setDraftStreetAddress(e.target.value)}
                       className="rounded-xl h-11 text-base sm:text-sm"
                     />
                   </div>
@@ -718,7 +891,7 @@ export function CheckoutView() {
                       type="email"
                       placeholder="email@example.com"
                       value={customerEmail}
-                      onChange={(e) => setCustomerEmail(e.target.value)}
+                      onChange={(e) => setDraftCustomerEmail(e.target.value)}
                       className="rounded-xl h-11 text-base sm:text-sm"
                     />
                   </div>
@@ -1090,8 +1263,8 @@ export function CheckoutView() {
         locations={locations}
         selectedWard={selectedWard}
         onSelectWard={(ward, district) => {
-          setSelectedWard(ward);
-          setSelectedDistrict(district);
+          setDraftWard(ward);
+          setDraftDistrict(district);
           setSelectedBranchId("");
         }}
       />

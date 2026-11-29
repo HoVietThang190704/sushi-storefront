@@ -246,3 +246,92 @@ export interface StoreConfig {
   culinaryNews?: CulinaryNewsConfigItem[] | null;
   footerConfig?: FooterConfig | null;
 }
+
+export interface CustomerProfile {
+  id: string;
+  email: string;
+  fullName: string;
+  phone?: string | null;
+  role: string;
+  branchId?: string | null;
+  createdAt?: string;
+}
+
+export interface CustomerAuthResponse {
+  user: CustomerProfile;
+  tokens?: {
+    accessToken: string;
+    refreshToken: string;
+  };
+}
+
+export interface LoginCustomerPayload {
+  email: string;
+  password: string;
+}
+
+export interface RegisterCustomerPayload {
+  fullName: string;
+  email: string;
+  phone: string;
+  password: string;
+}
+
+export interface UpdateCustomerProfilePayload {
+  fullName: string;
+  phone: string;
+}
+
+export interface ChangeCustomerPasswordPayload {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface CustomerAddress {
+  id: string;
+  label: string;
+  recipientName: string;
+  recipientPhone: string;
+  address: string;
+  ward: string;
+  district: string;
+  province?: string;
+  isDefault: boolean;
+  createdAt?: string;
+}
+
+export interface CustomerAddressPayload {
+  label: string;
+  recipientName: string;
+  recipientPhone: string;
+  address: string;
+  ward: string;
+  district: string;
+  province?: string;
+  isDefault?: boolean;
+}
+
+export interface CustomerOrderItem {
+  id: string;
+  code: string;
+  orderCode?: string;
+  status: string;
+  paymentStatus: string;
+  paymentMethod?: string;
+  totalAmount: string | number;
+  shippingFee?: string | number;
+  customerName?: string;
+  customerPhone?: string;
+  address?: string | null;
+  ward?: string | null;
+  district?: string | null;
+  trackingToken?: string | null;
+  createdAt: string;
+  items?: Array<{
+    id: string;
+    productName: string;
+    unitPrice: string | number;
+    quantity: number;
+    subtotal: string | number;
+  }>;
+}

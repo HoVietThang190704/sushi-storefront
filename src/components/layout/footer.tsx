@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Phone, MapPin, Clock } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/use-auth";
 import { useStoreConfig } from "@/hooks/use-store-config";
 import { getJapanesePatternDataUri } from "@/lib/japanese-patterns";
 
@@ -26,6 +27,7 @@ const DEFAULT_FOOTER_CONFIG = {
 
 export function Footer() {
   const pathname = usePathname();
+  const { isAuthenticated } = useAuth();
   const { contactPhone, contactPhoneTel, footerConfig: remoteFooter } =
     useStoreConfig();
 
@@ -36,13 +38,23 @@ export function Footer() {
     () => false
   );
 
+  // Ẩn hoàn toàn Footer trên cả Mobile và Desktop khi đang ở giao diện đăng nhập / đăng ký / quên mật khẩu
+  const isAuthScreen =
+    (pathname === "/account" ||
+      pathname?.startsWith("/account/") ||
+      pathname === "/login" ||
+      pathname === "/register") &&
+    !isAuthenticated;
+
   const isMinimalMobile =
     pathname === "/cart" ||
     pathname === "/checkout" ||
     pathname === "/order-success" ||
     pathname === "/menu" ||
     pathname?.startsWith("/menu/") ||
-    pathname === "/track-order";
+    pathname === "/track-order" ||
+    pathname === "/account" ||
+    pathname?.startsWith("/account/");
 
   const activeFooter = React.useMemo(() => {
     if (!isMounted || !remoteFooter) {
@@ -89,6 +101,10 @@ export function Footer() {
   const hasCustomImage =
     activeFooter.patternPreset === "custom" &&
     Boolean(activeFooter.customBgImageUrl);
+
+  if (isAuthScreen) {
+    return null;
+  }
 
   return (
     <footer

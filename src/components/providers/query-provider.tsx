@@ -3,6 +3,12 @@
 import * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StoreConfigRealtime } from "./store-config-realtime";
+import { useAuth } from "@/hooks/use-auth";
+
+function AuthSessionBootstrap() {
+  useAuth();
+  return null;
+}
 
 interface QueryProviderProps {
   children: React.ReactNode;
@@ -33,6 +39,7 @@ export function QueryProvider({ children }: QueryProviderProps) {
   return (
     <QueryClientProvider client={queryClient}>
       <StoreConfigRealtime />
+      <AuthSessionBootstrap />
       {children}
     </QueryClientProvider>
   );

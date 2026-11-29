@@ -15,6 +15,9 @@ import {
   Package,
   Sun,
   Moon,
+  User,
+  UserCheck,
+  ChevronRight,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -32,6 +35,7 @@ import {
 import { useCartStore } from "@/lib/cart-store";
 import { useRecentOrders } from "@/lib/recent-orders";
 import { useStoreConfig } from "@/hooks/use-store-config";
+import { useAuth } from "@/hooks/use-auth";
 import { useScrollDirection } from "@/hooks/use-scroll-direction";
 import { cn } from "@/lib/utils";
 
@@ -61,6 +65,7 @@ export function Header() {
 
   const totalItems = useCartStore((state) => state.totalItems());
   const recentOrders = useRecentOrders();
+  const { customer, isAuthenticated } = useAuth();
   const { theme, setTheme, resolvedTheme } = useTheme();
   const currentTheme = isMounted ? (theme === "system" ? resolvedTheme : theme) : "dark";
 
@@ -71,6 +76,14 @@ export function Header() {
     setIsSearchOpen(false);
   };
 
+  // Ẩn hoàn toàn Header trên cả Mobile và Desktop khi đang ở giao diện đăng nhập / đăng ký / quên mật khẩu
+  const isAuthScreen =
+    (pathname === "/account" ||
+      pathname?.startsWith("/account/") ||
+      pathname === "/login" ||
+      pathname === "/register") &&
+    !isAuthenticated;
+
   const isMinimalMobile =
     pathname === "/cart" ||
     pathname === "/checkout" ||
@@ -80,6 +93,10 @@ export function Header() {
   // Theo dõi hướng cuộn trang để tự động ẩn Header khi cuộn xuống và hiện lại khi cuộn lên trên mobile
   const isScrollVisible = useScrollDirection({ threshold: 12 });
   const shouldShowHeader = isScrollVisible || isSearchOpen || mobileMenuOpen;
+
+  if (isAuthScreen) {
+    return null;
+  }
 
   return (
     <header
@@ -252,9 +269,9 @@ export function Header() {
               </SheetTrigger>
               <SheetContent
                 side="left"
-                className="w-[82vw] max-w-xs p-0 flex flex-col justify-between"
+                className="w-[82vw] max-w-xs p-0 flex flex-col justify-between overflow-y-auto"
               >
-                {/* Phần đầu Drawer: Logo + Danh sách điều hướng */}
+                {/* Phần đầu Drawer: Logo + Thẻ Tài khoản nhanh + Danh sách điều hướng */}
                 <div className="p-5">
                   <SheetHeader className="p-0 text-left">
                     <div className="flex items-center justify-between pb-4 pr-6 border-b border-border/70">
@@ -274,7 +291,76 @@ export function Header() {
                     </div>
                   </SheetHeader>
 
-                  <nav className="mt-5 flex flex-col gap-1">
+                  {/* Truy cập nhanh Tài khoản thành viên */}
+                  <div className="mt-4">
+                    {isMounted && isAuthenticated && customer ? (
+                      <Link
+                        href="/account"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={cn(
+                          "flex items-center justify-between gap-3 rounded-lg border p-3 transition-colors group",
+                          pathname.startsWith("/account")
+                            ? "border-primary/40 bg-primary/10"
+                            : "border-border/80 bg-muted/35 hover:border-primary/40 hover:bg-muted/60"
+                        )}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
+                            <UserCheck className="size-4.5" />
+                            <span
+                              aria-hidden="true"
+                              className="absolute right-0 bottom-0 size-2.5 rounded-full bg-emerald-500 ring-2 ring-card"
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <p className="truncate text-sm font-semibold text-foreground">
+                                {customer.fullName}
+                              </p>
+                              <Badge
+                                variant="secondary"
+                                className="shrink-0 bg-primary/10 text-primary border border-primary/20 text-[9px] px-1.5 py-0 font-semibold"
+                              >
+                                Thành viên
+                              </Badge>
+                            </div>
+                            <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                              {customer.email}
+                            </p>
+                          </div>
+                        </div>
+                        <ChevronRight className="size-4 shrink-0 text-muted-foreground group-hover:text-primary transition-transform group-hover:translate-x-0.5" />
+                      </Link>
+                    ) : (
+                      <Link
+                        href="/account?mode=login"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={cn(
+                          "flex items-center justify-between gap-3 rounded-lg border border-l-2 border-l-primary/70 p-3 transition-colors group",
+                          pathname.startsWith("/account")
+                            ? "border-primary/50 bg-primary/10"
+                            : "border-border/80 bg-muted/25 hover:bg-muted/50"
+                        )}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="flex size-9.5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
+                            <User className="size-4.5" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-semibold text-foreground">
+                              Đăng nhập / Tạo tài khoản
+                            </p>
+                            <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                              Lưu địa chỉ &amp; xem lịch sử đơn hàng
+                            </p>
+                          </div>
+                        </div>
+                        <ChevronRight className="size-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
+                      </Link>
+                    )}
+                  </div>
+
+                  <nav className="mt-4 flex flex-col gap-1">
                     {NAV_ITEMS.map((item) => {
                       const Icon = item.icon;
                       const isActive =
