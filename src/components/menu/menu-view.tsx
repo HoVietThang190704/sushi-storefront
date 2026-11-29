@@ -26,6 +26,7 @@ import {
   Phone,
 } from "lucide-react";
 import { useStoreConfig } from "@/hooks/use-store-config";
+import { useDraggableScroll } from "@/hooks/use-draggable-scroll";
 import {
   MenuCartSidebar,
   MenuMobileCartBar,
@@ -98,6 +99,24 @@ export function MenuView() {
   const cartItems = useCartStore((state) => state.items);
   const addItem = useCartStore((state) => state.addItem);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
+
+  // Hỗ trợ kéo thả chuột (drag-to-scroll) và cuộn ngang trên Desktop
+  const {
+    ref: categoryScrollRef,
+    isDragging: isDraggingCategories,
+    canScrollLeft: canScrollCategoriesLeft,
+    canScrollRight: canScrollCategoriesRight,
+    scrollBy: scrollCategoriesBy,
+    onMouseDown: onCategoryMouseDown,
+    onMouseMove: onCategoryMouseMove,
+    onMouseUp: onCategoryMouseUp,
+    onClickCapture: onCategoryClickCapture,
+    checkScrollability: checkCategoryScrollability,
+  } = useDraggableScroll<HTMLDivElement>({ enableWheel: true, wheelFactor: 1 });
+
+  React.useEffect(() => {
+    checkCategoryScrollability();
+  }, [categories, products, checkCategoryScrollability]);
 
   const cartQuantityMap = React.useMemo(() => {
     const map = new Map<string, number>();
@@ -215,6 +234,20 @@ export function MenuView() {
     }
     const newQuery = params.toString();
     router.replace(`/menu${newQuery ? `?${newQuery}` : ""}`, { scroll: false });
+
+    // Cuộn nhẹ pill được chọn vào tầm nhìn nếu đang bị tràn khuất
+    if (categoryScrollRef.current) {
+      const activeBtn = categoryScrollRef.current.querySelector(
+        `[data-category-id="${catId ?? "all"}"]`
+      ) as HTMLElement | null;
+      if (activeBtn) {
+        activeBtn.scrollIntoView({
+          behavior: "smooth",
+          inline: "nearest",
+          block: "nearest",
+        });
+      }
+    }
   };
 
   const handleClearFilters = () => {
@@ -296,55 +329,97 @@ export function MenuView() {
         <div className="lg:grid lg:grid-cols-12 lg:gap-8 items-start">
           {/* ==================== CỘT TRÁI: LỌC DANH MỤC, LƯỚI MÓN & PHÂN TRANG ==================== */}
           <div className="lg:col-span-8 min-w-0">
-            {/* ==================== THANH LỌC DANH MỤC (STICKY PILLS CUỘN NGANG) ==================== */}
+            {/* ==================== THANH LỌC DANH MỤC (STICKY PILLS CUỘN NGANG & KÉO CHUỘT DESKTOP) ==================== */}
             <div className="sticky top-0 sm:top-20 z-30 -mx-4 px-4 sm:mx-0 sm:px-0 bg-background/95 backdrop-blur-md border-b border-border/50 py-2.5">
-              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-                <Button
-                  size="sm"
-                  variant={selectedCategoryId === null ? "default" : "secondary"}
-                  onClick={() => handleCategorySelect(null)}
-                  className="rounded-full text-xs font-semibold px-4 shrink-0 transition-all shadow-2xs border border-transparent hover:border-border/60"
-                >
-                  <span>Tất cả món</span>
-                  {!isLoading && (
-                    <span
-                      className={`ml-1.5 rounded-full px-1.5 py-0.2 text-[10px] ${
-                        selectedCategoryId === null
-                          ? "bg-primary-foreground/20 text-primary-foreground"
-                          : "bg-muted-foreground/15 text-muted-foreground"
-                      }`}
+              <div className="relative group">
+                {/* Nút lướt sang trái trên Desktop */}
+                {canScrollCategoriesLeft && (
+                  <div className="hidden sm:flex absolute left-0 top-0 bottom-0 z-20 items-center bg-gradient-to-r from-background via-background/95 to-transparent pr-4 pointer-events-none">
+                    <button
+                      type="button"
+                      onClick={() => scrollCategoriesBy(-240)}
+                      className="size-7 flex items-center justify-center rounded-full bg-secondary/90 text-foreground hover:bg-primary hover:text-primary-foreground shadow-md border border-border/60 transition-all cursor-pointer pointer-events-auto"
+                      aria-label="Cuộn sang trái"
                     >
-                      {products.length}
-                    </span>
-                  )}
-                </Button>
+                      <ChevronLeft className="size-4" />
+                    </button>
+                  </div>
+                )}
 
-                {categories.map((cat) => {
-                  const isSelected = selectedCategoryId === cat.id;
-                  const count = products.filter((p) => p.categoryId === cat.id).length;
-                  return (
-                    <Button
-                      key={cat.id}
-                      size="sm"
-                      variant={isSelected ? "default" : "secondary"}
-                      onClick={() => handleCategorySelect(cat.id)}
-                      className="rounded-full text-xs font-semibold px-4 shrink-0 transition-all shadow-2xs border border-transparent hover:border-border/60"
+                {/* Container danh mục: hỗ trợ kéo chuột (drag-to-scroll), con lăn chuột và vuốt cảm ứng */}
+                <div
+                  ref={categoryScrollRef}
+                  onMouseDown={onCategoryMouseDown}
+                  onMouseMove={onCategoryMouseMove}
+                  onMouseUp={onCategoryMouseUp}
+                  onClickCapture={onCategoryClickCapture}
+                  className={`flex items-center gap-2 overflow-x-auto no-scrollbar select-none py-0.5 ${
+                    isDraggingCategories ? "cursor-grabbing" : "cursor-grab"
+                  }`}
+                >
+                  <Button
+                    size="sm"
+                    variant={selectedCategoryId === null ? "default" : "secondary"}
+                    onClick={() => handleCategorySelect(null)}
+                    data-category-id="all"
+                    className="rounded-full text-xs font-semibold px-4 shrink-0 transition-all shadow-2xs border border-transparent hover:border-border/60 pointer-events-auto"
+                  >
+                    <span>Tất cả món</span>
+                    {!isLoading && (
+                      <span
+                        className={`ml-1.5 rounded-full px-1.5 py-0.2 text-[10px] ${
+                          selectedCategoryId === null
+                            ? "bg-primary-foreground/20 text-primary-foreground"
+                            : "bg-muted-foreground/15 text-muted-foreground"
+                        }`}
+                      >
+                        {products.length}
+                      </span>
+                    )}
+                  </Button>
+
+                  {categories.map((cat) => {
+                    const isSelected = selectedCategoryId === cat.id;
+                    const count = products.filter((p) => p.categoryId === cat.id).length;
+                    return (
+                      <Button
+                        key={cat.id}
+                        size="sm"
+                        variant={isSelected ? "default" : "secondary"}
+                        onClick={() => handleCategorySelect(cat.id)}
+                        data-category-id={cat.id}
+                        className="rounded-full text-xs font-semibold px-4 shrink-0 transition-all shadow-2xs border border-transparent hover:border-border/60 pointer-events-auto"
+                      >
+                        <span>{cat.name}</span>
+                        {count > 0 && (
+                          <span
+                            className={`ml-1.5 rounded-full px-1.5 py-0.2 text-[10px] ${
+                              isSelected
+                                ? "bg-primary-foreground/20 text-primary-foreground"
+                                : "bg-muted-foreground/15 text-muted-foreground"
+                            }`}
+                          >
+                            {count}
+                          </span>
+                        )}
+                      </Button>
+                    );
+                  })}
+                </div>
+
+                {/* Nút lướt sang phải trên Desktop */}
+                {canScrollCategoriesRight && (
+                  <div className="hidden sm:flex absolute right-0 top-0 bottom-0 z-20 items-center bg-gradient-to-l from-background via-background/95 to-transparent pl-4 pointer-events-none">
+                    <button
+                      type="button"
+                      onClick={() => scrollCategoriesBy(240)}
+                      className="size-7 flex items-center justify-center rounded-full bg-secondary/90 text-foreground hover:bg-primary hover:text-primary-foreground shadow-md border border-border/60 transition-all cursor-pointer pointer-events-auto"
+                      aria-label="Cuộn sang phải"
                     >
-                      <span>{cat.name}</span>
-                      {count > 0 && (
-                        <span
-                          className={`ml-1.5 rounded-full px-1.5 py-0.2 text-[10px] ${
-                            isSelected
-                              ? "bg-primary-foreground/20 text-primary-foreground"
-                              : "bg-muted-foreground/15 text-muted-foreground"
-                          }`}
-                        >
-                          {count}
-                        </span>
-                      )}
-                    </Button>
-                  );
-                })}
+                      <ChevronRight className="size-4" />
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
 
