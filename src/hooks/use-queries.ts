@@ -8,12 +8,16 @@ import {
   calculateShippingFee,
   fetchPaymentConfig,
   trackOrder,
+  fetchCustomerAddresses,
+  fetchMyOrders,
   type Category,
   type Product,
   type WardLocationItem,
   type ShippingCalculationResult,
   type StorePaymentConfig,
   type TrackOrderResponse,
+  type CustomerAddress,
+  type CustomerOrderItem,
 } from "@/lib/api";
 
 // 1. Query Key Factory chuẩn hóa cho toàn Storefront
@@ -25,6 +29,8 @@ export const queryKeys = {
     ["shipping", "calculate", district || "", ward || "", branchId || ""] as const,
   paymentConfig: ["orders", "payment-config"] as const,
   orderTracking: (code?: string, token?: string) => ["orders", "track", code, token] as const,
+  customerAddresses: ["customer", "addresses"] as const,
+  myOrders: ["customer", "my-orders"] as const,
 };
 
 // 2. Custom Hooks bọc TanStack Query cho Storefront
@@ -83,5 +89,23 @@ export function useTrackOrder(orderCode?: string, token?: string) {
     queryKey: queryKeys.orderTracking(orderCode, token),
     queryFn: () => (orderCode ? trackOrder(orderCode, token) : Promise.resolve(null)),
     enabled: Boolean(orderCode && orderCode.trim().length > 0 && orderCode !== "ORD-PENDING"),
+  });
+}
+
+export function useCustomerAddresses(enabled = true) {
+  return useQuery<CustomerAddress[]>({
+    queryKey: queryKeys.customerAddresses,
+    queryFn: fetchCustomerAddresses,
+    enabled,
+    retry: false,
+  });
+}
+
+export function useMyOrders(enabled = true) {
+  return useQuery<CustomerOrderItem[]>({
+    queryKey: queryKeys.myOrders,
+    queryFn: fetchMyOrders,
+    enabled,
+    retry: false,
   });
 }

@@ -1,41 +1,26 @@
-export interface Category {
-  id: string;
-  name: string;
-  parentId: string | null;
-  children?: Category[];
-  _count?: {
-    products: number;
-  };
-}
+import type {
+  Category,
+  Product,
+  ApiResponse,
+  CreateOrderPayload,
+  WardLocationItem,
+  ShippingCalculationResult,
+  CreatedOrderResponse,
+  TrackOrderResponse,
+  StorePaymentConfig,
+  StoreConfig,
+  CustomerProfile,
+  CustomerAuthResponse,
+  LoginCustomerPayload,
+  RegisterCustomerPayload,
+  UpdateCustomerProfilePayload,
+  ChangeCustomerPasswordPayload,
+  CustomerAddress,
+  CustomerAddressPayload,
+  CustomerOrderItem,
+} from "@/types/api.types";
 
-export interface Product {
-  id: string;
-  sku: string;
-  slug?: string | null;
-  barcode?: string | null;
-  name: string;
-  type: "SINGLE" | "COMBO";
-  categoryId: string | null;
-  sellingPrice: string | number;
-  imageUrl?: string | null;
-  isActive: boolean;
-  category?: {
-    id: string;
-    name: string;
-  } | null;
-  comboItemsAsParent?: Array<{
-    quantity: string | number;
-    childProduct: Product;
-  }>;
-}
-
-export interface ApiResponse<T> {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: T;
-  timestamp?: string;
-}
+export type * from "@/types/api.types";
 
 function getBaseUrl(): string {
   if (typeof window !== "undefined") {
@@ -73,10 +58,295 @@ export function formatPrice(amount: number | string): string {
   }).format(num);
 }
 
+interface RawApiPayload {
+  success?: boolean;
+  data?: unknown;
+  message?: string | string[];
+  error?: {
+    code?: string;
+    message?: string | string[];
+  };
+}
+
+function extractApiErrorMessage(payload: unknown, fallback: string): string {
+  if (!payload || typeof payload !== "object") {
+    return fallback;
+  }
+  const obj = payload as RawApiPayload;
+  const errMsg = obj.error?.message;
+  if (Array.isArray(errMsg) && errMsg.length > 0) {
+    return errMsg.join("; ");
+  }
+  if (typeof errMsg === "string" && errMsg.trim()) {
+    return errMsg;
+  }
+  if (Array.isArray(obj.message) && obj.message.length > 0) {
+    return obj.message.join("; ");
+  }
+  if (typeof obj.message === "string" && obj.message.trim()) {
+    return obj.message;
+  }
+  return fallback;
+}
+
+function unwrapApiData<T>(payload: unknown): T {
+  if (
+    payload &&
+    typeof payload === "object" &&
+    "success" in payload &&
+    "data" in payload
+  ) {
+    return (payload as { data: T }).data;
+  }
+  return payload as T;
+}
+
+let isRefreshingSession = false;
+let refreshWaitQueue: Array<{
+  resolve: () => void;
+  reject: (err: unknown) => void;
+}> = [];
+
+function flushRefreshQueue(err: unknown = null) {
+  refreshWaitQueue.forEach((entry) => {
+    if (err) {
+      entry.reject(err);
+    } else {
+      entry.resolve();
+    }
+  });
+  refreshWaitQueue = [];
+}
+
+async function fetchAuthApi<T>(
+  path: string,
+  init: RequestInit = {},
+  isRetry = false
+): Promise<T> {
+  const baseUrl = getBaseUrl();
+  const url = `${baseUrl}${path.startsWith("/") ? path : `/${path}`}`;
+
+  const headers = new Headers(init.headers);
+  if (!headers.has("Content-Type") && init.body !== undefined) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  const res = await fetch(url, {
+    ...init,
+    credentials: "include",
+    headers,
+    cache: init.cache ?? "no-store",
+  });
+
+  if (
+    res.status === 401 &&
+    !isRetry &&
+    !path.includes("/api/auth/login") &&
+    !path.includes("/api/auth/register") &&
+    !path.includes("/api/auth/refresh") &&
+    !path.includes("/api/auth/logout")
+  ) {
+    if (isRefreshingSession) {
+      await new Promise<void>((resolve, reject) => {
+        refreshWaitQueue.push({ resolve, reject });
+      });
+      return fetchAuthApi<T>(path, init, true);
+    }
+
+    isRefreshingSession = true;
+    try {
+      const refreshRes = await fetch(`${baseUrl}/api/auth/refresh`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+      });
+
+      if (refreshRes.ok) {
+        flushRefreshQueue(null);
+        return fetchAuthApi<T>(path, init, true);
+      }
+
+      const expiredError = new Error("Phiên đăng nhập đã hết hạn");
+      flushRefreshQueue(expiredError);
+      throw expiredError;
+    } catch (err) {
+      flushRefreshQueue(err);
+      throw err;
+    } finally {
+      isRefreshingSession = false;
+    }
+  }
+
+  const payload = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error(
+      extractApiErrorMessage(payload, `Yêu cầu thất bại (${res.status})`)
+    );
+  }
+
+  return unwrapApiData<T>(payload);
+}
+
+interface RawCustomerAddress {
+  id: string;
+  label?: string | null;
+  recipientName?: string | null;
+  fullName?: string | null;
+  recipientPhone?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  streetAddress?: string | null;
+  ward?: string | null;
+  district?: string | null;
+  province?: string | null;
+  isDefault?: boolean | null;
+  createdAt?: string;
+}
+
+function normalizeCustomerAddress(raw: RawCustomerAddress): CustomerAddress {
+  return {
+    id: raw.id,
+    label: raw.label?.trim() || "Địa chỉ giao hàng",
+    recipientName: raw.recipientName?.trim() || raw.fullName?.trim() || "",
+    recipientPhone: raw.recipientPhone?.trim() || raw.phone?.trim() || "",
+    address: raw.address?.trim() || raw.streetAddress?.trim() || "",
+    ward: raw.ward?.trim() || "",
+    district: raw.district?.trim() || "",
+    province: raw.province?.trim() || "TP. Hồ Chí Minh",
+    isDefault: Boolean(raw.isDefault),
+    createdAt: raw.createdAt,
+  };
+}
+
+// =============================================================================
+// AUTHENTICATION & CUSTOMER ACCOUNT APIs
+// =============================================================================
+
+export async function loginCustomer(
+  payload: LoginCustomerPayload
+): Promise<CustomerAuthResponse> {
+  return fetchAuthApi<CustomerAuthResponse>("/api/auth/login", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function registerCustomer(
+  payload: RegisterCustomerPayload
+): Promise<CustomerProfile | CustomerAuthResponse> {
+  return fetchAuthApi<CustomerProfile | CustomerAuthResponse>(
+    "/api/auth/register",
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export async function logoutCustomer(): Promise<{ message: string }> {
+  return fetchAuthApi<{ message: string }>("/api/auth/logout", {
+    method: "POST",
+  });
+}
+
+export async function fetchCurrentCustomer(): Promise<CustomerProfile | null> {
+  try {
+    const profile = await fetchAuthApi<CustomerProfile>("/api/auth/me");
+    return profile ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function updateCustomerProfile(
+  payload: UpdateCustomerProfilePayload
+): Promise<CustomerProfile> {
+  return fetchAuthApi<CustomerProfile>("/api/auth/profile", {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function changeCustomerPassword(
+  payload: ChangeCustomerPasswordPayload
+): Promise<CustomerAuthResponse> {
+  return fetchAuthApi<CustomerAuthResponse>("/api/auth/change-password", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchCustomerAddresses(): Promise<CustomerAddress[]> {
+  const data = await fetchAuthApi<
+    RawCustomerAddress[] | { addresses?: RawCustomerAddress[]; items?: RawCustomerAddress[] }
+  >("/api/auth/addresses");
+
+  const list = Array.isArray(data)
+    ? data
+    : Array.isArray(data?.addresses)
+      ? data.addresses
+      : Array.isArray(data?.items)
+        ? data.items
+        : [];
+
+  return list.map(normalizeCustomerAddress);
+}
+
+export async function createCustomerAddress(
+  payload: CustomerAddressPayload
+): Promise<CustomerAddress> {
+  const created = await fetchAuthApi<RawCustomerAddress>("/api/auth/addresses", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  return normalizeCustomerAddress(created);
+}
+
+export async function updateCustomerAddress(
+  id: string,
+  payload: Partial<CustomerAddressPayload>
+): Promise<CustomerAddress> {
+  const updated = await fetchAuthApi<RawCustomerAddress>(
+    `/api/auth/addresses/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }
+  );
+  return normalizeCustomerAddress(updated);
+}
+
+export async function deleteCustomerAddress(id: string): Promise<void> {
+  await fetchAuthApi<unknown>(`/api/auth/addresses/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+}
+
+export async function fetchMyOrders(): Promise<CustomerOrderItem[]> {
+  const data = await fetchAuthApi<
+    CustomerOrderItem[] | { orders?: CustomerOrderItem[]; items?: CustomerOrderItem[] }
+  >("/api/orders/my-orders");
+
+  if (Array.isArray(data)) {
+    return data;
+  }
+  if (Array.isArray(data?.orders)) {
+    return data.orders;
+  }
+  if (Array.isArray(data?.items)) {
+    return data.items;
+  }
+  return [];
+}
+
+// =============================================================================
+// CATALOG, SHIPPING & ORDERING APIs
+// =============================================================================
+
 export async function fetchCategories(): Promise<Category[]> {
   const baseUrl = getBaseUrl();
   const res = await fetch(`${baseUrl}/api/catalog/categories`, {
-    next: { revalidate: 60 },
+    cache: "no-store",
   });
   if (!res.ok) {
     throw new Error(`Failed to fetch categories: ${res.statusText}`);
@@ -91,7 +361,7 @@ export async function fetchProducts(categoryId?: string): Promise<Product[]> {
     ? `/api/catalog/products?categoryId=${encodeURIComponent(categoryId)}`
     : "/api/catalog/products";
   const res = await fetch(`${baseUrl}${path}`, {
-    next: { revalidate: 60 },
+    cache: "no-store",
   });
   if (!res.ok) {
     throw new Error(`Failed to fetch products: ${res.statusText}`);
@@ -103,7 +373,7 @@ export async function fetchProducts(categoryId?: string): Promise<Product[]> {
 export async function fetchProductBySlug(slug: string): Promise<Product | null> {
   const baseUrl = getBaseUrl();
   const res = await fetch(`${baseUrl}/api/catalog/products/${encodeURIComponent(slug)}`, {
-    next: { revalidate: 60 },
+    cache: "no-store",
   });
   if (!res.ok) {
     if (res.status === 404) return null;
@@ -111,56 +381,6 @@ export async function fetchProductBySlug(slug: string): Promise<Product | null> 
   }
   const json: ApiResponse<Product> = await res.json();
   return json.data || null;
-}
-
-export interface CreateOrderPayload {
-  customerName: string;
-  customerPhone: string;
-  customerEmail?: string;
-  address?: string;
-  province?: string;
-  district?: string;
-  ward?: string;
-  note?: string;
-  branchId?: string;
-  paymentMethod?: string;
-  items: Array<{
-    productId: string;
-    quantity: number;
-  }>;
-}
-
-export interface WardLocationItem {
-  district: string;
-  ward: string;
-  wardCode?: string;
-  formerWards?: string;
-  isSupported: boolean;
-  defaultBranch?: {
-    id: string;
-    code: string;
-    name: string;
-    address: string;
-  };
-  supportedBranches: Array<{
-    id: string;
-    code: string;
-    name: string;
-    fee: number;
-    isDefault: boolean;
-  }>;
-}
-
-export interface ShippingCalculationResult {
-  district?: string;
-  ward: string;
-  fee: number;
-  branch: {
-    id: string;
-    code: string;
-    name: string;
-    address: string;
-  };
 }
 
 export async function fetchShippingLocations(): Promise<WardLocationItem[]> {
@@ -188,41 +408,13 @@ export async function calculateShippingFee(params: {
   if (params.branchId) search.set("branchId", params.branchId);
 
   const res = await fetch(`${baseUrl}/api/shipping/calculate?${search.toString()}`);
-  const json: ApiResponse<ShippingCalculationResult> = await res.json();
+  const json: unknown = await res.json().catch(() => null);
   if (!res.ok) {
-    throw new Error(json.message || "Không thể tính phí vận chuyển cho khu vực này");
+    throw new Error(
+      extractApiErrorMessage(json, "Không thể tính phí vận chuyển cho khu vực này")
+    );
   }
-  return json.data;
-}
-
-export interface CreatedOrderResponse {
-  order: {
-    id: string;
-    code: string;
-    orderCode?: string;
-    customerName: string;
-    customerPhone: string;
-    address?: string;
-    district?: string;
-    ward?: string;
-    shippingFee?: string | number;
-    totalAmount: string | number;
-    status: string;
-    paymentStatus: string;
-    paymentMethod?: string;
-    paymentQrUrl?: string | null;
-    paymentBankInfo?: string | null;
-    createdAt: string;
-    items?: Array<{
-      id: string;
-      productName: string;
-      quantity: number;
-      unitPrice: string | number;
-      subtotal: string | number;
-    }>;
-  };
-  trackingToken: string | null;
-  isDuplicate?: boolean;
+  return unwrapApiData<ShippingCalculationResult>(json);
 }
 
 export async function createOrder(
@@ -231,54 +423,20 @@ export async function createOrder(
   const baseUrl = getBaseUrl();
   const res = await fetch(`${baseUrl}/api/orders`, {
     method: "POST",
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
     },
     body: JSON.stringify(payload),
   });
 
-  const json: ApiResponse<CreatedOrderResponse> = await res.json();
+  const json: unknown = await res.json().catch(() => null);
   if (!res.ok) {
-    throw new Error(json.message || "Không thể tạo đơn hàng. Vui lòng thử lại.");
+    throw new Error(
+      extractApiErrorMessage(json, "Không thể tạo đơn hàng. Vui lòng thử lại.")
+    );
   }
-  return json.data;
-}
-
-export interface TrackOrderResponse {
-  id: string;
-  code: string;
-  orderCode?: string;
-  customerName: string;
-  customerPhone: string;
-  customerEmail?: string | null;
-  address?: string | null;
-  district?: string | null;
-  ward?: string | null;
-  note?: string | null;
-  status: string;
-  paymentStatus: string;
-  paymentMethod: string;
-  paymentQrUrl?: string | null;
-  paymentBankInfo?: string | null;
-  shippingFee?: string | number;
-  totalAmount: string | number;
-  createdAt: string;
-  canCancel?: boolean;
-  trackingTicket?: string;
-  items?: Array<{
-    id: string;
-    productName: string;
-    unitPrice: string | number;
-    quantity: number;
-    subtotal: string | number;
-  }>;
-  statusHistories?: Array<{
-    id: string;
-    fromStatus: string | null;
-    toStatus: string;
-    reason?: string | null;
-    createdAt: string;
-  }>;
+  return unwrapApiData<CreatedOrderResponse>(json);
 }
 
 export async function trackOrder(
@@ -295,13 +453,16 @@ export async function trackOrder(
     `${baseUrl}/api/orders/track?${searchParams.toString()}`,
     {
       cache: "no-store",
+      credentials: "include",
     }
   );
-  const json: ApiResponse<TrackOrderResponse> = await res.json();
+  const json: unknown = await res.json().catch(() => null);
   if (!res.ok) {
-    throw new Error(json.message || "Không tìm thấy thông tin đơn hàng.");
+    throw new Error(
+      extractApiErrorMessage(json, "Không tìm thấy thông tin đơn hàng.")
+    );
   }
-  return json.data;
+  return unwrapApiData<TrackOrderResponse>(json);
 }
 
 export async function cancelGuestOrder(
@@ -312,34 +473,18 @@ export async function cancelGuestOrder(
   const baseUrl = getBaseUrl();
   const res = await fetch(`${baseUrl}/api/orders/${encodeURIComponent(code)}/cancel`, {
     method: "POST",
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ token, reason }),
   });
 
-  const json: ApiResponse<unknown> = await res.json();
+  const json: unknown = await res.json().catch(() => null);
   if (!res.ok) {
-    throw new Error(json.message || "Không thể hủy đơn hàng.");
+    throw new Error(extractApiErrorMessage(json, "Không thể hủy đơn hàng."));
   }
   return { success: true };
-}
-
-export interface StorePaymentConfig {
-  bankName?: string | null;
-  accountNumber?: string | null;
-  accountHolder?: string | null;
-  qrImageUrl?: string | null;
-  transferSyntax?: string | null;
-  note?: string | null;
-  isActive: boolean;
-}
-
-export interface StoreConfig {
-  id?: string;
-  key?: string;
-  customerOrderingEnabled: boolean;
-  contactPhone: string;
 }
 
 export async function fetchPaymentConfig(): Promise<StorePaymentConfig | null> {

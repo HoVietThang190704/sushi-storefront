@@ -3,9 +3,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, UtensilsCrossed, Package, ShoppingBag, Phone } from "lucide-react";
+import { Home, UtensilsCrossed, Package, User } from "lucide-react";
 import { useCartStore } from "@/lib/cart-store";
-import { useStoreConfig } from "@/hooks/use-store-config";
+import { useAuth } from "@/hooks/use-auth";
 import { useScrollDirection } from "@/hooks/use-scroll-direction";
 import { cn } from "@/lib/utils";
 
@@ -13,13 +13,13 @@ interface NavTab {
   label: string;
   href: string;
   icon: React.ComponentType<{ className?: string }>;
-  badge?: boolean;
+  authStatus?: boolean;
 }
 
 export function BottomNav() {
   const pathname = usePathname();
   const isVisible = useScrollDirection({ threshold: 12 });
-  const { customerOrderingEnabled, contactPhoneTel } = useStoreConfig();
+  const { isAuthenticated } = useAuth();
 
   // Tránh hydration mismatch bằng useSyncExternalStore
   const isMounted = React.useSyncExternalStore(
@@ -35,20 +35,19 @@ export function BottomNav() {
       { label: "Trang chủ", href: "/", icon: Home },
       { label: "Thực đơn", href: "/menu", icon: UtensilsCrossed },
       { label: "Đơn mua", href: "/track-order", icon: Package },
-      customerOrderingEnabled
-        ? { label: "Giỏ hàng", href: "/cart", icon: ShoppingBag, badge: true }
-        : { label: "Gọi món", href: `tel:${contactPhoneTel}`, icon: Phone },
+      { label: "Tài khoản", href: "/account", icon: User, authStatus: true },
     ],
-    [customerOrderingEnabled, contactPhoneTel]
+    []
   );
 
-  // Ẩn thanh BottomNav trên các màn hình thanh toán, chi tiết món hoặc giỏ hàng có món
-  // để nhường không gian cho các nút CTA hành động quan trọng (Thanh toán / Thêm vào giỏ)
+  // Ẩn thanh BottomNav trên các màn hình thanh toán, chi tiết món, giỏ hàng có món
+  // hoặc màn hình xác thực /account khi chưa đăng nhập để tối ưu trải nghiệm app di động
   const isMinimalFlow =
     pathname === "/checkout" ||
     pathname === "/order-success" ||
     (pathname === "/cart" && isMounted && totalItems > 0) ||
-    (pathname.startsWith("/menu/") && pathname !== "/menu");
+    (pathname.startsWith("/menu/") && pathname !== "/menu") ||
+    (isMounted && pathname === "/account" && !isAuthenticated);
 
   if (isMinimalFlow) {
     return null;
@@ -74,7 +73,11 @@ export function BottomNav() {
           const isActive =
             tab.href === "/"
               ? pathname === "/"
-              : pathname.startsWith(tab.href);
+              : tab.href === "/account"
+                ? pathname.startsWith("/account") ||
+                  pathname.startsWith("/login") ||
+                  pathname.startsWith("/register")
+                : pathname.startsWith(tab.href);
 
           return (
             <Link
@@ -95,11 +98,12 @@ export function BottomNav() {
                   )}
                 />
 
-                {/* Badge số lượng món trong giỏ hàng */}
-                {tab.badge && isMounted && totalItems > 0 && (
-                  <span className="absolute -top-1 -right-2.5 flex size-4.5 min-w-4.5 items-center justify-center rounded-full bg-primary text-primary-foreground text-[10px] font-bold px-1 animate-in zoom-in-75 duration-150">
-                    {totalItems > 99 ? "99+" : totalItems}
-                  </span>
+                {/* Chấm tròn tinh tế báo hiệu khách hàng đã đăng nhập */}
+                {tab.authStatus && isMounted && isAuthenticated && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-0.5 -right-1.5 size-2 rounded-full bg-emerald-500 ring-2 ring-background animate-in zoom-in-75 duration-150"
+                  />
                 )}
               </div>
 
