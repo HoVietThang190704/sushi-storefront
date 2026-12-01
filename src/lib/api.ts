@@ -34,7 +34,9 @@ export function getRealtimeSocketUrl(): string {
     process.env.NEXT_PUBLIC_SOCKET_URL ||
     process.env.NEXT_PUBLIC_API_URL ||
     (typeof window !== "undefined"
-      ? `${window.location.protocol}//${window.location.hostname}:3000`
+      ? window.location.port
+        ? `${window.location.protocol}//${window.location.hostname}:3000`
+        : window.location.origin
       : "http://localhost:3000");
   return rawUrl.replace(/\/+$/, "");
 }
