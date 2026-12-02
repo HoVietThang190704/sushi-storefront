@@ -1,7 +1,15 @@
 import type { NextConfig } from "next";
 import path from "path";
 
+const workspaceRoot =
+  process.env.DOCKER_BUILD === "1"
+    ? __dirname
+    : path.resolve(__dirname, "../../");
+
 const nextConfig: NextConfig = {
+  ...(process.env.DOCKER_BUILD === "1"
+    ? { output: "standalone", outputFileTracingRoot: workspaceRoot }
+    : {}),
   cacheComponents: true,
   partialPrefetching: true,
   images: {
@@ -25,7 +33,7 @@ const nextConfig: NextConfig = {
     ];
   },
   turbopack: {
-    root: path.resolve(__dirname, "../../"),
+    root: workspaceRoot,
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
