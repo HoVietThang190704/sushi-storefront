@@ -140,7 +140,7 @@ export function BrandStorySection() {
   return (
     <section
       id="brand-story"
-      className="relative overflow-hidden py-16 sm:py-20 lg:py-28 bg-background border-b border-border/60 scroll-mt-20"
+      className="relative overflow-hidden py-16 sm:py-20 lg:py-28 bg-background store-surface border-b border-border/60 scroll-mt-20"
     >
       <div
         ref={sectionRef}

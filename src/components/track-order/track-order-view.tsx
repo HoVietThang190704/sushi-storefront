@@ -307,7 +307,7 @@ export function TrackOrderView() {
   const isCancelled = order?.status === "CANCELLED";
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-32 sm:pb-24">
+    <div className="min-h-screen bg-background store-surface text-foreground pb-32 sm:pb-24">
       {/* ==================== BREADCRUMB ==================== */}
       <div className="hidden sm:block border-b border-border/70 bg-muted/20 py-4">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 flex items-center gap-2 text-xs text-muted-foreground">

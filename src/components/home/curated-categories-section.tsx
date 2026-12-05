@@ -135,7 +135,7 @@ export function CuratedCategoriesSection() {
   return (
     <section
       ref={sectionRef}
-      className="relative overflow-hidden py-14 md:py-20 bg-background text-foreground border-b border-border/70 dark:bg-[#0a0b0d] dark:text-stone-100 dark:border-stone-800/80"
+      className="relative overflow-hidden py-14 md:py-20 bg-background store-surface text-foreground border-b border-border/70 dark:bg-[#0a0b0d] dark:text-stone-100 dark:border-stone-800/80"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}

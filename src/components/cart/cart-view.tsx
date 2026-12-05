@@ -52,7 +52,7 @@ export function CartView() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-28 sm:pb-24">
+    <div className="min-h-screen bg-background store-surface text-foreground pb-28 sm:pb-24">
       {/* ==================== BREADCRUMB (DESKTOP) ==================== */}
       <div className="hidden sm:block border-b border-border/70 bg-muted/20 py-3 sm:py-4">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -83,7 +83,7 @@ export function CartView() {
           Giỏ hàng của bạn
         </h1>
         <div className="size-10 flex items-center justify-center -mr-1">
-          {!isEmpty && (
+          {customerOrderingEnabled && !isEmpty && (
             <button
               type="button"
               onClick={handleClearAll}
@@ -109,7 +109,7 @@ export function CartView() {
             </h1>
           </div>
 
-          {!isEmpty && (
+          {customerOrderingEnabled && !isEmpty && (
             <Button
               variant="ghost"
               size="sm"
@@ -123,7 +123,41 @@ export function CartView() {
         </div>
 
         {/* ==================== NỘI DUNG GIỎ HÀNG ==================== */}
-        {isEmpty ? (
+        {!customerOrderingEnabled ? (
+          <div className="py-16 sm:py-20 text-center max-w-md mx-auto">
+            <div className="size-20 sm:size-24 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-500 mb-6">
+              <Phone className="size-9 sm:size-11 stroke-[1.75]" />
+            </div>
+            <h2 className="text-xl font-bold text-foreground font-serif">
+              Tạm ngưng đặt hàng trực tuyến
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+              Hiện tại giỏ hàng trực tuyến đang tạm đóng. Quý khách vui lòng xem thực đơn và gọi trực tiếp Hotline để nhân viên lên đơn giao tận nơi nhanh chóng!
+            </p>
+            <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <a
+                href={`tel:${contactPhoneTel}`}
+                className={cn(
+                  buttonVariants({ variant: "default", size: "lg" }),
+                  "w-full sm:w-auto gap-2 rounded-xl text-sm font-semibold shadow-md"
+                )}
+              >
+                <Phone className="size-4" />
+                <span>Gọi đặt món: {contactPhone}</span>
+              </a>
+              <Link
+                href="/menu"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "lg" }),
+                  "w-full sm:w-auto gap-2 rounded-xl text-sm font-semibold"
+                )}
+              >
+                <UtensilsCrossed className="size-4" />
+                <span>Xem Thực đơn</span>
+              </Link>
+            </div>
+          </div>
+        ) : isEmpty ? (
           /* TRẠNG THÁI GIỎ HÀNG TRỐNG */
           <div className="py-20 text-center max-w-md mx-auto">
             <div className="size-20 sm:size-24 rounded-full bg-muted/40 border border-border flex items-center justify-center mx-auto text-muted-foreground mb-6">

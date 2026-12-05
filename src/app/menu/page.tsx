@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 function MenuLoadingFallback() {
   return (
-    <div className="min-h-screen bg-background py-12">
+    <div className="min-h-screen bg-background store-surface py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
         <Skeleton className="h-8 w-48 rounded-lg" />
         <Skeleton className="h-12 w-full max-w-md rounded-xl" />

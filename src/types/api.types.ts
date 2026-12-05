@@ -235,6 +235,16 @@ export interface FooterConfig {
   copyrightText?: string;
 }
 
+export interface StoreBackgroundConfig {
+  patternPreset?: string;
+  customBgImageUrl?: string;
+  imageSizing?: "cover" | "repeat";
+  overlayOpacity?: number;
+  blurPx?: number;
+  patternOpacity?: number;
+  scope?: "home" | "home_menu" | "all";
+}
+
 export interface StoreConfig {
   id?: string;
   key?: string;
@@ -245,6 +255,7 @@ export interface StoreConfig {
   curatedCategories?: CuratedCategoryConfigItem[] | null;
   culinaryNews?: CulinaryNewsConfigItem[] | null;
   footerConfig?: FooterConfig | null;
+  backgroundConfig?: StoreBackgroundConfig | null;
 }
 
 export interface CustomerProfile {

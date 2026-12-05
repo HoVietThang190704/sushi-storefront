@@ -61,6 +61,10 @@ export function MenuCartSidebar() {
     toast.success("Đã làm trống giỏ hàng");
   };
 
+  if (!customerOrderingEnabled) {
+    return null;
+  }
+
   return (
     <aside
       aria-label="Giỏ hàng của bạn"
@@ -287,7 +291,7 @@ export function MenuMobileCartBar() {
     [isMounted, items]
   );
 
-  if (activeItems.length === 0) {
+  if (!customerOrderingEnabled || activeItems.length === 0) {
     return null;
   }
 

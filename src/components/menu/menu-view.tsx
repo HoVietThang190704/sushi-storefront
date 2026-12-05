@@ -169,14 +169,15 @@ export function MenuView() {
     return filtered;
   }, [products, selectedCategoryId, searchQuery, categoryOrderMap]);
 
+  const itemsPerPage = customerOrderingEnabled ? ITEMS_PER_PAGE : 12;
   const totalItems = filteredProducts.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
+  const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
   const safeCurrentPage = Math.min(Math.max(1, currentPage), totalPages);
 
   const paginatedProducts = React.useMemo(() => {
-    const startIndex = (safeCurrentPage - 1) * ITEMS_PER_PAGE;
-    return filteredProducts.slice(startIndex, startIndex + ITEMS_PER_PAGE);
-  }, [filteredProducts, safeCurrentPage]);
+    const startIndex = (safeCurrentPage - 1) * itemsPerPage;
+    return filteredProducts.slice(startIndex, startIndex + itemsPerPage);
+  }, [filteredProducts, safeCurrentPage, itemsPerPage]);
 
   const pageNumbers = React.useMemo(() => {
     if (totalPages <= 5) {
@@ -258,7 +259,7 @@ export function MenuView() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-36 md:pb-24 lg:pb-20">
+    <div className="min-h-screen bg-background store-surface text-foreground pb-36 md:pb-24 lg:pb-20">
       {/* ==================== BREADCRUMB & BANNER TIÊU ĐỀ ==================== */}
       <div className="relative border-b border-border/70 bg-gradient-to-b from-muted/40 via-muted/20 to-transparent py-4 sm:py-12">
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
@@ -279,15 +280,24 @@ export function MenuView() {
             <div>
               <div className="hidden sm:inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary dark:text-red-400">
                 <span className="h-0.5 w-6 bg-primary dark:bg-red-500" />
-                <span>CHỌN MÓN ONLINE • 宅配・お持ち帰り</span>
+                <span>
+                  {customerOrderingEnabled
+                    ? "CHỌN MÓN ONLINE • 宅配・お持ち帰り"
+                    : "THỰC ĐƠN NHÀ HÀNG • お品書き"}
+                </span>
               </div>
               <h1 className="text-xl sm:text-3xl md:text-4xl font-bold tracking-tight text-foreground font-serif">
                 <span className="sm:hidden">Thực đơn</span>
-                <span className="hidden sm:inline">Thực Đơn Trực Tuyến &amp; Giao Tận Nơi</span>
+                <span className="hidden sm:inline">
+                  {customerOrderingEnabled
+                    ? "Thực Đơn Trực Tuyến & Giao Tận Nơi"
+                    : "Thực Đơn Sushi & Sashimi Chuẩn Vị"}
+                </span>
               </h1>
               <p className="hidden sm:block mt-1.5 text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed">
-                Thưởng thức các lát Sashimi tươi rói, sushi Nigiri tinh tế, cơm cuộn thơm lừng
-                cùng những món ăn nóng hổi chuẩn vị Nhật Bản. Thêm nhanh vào giỏ và nhận giao tận nơi tại TP.HCM.
+                {customerOrderingEnabled
+                  ? "Thưởng thức các lát Sashimi tươi rói, sushi Nigiri tinh tế, cơm cuộn thơm lừng cùng những món ăn nóng hổi chuẩn vị Nhật Bản. Thêm nhanh vào giỏ và nhận giao tận nơi tại TP.HCM."
+                  : `Thưởng thức các lát Sashimi tươi rói, sushi Nigiri tinh tế và cơm cuộn chuẩn vị Nhật Bản. Quý khách vui lòng gọi trực tiếp Hotline ${contactPhone} để nhân viên hỗ trợ đặt món nhanh chóng.`}
               </p>
             </div>
 
@@ -328,7 +338,7 @@ export function MenuView() {
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 pt-3 sm:pt-6">
         <div className="lg:grid lg:grid-cols-12 lg:gap-8 items-start">
           {/* ==================== CỘT TRÁI: LỌC DANH MỤC, LƯỚI MÓN & PHÂN TRANG ==================== */}
-          <div className="lg:col-span-8 min-w-0">
+          <div className={customerOrderingEnabled ? "lg:col-span-8 min-w-0" : "lg:col-span-12 min-w-0"}>
             {/* ==================== THANH LỌC DANH MỤC (STICKY PILLS CUỘN NGANG & KÉO CHUỘT DESKTOP) ==================== */}
             <div className="sticky top-0 sm:top-20 z-30 -mx-4 px-4 sm:mx-0 sm:px-0 bg-background/95 backdrop-blur-md border-b border-border/50 py-2.5">
               <div className="relative group">
@@ -446,8 +456,14 @@ export function MenuView() {
 
             {/* ==================== TRẠNG THÁI LOADING ==================== */}
             {isLoading && (
-              <div className="mt-6 sm:mt-8 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-3 sm:gap-5">
-                {Array.from({ length: ITEMS_PER_PAGE }).map((_, i) => (
+              <div
+                className={
+                  customerOrderingEnabled
+                    ? "mt-6 sm:mt-8 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-3 sm:gap-5"
+                    : "mt-6 sm:mt-8 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"
+                }
+              >
+                {Array.from({ length: itemsPerPage }).map((_, i) => (
                   <div
                     key={i}
                     className="flex flex-col justify-between overflow-hidden rounded-xl sm:rounded-2xl border border-border/60 bg-card p-0 shadow-2xs"
@@ -490,7 +506,11 @@ export function MenuView() {
               <>
                 <div
                   id="menu-product-grid"
-                  className="mt-6 sm:mt-8 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-3 sm:gap-5 scroll-mt-24"
+                  className={
+                    customerOrderingEnabled
+                      ? "mt-6 sm:mt-8 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-3 sm:gap-5 scroll-mt-24"
+                      : "mt-6 sm:mt-8 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 scroll-mt-24"
+                  }
                 >
                   {paginatedProducts.map((product, index) => {
                   const inCartQty = cartQuantityMap.get(product.id) || 0;
@@ -643,11 +663,11 @@ export function MenuView() {
                   <div className="text-xs sm:text-sm text-muted-foreground order-2 sm:order-1 text-center sm:text-left">
                     Hiển thị món{" "}
                     <strong className="text-foreground font-semibold">
-                      {(safeCurrentPage - 1) * ITEMS_PER_PAGE + 1}
+                      {(safeCurrentPage - 1) * itemsPerPage + 1}
                     </strong>{" "}
                     -{" "}
                     <strong className="text-foreground font-semibold">
-                      {Math.min(safeCurrentPage * ITEMS_PER_PAGE, totalItems)}
+                      {Math.min(safeCurrentPage * itemsPerPage, totalItems)}
                     </strong>{" "}
                     trong tổng số{" "}
                     <strong className="text-foreground font-semibold">
@@ -746,12 +766,12 @@ export function MenuView() {
           </div>
 
           {/* ==================== CỘT PHẢI: GIỎ HÀNG CỐ ĐỊNH TRÊN DESKTOP ==================== */}
-          <MenuCartSidebar />
+          {customerOrderingEnabled && <MenuCartSidebar />}
         </div>
       </div>
 
       {/* ==================== THANH NỔI TÓM TẮT GIỎ HÀNG TRÊN MOBILE/TABLET ==================== */}
-      <MenuMobileCartBar />
+      {customerOrderingEnabled && <MenuMobileCartBar />}
     </div>
   );
 }

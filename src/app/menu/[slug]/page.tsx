@@ -40,7 +40,7 @@ export async function generateMetadata({
 
 function ProductDetailSkeleton() {
   return (
-    <div className="min-h-screen bg-background py-12">
+    <div className="min-h-screen bg-background store-surface py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
         <Skeleton className="h-6 w-60 rounded-md" />
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14">

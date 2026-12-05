@@ -110,7 +110,7 @@ export function OrderSuccessView() {
   }, [order?.items]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-20 sm:py-14">
+    <div className="min-h-screen bg-background store-surface text-foreground pb-20 sm:py-14">
       {/* ==================== APP-LIKE TOP BAR (MOBILE) ==================== */}
       <div className="sm:hidden border-b border-border/70 bg-card/95 backdrop-blur-md px-3.5 h-13 sticky top-0 z-40 flex items-center justify-between">
         <Link

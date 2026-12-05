@@ -120,7 +120,7 @@ export function Footer() {
           : {}),
       }}
       className={cn(
-        "relative overflow-hidden border-t border-amber-500/20 text-foreground scroll-mt-20 transition-colors duration-300",
+        "relative z-10 overflow-hidden border-t border-amber-500/20 text-foreground scroll-mt-20 transition-colors duration-300",
         isMounted && isMinimalMobile && "hidden sm:block"
       )}
     >

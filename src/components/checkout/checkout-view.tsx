@@ -365,7 +365,7 @@ export function CheckoutView() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-24">
+    <div className="min-h-screen bg-background store-surface text-foreground pb-24">
       {/* ==================== BREADCRUMB (DESKTOP) ==================== */}
       <div className="hidden sm:block border-b border-border/70 bg-muted/20 py-3 sm:py-4">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
