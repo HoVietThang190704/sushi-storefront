@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import {
-  HomeIcon,
   ChevronRight,
   ChevronLeft,
   Plus,
@@ -13,6 +12,7 @@ import {
   Check,
   Phone,
 } from "lucide-react";
+import { PageBreadcrumbBar } from "@/components/layout/page-header";
 import { useStoreConfig } from "@/hooks/use-store-config";
 import { SafeImage } from "@/components/ui/safe-image";
 import { Product, formatPrice, parsePrice } from "@/lib/api";
@@ -23,7 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-const emptySubscribe = () => () => {};
+const emptySubscribe = () => () => { };
 
 interface ProductDetailViewProps {
   product: Product;
@@ -88,42 +88,21 @@ export function ProductDetailView({
 
   return (
     <div className="min-h-screen bg-background store-surface text-foreground pb-32 lg:pb-24">
-      {/* ==================== BREADCRUMB (DESKTOP) ==================== */}
-      <div className="hidden sm:block border-b border-border/70 bg-muted/20 py-4">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-muted-foreground flex-wrap">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
-            >
-              <HomeIcon className="size-3.5" />
-              <span>Trang chủ</span>
-            </Link>
-            <ChevronRight className="size-3 text-muted-foreground/50" />
-            <Link
-              href="/menu"
-              className="hover:text-foreground transition-colors"
-            >
-              Thực đơn
-            </Link>
-            {product.category && (
-              <>
-                <ChevronRight className="size-3 text-muted-foreground/50" />
-                <Link
-                  href={`/menu?category=${product.category.id}`}
-                  className="hover:text-foreground transition-colors"
-                >
-                  {product.category.name}
-                </Link>
-              </>
-            )}
-            <ChevronRight className="size-3 text-muted-foreground/50" />
-            <span className="font-medium text-foreground truncate max-w-[200px] sm:max-w-xs">
-              {product.name}
-            </span>
-          </nav>
-        </div>
-      </div>
+      {/* ==================== BREADCRUMB DÙNG CHUNG (DESKTOP) ==================== */}
+      <PageBreadcrumbBar
+        items={[
+          { label: "Thực đơn", href: "/menu" },
+          ...(product.category
+            ? [
+                {
+                  label: product.category.name,
+                  href: `/menu?category=${product.category.id}`,
+                },
+              ]
+            : []),
+          { label: product.name },
+        ]}
+      />
 
       {/* ==================== APP-LIKE TOP BAR (MOBILE) ==================== */}
       <div className="sm:hidden border-b border-border/70 bg-card/95 backdrop-blur-md px-3 h-14 sticky top-0 z-40 flex items-center justify-between gap-2">

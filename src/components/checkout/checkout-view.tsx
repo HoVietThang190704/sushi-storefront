@@ -30,6 +30,7 @@ import {
   BookMarked,
   CheckCircle2,
 } from "lucide-react";
+import { PageBreadcrumbBar } from "@/components/layout/page-header";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCartStore } from "@/lib/cart-store";
 import {
@@ -366,26 +367,13 @@ export function CheckoutView() {
 
   return (
     <div className="min-h-screen bg-background store-surface text-foreground pb-24">
-      {/* ==================== BREADCRUMB (DESKTOP) ==================== */}
-      <div className="hidden sm:block border-b border-border/70 bg-muted/20 py-3 sm:py-4">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <nav className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
-            >
-              <HomeIcon className="size-3.5" />
-              <span>Trang chủ</span>
-            </Link>
-            <ChevronRight className="size-3 text-muted-foreground/50" />
-            <Link href="/cart" className="hover:text-foreground transition-colors">
-              Giỏ hàng
-            </Link>
-            <ChevronRight className="size-3 text-muted-foreground/50" />
-            <span className="font-medium text-foreground">Giao Hàng Tận Nơi TP.HCM</span>
-          </nav>
-        </div>
-      </div>
+      {/* ==================== BREADCRUMB DÙNG CHUNG (DESKTOP) ==================== */}
+      <PageBreadcrumbBar
+        items={[
+          { label: "Giỏ hàng", href: "/cart" },
+          { label: "Giao Hàng Tận Nơi TP.HCM" },
+        ]}
+      />
 
       {/* ==================== APP-LIKE TOP BAR (MOBILE) ==================== */}
       <div className="sm:hidden border-b border-border/70 bg-card/95 backdrop-blur-md px-3 h-14 sticky top-0 z-30 flex items-center justify-between">

@@ -76,7 +76,10 @@ export function StoreBackground() {
       return (
         pathname === "/" ||
         pathname === "/menu" ||
-        Boolean(pathname?.startsWith("/menu/"))
+        Boolean(pathname?.startsWith("/menu/")) ||
+        pathname === "/track-order" ||
+        pathname === "/cart" ||
+        pathname === "/order-success"
       );
     }
     return true;

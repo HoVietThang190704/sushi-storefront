@@ -3,8 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import {
-  HomeIcon,
-  ChevronRight,
   ChevronLeft,
   ShoppingBag,
   Trash2,
@@ -16,6 +14,7 @@ import {
   Phone,
   AlertCircle,
 } from "lucide-react";
+import { PageHeader } from "@/components/layout/page-header";
 import { useCartStore } from "@/lib/cart-store";
 import { useStoreConfig } from "@/hooks/use-store-config";
 import { formatPrice } from "@/lib/api";
@@ -53,22 +52,26 @@ export function CartView() {
 
   return (
     <div className="min-h-screen bg-background store-surface text-foreground pb-28 sm:pb-24">
-      {/* ==================== BREADCRUMB (DESKTOP) ==================== */}
-      <div className="hidden sm:block border-b border-border/70 bg-muted/20 py-3 sm:py-4">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <nav className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
+      {/* ==================== BREADCRUMB & BANNER TIÊU ĐỀ DÙNG CHUNG (DESKTOP) ==================== */}
+      <PageHeader
+        className="hidden sm:block"
+        breadcrumbs={[{ label: "Giỏ hàng đặt món" }]}
+        eyebrow="GIAO HÀNG TẬN NƠI • ご注文確認"
+        title="Giỏ Hàng Của Bạn"
+        action={
+          customerOrderingEnabled && !isEmpty ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleClearAll}
+              className="text-xs text-destructive hover:text-destructive hover:bg-destructive/10 gap-1.5"
             >
-              <HomeIcon className="size-3.5" />
-              <span>Trang chủ</span>
-            </Link>
-            <ChevronRight className="size-3 text-muted-foreground/50" />
-            <span className="font-medium text-foreground">Giỏ hàng đặt món</span>
-          </nav>
-        </div>
-      </div>
+              <Trash2 className="size-3.5" />
+              <span>Xóa toàn bộ</span>
+            </Button>
+          ) : undefined
+        }
+      />
 
       {/* ==================== APP-LIKE TOP BAR (MOBILE) ==================== */}
       <div className="sm:hidden border-b border-border/70 bg-card/95 backdrop-blur-md px-3 h-14 sticky top-0 z-40 flex items-center justify-between">
@@ -96,31 +99,7 @@ export function CartView() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-3 sm:pt-12">
-        {/* ==================== TIÊU ĐỀ TRANG (DESKTOP) ==================== */}
-        <div className="hidden sm:flex items-center justify-between pb-6 border-b border-border/70">
-          <div>
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary dark:text-red-400">
-              <span className="h-0.5 w-6 bg-primary dark:bg-red-500" />
-              <span>GIAO HÀNG TẬN NƠI • ご注文確認</span>
-            </div>
-            <h1 className="mt-1 text-3xl font-bold font-serif text-foreground tracking-tight">
-              Giỏ Hàng Của Bạn
-            </h1>
-          </div>
-
-          {customerOrderingEnabled && !isEmpty && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleClearAll}
-              className="text-xs text-destructive hover:text-destructive hover:bg-destructive/10 gap-1.5"
-            >
-              <Trash2 className="size-3.5" />
-              <span>Xóa toàn bộ</span>
-            </Button>
-          )}
-        </div>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-3 sm:pt-8">
 
         {/* ==================== NỘI DUNG GIỎ HÀNG ==================== */}
         {!customerOrderingEnabled ? (
