@@ -1,7 +1,7 @@
 // Sushi Platform Storefront Root Layout - Light mode white background
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro, Playfair_Display } from "next/font/google";
+import { Plus_Jakarta_Sans, Spectral } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { Header } from "@/components/layout/header";
@@ -12,17 +12,18 @@ import { Toaster } from "@/components/ui/sonner";
 import { ScrollToTopButton } from "@/components/ui/scroll-to-top";
 import "./globals.css";
 
-const beVietnamPro = Be_Vietnam_Pro({
-  weight: ["300", "400", "500", "600", "700"],
+const plusJakartaSans = Plus_Jakarta_Sans({
+  weight: ["400", "500", "600", "700", "800"],
   subsets: ["latin", "vietnamese"],
-  variable: "--font-sans",
+  variable: "--font-jakarta",
   display: "swap",
 });
 
-const playfairDisplay = Playfair_Display({
-  weight: ["600", "700", "800"],
+const spectral = Spectral({
+  weight: ["500", "600", "700", "800"],
+  style: ["normal", "italic"],
   subsets: ["latin", "vietnamese"],
-  variable: "--font-serif",
+  variable: "--font-spectral",
   display: "swap",
 });
 
@@ -41,7 +42,7 @@ export default function RootLayout({
       lang="vi"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${beVietnamPro.variable} ${playfairDisplay.variable} h-full antialiased`}
+      className={`${plusJakartaSans.variable} ${spectral.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans overflow-x-clip">
         <ThemeProvider

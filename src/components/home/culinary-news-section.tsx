@@ -145,7 +145,7 @@ export function CulinaryNewsSection() {
                     <Calendar className="size-3.5" />
                     <span>{post.date}</span>
                   </div>
-                  <h3 className="mt-2 text-base font-bold text-foreground leading-snug group-hover:text-primary transition-colors">
+                  <h3 className="mt-2 font-serif text-base sm:text-lg font-bold text-foreground leading-snug group-hover:text-primary transition-colors">
                     {post.title}
                   </h3>
                   <p className="mt-2 text-xs text-muted-foreground leading-relaxed line-clamp-2">

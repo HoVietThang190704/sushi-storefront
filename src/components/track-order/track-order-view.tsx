@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
   Search,
@@ -46,6 +45,7 @@ import {
   type RecentOrderLocal,
 } from "@/lib/recent-orders";
 import { useStoreConfig } from "@/hooks/use-store-config";
+import { PageHeader } from "@/components/layout/page-header";
 import { BankTransferQrBox } from "@/components/payment/bank-transfer-qr-box";
 import { toast } from "sonner";
 import { io, Socket } from "socket.io-client";
@@ -308,29 +308,21 @@ export function TrackOrderView() {
 
   return (
     <div className="min-h-screen bg-background store-surface text-foreground pb-32 sm:pb-24">
-      {/* ==================== BREADCRUMB ==================== */}
-      <div className="hidden sm:block border-b border-border/70 bg-muted/20 py-4">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 flex items-center gap-2 text-xs text-muted-foreground">
-          <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1">
-            <span>Trang chủ</span>
-          </Link>
-          <span>/</span>
-          <span className="text-foreground font-medium">Tra cứu đơn hàng</span>
-        </div>
-      </div>
+      {/* ==================== BREADCRUMB & BANNER TIÊU ĐỀ DÙNG CHUNG ==================== */}
+      <PageHeader
+        breadcrumbs={[{ label: "Tra cứu đơn hàng" }]}
+        eyebrow="THEO DÕI ĐƠN HÀNG • ご注文状況"
+        mobileTitle="Tra cứu đơn hàng"
+        title="Tra Cứu & Theo Dõi Đơn Hàng"
+        description={
+          order
+            ? "Theo dõi trạng thái chế biến tại bếp và hành trình giao hàng theo thời gian thực."
+            : "Chọn đơn vừa đặt bên dưới hoặc nhập mã đơn kèm số điện thoại nhận hàng để kiểm tra."
+        }
+        showDescriptionOnMobile
+      />
 
       <div className="mx-auto max-w-xl px-4 sm:px-6 pt-6 sm:pt-10">
-        {/* ==================== HEADER ==================== */}
-        <div className="mb-6">
-          <h1 className="text-xl sm:text-2xl font-bold font-serif text-foreground tracking-tight">
-            Tra cứu đơn hàng
-          </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            {order
-              ? "Theo dõi trạng thái chế biến và giao hàng thời gian thực."
-              : "Chọn đơn vừa đặt bên dưới hoặc nhập mã đơn để kiểm tra."}
-          </p>
-        </div>
 
         {/* ==================== ĐƠN HÀNG GẦN ĐÂY (DANH SÁCH PHẲNG, SẠCH) ==================== */}
         {recentOrders.length > 0 && !order && (

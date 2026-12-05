@@ -13,18 +13,18 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import {
-  Plus,
+  ChevronLeft,
+  ChevronRight,
   Minus,
-  UtensilsCrossed,
+  Phone,
+  Plus,
   RotateCw,
   Search,
-  ChevronRight,
-  ChevronLeft,
-  Home as HomeIcon,
-  X,
   SlidersHorizontal,
-  Phone,
+  UtensilsCrossed,
+  X,
 } from "lucide-react";
+import { PageHeader } from "@/components/layout/page-header";
 import { useStoreConfig } from "@/hooks/use-store-config";
 import { useDraggableScroll } from "@/hooks/use-draggable-scroll";
 import {
@@ -260,82 +260,59 @@ export function MenuView() {
 
   return (
     <div className="min-h-screen bg-background store-surface text-foreground pb-36 md:pb-24 lg:pb-20">
-      {/* ==================== BREADCRUMB & BANNER TIÊU ĐỀ ==================== */}
-      <div className="relative border-b border-border/70 bg-gradient-to-b from-muted/40 via-muted/20 to-transparent py-4 sm:py-12">
-        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
-          {/* Breadcrumb */}
-          <nav className="hidden sm:flex items-center gap-1.5 text-xs text-muted-foreground mb-4">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
-            >
-              <HomeIcon className="size-3.5" />
-              <span>Trang chủ</span>
-            </Link>
-            <ChevronRight className="size-3 text-muted-foreground/50" />
-            <span className="font-medium text-foreground">Thực đơn</span>
-          </nav>
-
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-6">
-            <div>
-              <div className="hidden sm:inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary dark:text-red-400">
-                <span className="h-0.5 w-6 bg-primary dark:bg-red-500" />
-                <span>
-                  {customerOrderingEnabled
-                    ? "CHỌN MÓN ONLINE • 宅配・お持ち帰り"
-                    : "THỰC ĐƠN NHÀ HÀNG • お品書き"}
-                </span>
-              </div>
-              <h1 className="text-xl sm:text-3xl md:text-4xl font-bold tracking-tight text-foreground font-serif">
-                <span className="sm:hidden">Thực đơn</span>
-                <span className="hidden sm:inline">
-                  {customerOrderingEnabled
-                    ? "Thực Đơn Trực Tuyến & Giao Tận Nơi"
-                    : "Thực Đơn Sushi & Sashimi Chuẩn Vị"}
-                </span>
-              </h1>
-              <p className="hidden sm:block mt-1.5 text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed">
-                {customerOrderingEnabled
-                  ? "Thưởng thức các lát Sashimi tươi rói, sushi Nigiri tinh tế, cơm cuộn thơm lừng cùng những món ăn nóng hổi chuẩn vị Nhật Bản. Thêm nhanh vào giỏ và nhận giao tận nơi tại TP.HCM."
-                  : `Thưởng thức các lát Sashimi tươi rói, sushi Nigiri tinh tế và cơm cuộn chuẩn vị Nhật Bản. Quý khách vui lòng gọi trực tiếp Hotline ${contactPhone} để nhân viên hỗ trợ đặt món nhanh chóng.`}
-              </p>
-            </div>
-
-            {/* Ô tìm kiếm món ăn nhanh */}
-            <div className="w-full md:w-80 shrink-0">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-                <Input
-                  id="menu-search-input"
-                  name="search"
-                  type="text"
-                  placeholder="Tìm tên món, loại sushi..."
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setInternalSearchQuery(e.target.value);
+      {/* ==================== BREADCRUMB & BANNER TIÊU ĐỀ DÙNG CHUNG ==================== */}
+      <PageHeader
+        breadcrumbs={[{ label: "Thực đơn" }]}
+        eyebrow={
+          customerOrderingEnabled
+            ? "CHỌN MÓN ONLINE • 宅配・お持ち帰り"
+            : "THỰC ĐƠN NHÀ HÀNG • お品書き"
+        }
+        mobileTitle="Thực đơn"
+        title={
+          customerOrderingEnabled
+            ? "Thực Đơn Trực Tuyến & Giao Tận Nơi"
+            : "Thực Đơn Sushi & Sashimi Chuẩn Vị"
+        }
+        description={
+          customerOrderingEnabled
+            ? "Thưởng thức các lát Sashimi tươi rói, sushi Nigiri tinh tế, cơm cuộn thơm lừng cùng những món ăn nóng hổi chuẩn vị Nhật Bản. Thêm nhanh vào giỏ và nhận giao tận nơi tại TP.HCM."
+            : `Thưởng thức các lát Sashimi tươi rói, sushi Nigiri tinh tế và cơm cuộn chuẩn vị Nhật Bản. Quý khách vui lòng gọi trực tiếp Hotline ${contactPhone} để nhân viên hỗ trợ đặt món nhanh chóng.`
+        }
+        action={
+          <div className="w-full md:w-80">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+              <Input
+                id="menu-search-input"
+                name="search"
+                type="text"
+                placeholder="Tìm tên món, loại sushi..."
+                value={searchQuery}
+                onChange={(e) => {
+                  setInternalSearchQuery(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="pl-9 pr-8 h-10 rounded-xl bg-card border-border/80 shadow-2xs focus-visible:ring-primary/40 text-xs sm:text-sm"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => {
+                    setInternalSearchQuery("");
                     setCurrentPage(1);
                   }}
-                  className="pl-9 pr-8 h-10 rounded-xl bg-card border-border/80 shadow-2xs focus-visible:ring-primary/40 text-xs sm:text-sm"
-                />
-                {searchQuery && (
-                  <button
-                    onClick={() => {
-                      setInternalSearchQuery("");
-                      setCurrentPage(1);
-                    }}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 size-5 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground"
-                    aria-label="Xóa tìm kiếm"
-                  >
-                    <X className="size-3.5" />
-                  </button>
-                )}
-              </div>
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 size-5 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground"
+                  aria-label="Xóa tìm kiếm"
+                >
+                  <X className="size-3.5" />
+                </button>
+              )}
             </div>
           </div>
-        </div>
-      </div>
+        }
+      />
 
-      <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 pt-3 sm:pt-6">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-3 sm:pt-6">
         <div className="lg:grid lg:grid-cols-12 lg:gap-8 items-start">
           {/* ==================== CỘT TRÁI: LỌC DANH MỤC, LƯỚI MÓN & PHÂN TRANG ==================== */}
           <div className={customerOrderingEnabled ? "lg:col-span-8 min-w-0" : "lg:col-span-12 min-w-0"}>
@@ -575,7 +552,7 @@ export function MenuView() {
 
                           {/* Thông tin món */}
                           <div className="p-3 sm:p-5 pb-2 sm:pb-3">
-                            <h3 className="text-xs sm:text-base lg:text-lg font-bold text-foreground line-clamp-2 sm:line-clamp-1 group-hover:text-primary transition-colors tracking-tight leading-snug">
+                            <h3 className="font-serif text-sm sm:text-lg lg:text-[19px] font-bold text-foreground line-clamp-2 sm:line-clamp-1 group-hover:text-primary transition-colors tracking-tight leading-snug">
                               {product.name}
                             </h3>
                             {product.sku && (
