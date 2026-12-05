@@ -96,6 +96,11 @@
   }
 }
 
+/* Khi cửa hàng bật ảnh nền / hoa văn toàn trang, các phân khu nền đặc sẽ tự động trong suốt để lộ nền phía sau trong khi thẻ bg-card vẫn giữ độ tương phản sắc nét */
+html[data-store-bg="active"] .store-surface {
+  background-color: transparent !important;
+}
+
 @utility no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;

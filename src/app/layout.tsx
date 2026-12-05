@@ -7,6 +7,7 @@ import { QueryProvider } from "@/components/providers/query-provider";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { BottomNav } from "@/components/layout/bottom-nav";
+import { StoreBackground } from "@/components/layout/store-background";
 import { Toaster } from "@/components/ui/sonner";
 import { ScrollToTopButton } from "@/components/ui/scroll-to-top";
 import "./globals.css";
@@ -50,10 +51,13 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <QueryProvider>
+            <Suspense fallback={null}>
+              <StoreBackground />
+            </Suspense>
             <Suspense fallback={<div className="h-16 sm:h-20 border-b border-border/70 bg-background/80" />}>
               <Header />
             </Suspense>
-            <main className="flex-1 flex flex-col pb-16 md:pb-0">{children}</main>
+            <main className="relative z-10 flex-1 flex flex-col pb-16 md:pb-0">{children}</main>
             <Suspense fallback={null}>
               <Footer />
             </Suspense>

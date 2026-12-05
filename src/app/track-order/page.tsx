@@ -12,7 +12,7 @@ export default function TrackOrderPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-background text-muted-foreground gap-2">
+        <div className="min-h-screen flex items-center justify-center bg-background store-surface text-muted-foreground gap-2">
           <Loader2 className="size-6 animate-spin text-primary" />
           <span className="text-sm">Đang tải thông tin đơn hàng...</span>
         </div>

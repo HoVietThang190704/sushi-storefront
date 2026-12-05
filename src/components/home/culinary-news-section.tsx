@@ -90,7 +90,7 @@ export function CulinaryNewsSection() {
   }, [culinaryNews, isMounted]);
 
   return (
-    <section className="py-14 md:py-20 bg-background border-t border-border/60">
+    <section className="py-14 md:py-20 bg-background store-surface border-t border-border/60">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end border-b border-border/60 pb-6">

@@ -23,6 +23,7 @@ export function useStoreConfig() {
   const curatedCategories = query.data?.curatedCategories ?? null;
   const culinaryNews = query.data?.culinaryNews ?? null;
   const footerConfig = query.data?.footerConfig ?? null;
+  const backgroundConfig = query.data?.backgroundConfig ?? null;
 
   return {
     ...query,
@@ -34,5 +35,6 @@ export function useStoreConfig() {
     curatedCategories,
     culinaryNews,
     footerConfig,
+    backgroundConfig,
   };
 }
