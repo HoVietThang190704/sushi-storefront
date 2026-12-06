@@ -4,6 +4,7 @@ import * as React from "react";
 import { Search, X, MapPin, Check } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { ModalPortal } from "@/components/ui/modal-portal";
 import { cn } from "@/lib/utils";
 import type { WardLocationItem } from "@/lib/api";
 
@@ -66,11 +67,10 @@ export function AddressSelectionModal({
       });
   }, [locations, searchWardQuery, wardFilterTab]);
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200">
+    <ModalPortal isOpen={isOpen} onClose={onClose}>
       <div
+        onClick={(e) => e.stopPropagation()}
         className="w-full max-w-lg bg-card border border-border/80 shadow-2xl rounded-t-3xl sm:rounded-2xl flex flex-col max-h-[90vh] sm:max-h-[82vh] overflow-hidden animate-in slide-in-from-bottom duration-250"
         role="dialog"
         aria-modal="true"
@@ -158,23 +158,31 @@ export function AddressSelectionModal({
           </div>
 
           {/* Gợi ý tìm nhanh 1-chạm */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 text-2xs text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-1.5 py-0.5 text-2xs text-muted-foreground">
             <span className="shrink-0 text-muted-foreground/70">Gợi ý:</span>
-            {QUICK_SEARCH_TAGS.map((tag) => (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => setSearchWardQuery(tag)}
-                className="px-2 py-0.5 rounded-md bg-muted/40 hover:bg-muted text-foreground/80 hover:text-primary shrink-0 transition-colors border border-border/40"
-              >
-                {tag}
-              </button>
-            ))}
+            {QUICK_SEARCH_TAGS.map((tag) => {
+              const isTagActive = searchWardQuery.trim().toLowerCase() === tag.toLowerCase();
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => setSearchWardQuery(isTagActive ? "" : tag)}
+                  className={cn(
+                    "px-2 py-0.5 rounded-md shrink-0 transition-colors border cursor-pointer",
+                    isTagActive
+                      ? "bg-primary/15 border-primary/40 text-primary font-medium"
+                      : "bg-muted/40 hover:bg-muted text-foreground/80 hover:text-primary border-border/40"
+                  )}
+                >
+                  {tag}
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {/* Danh sách Phường / Xã */}
-        <div className="flex-1 overflow-y-auto divide-y divide-border/40 p-1.5">
+        <div className="flex-1 overflow-y-auto overscroll-contain divide-y divide-border/40 p-1.5">
           {filteredWards.length === 0 ? (
             <div className="py-12 text-center text-muted-foreground space-y-2">
               <MapPin className="size-8 mx-auto text-muted-foreground/40" />
@@ -256,6 +264,6 @@ export function AddressSelectionModal({
           <span>Bấm vào để chọn</span>
         </div>
       </div>
-    </div>
+    </ModalPortal>
   );
 }
