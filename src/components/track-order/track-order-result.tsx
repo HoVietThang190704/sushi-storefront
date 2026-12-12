@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import {
@@ -195,13 +195,16 @@ export function TrackOrderResult({
 
               {/* Desktop Step Bar */}
               <div className="hidden sm:grid grid-cols-6 gap-2 text-center relative">
+                <div aria-hidden="true" className="absolute left-[8.3%] right-[8.3%] top-5 h-[2px] bg-border/80 z-0">
+                  <div className="h-full bg-primary transition-all duration-500" style={{ width: `${Math.max(0, Math.min(100, (currentStep / (ORDER_STEPS.length - 1)) * 100))}%` }} />
+                </div>
                 {ORDER_STEPS.map((step, idx) => {
                   const isDone = currentStep >= idx;
                   const isCurrent = currentStep === idx;
                   const Icon = step.icon;
 
                   return (
-                    <div key={step.key} className="space-y-2">
+                    <div key={step.key} className="relative z-10 space-y-2">
                       <div
                         className={cn(
                           "size-10 rounded-full flex items-center justify-center mx-auto transition-all duration-300",
@@ -239,7 +242,7 @@ export function TrackOrderResult({
               </div>
 
               {/* Mobile Step List */}
-              <div className="sm:hidden space-y-3.5">
+              <div className="sm:hidden relative space-y-4 before:absolute before:left-[15px] before:top-3 before:bottom-3 before:w-[2px] before:bg-border/70 before:content-['']">
                 {ORDER_STEPS.map((step, idx) => {
                   const isDone = currentStep >= idx;
                   const isCurrent = currentStep === idx;
@@ -497,3 +500,4 @@ export function TrackOrderResult({
     </div>
   );
 }
+

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import { QrCode, Copy, Check, Info, Download, ShieldCheck } from "lucide-react";
@@ -57,7 +57,7 @@ export function BankTransferQrBox({
   // Nếu đơn đã được xác nhận thanh toán thành công
   if (isPaid) {
     return (
-      <div className={`p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-start gap-3 ${className}`}>
+      <div className={`p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-start gap-3 ${className}`}>
         <ShieldCheck className="size-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
         <div className="space-y-1 text-xs text-muted-foreground">
           <p className="font-bold text-sm text-emerald-600 dark:text-emerald-400">
@@ -72,7 +72,7 @@ export function BankTransferQrBox({
   }
 
   return (
-    <div className={`p-4 sm:p-5 rounded-2xl bg-card border border-primary/30 shadow-md space-y-4 ${className}`}>
+    <div className={`p-4 sm:p-5 rounded-lg bg-card border border-primary/30 shadow-md space-y-4 ${className}`}>
       {/* Header */}
       <div className="flex items-center justify-between gap-3 pb-3 border-b border-border/70">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -96,10 +96,10 @@ export function BankTransferQrBox({
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
         {/* Khối Mã QR do Admin tải lên */}
-        <div className="md:col-span-5 flex flex-col items-center justify-center p-3 rounded-xl bg-muted/40 border border-border/60">
+        <div className="md:col-span-5 flex flex-col items-center justify-center p-3 rounded-md bg-muted/40 border border-border/60">
           {qrImageUrl ? (
             <div className="space-y-2 text-center w-full">
-              <div className="relative w-48 h-48 sm:w-52 sm:h-52 mx-auto rounded-xl overflow-hidden bg-white p-2 shadow-sm border border-border/80 flex items-center justify-center">
+              <div className="relative w-48 h-48 sm:w-52 sm:h-52 mx-auto rounded-md overflow-hidden bg-white p-2 shadow-sm border border-border/80 flex items-center justify-center">
                 <SafeImage
                   src={qrImageUrl}
                   alt={`Mã QR chuyển khoản đơn ${orderCode}`}
@@ -137,7 +137,7 @@ export function BankTransferQrBox({
         {/* Khối Thông tin chuyển khoản chi tiết */}
         <div className="md:col-span-7 space-y-2.5">
           {/* Số tiền cần chuyển */}
-          <div className="p-3 rounded-xl bg-primary/5 border border-primary/20 flex items-center justify-between gap-3">
+          <div className="p-3 rounded-md bg-primary/5 border border-primary/20 flex items-center justify-between gap-3">
             <div>
               <span className="text-2xs text-muted-foreground block">
                 Số tiền cần chuyển chính xác:
@@ -167,7 +167,7 @@ export function BankTransferQrBox({
           </div>
 
           {/* Nội dung chuyển khoản */}
-          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-between gap-3">
+          <div className="p-3 rounded-md bg-amber-500/10 border border-amber-500/25 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <span className="text-2xs text-amber-600 dark:text-amber-400 font-semibold block">
                 Nội dung chuyển khoản (bắt buộc):
@@ -197,7 +197,7 @@ export function BankTransferQrBox({
           </div>
 
           {/* Chi tiết tài khoản ngân hàng */}
-          <div className="p-3 rounded-xl bg-muted/40 border border-border/60 text-xs space-y-1.5">
+          <div className="p-3 rounded-md bg-muted/40 border border-border/60 text-xs space-y-1.5">
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Ngân hàng:</span>
               <span className="font-semibold text-foreground text-right">{bankName}</span>
@@ -229,7 +229,7 @@ export function BankTransferQrBox({
       </div>
 
       {/* Footer lưu ý */}
-      <div className="p-3 rounded-xl bg-muted/30 border border-border/50 flex items-start gap-2 text-2xs text-muted-foreground">
+      <div className="p-3 rounded-md bg-muted/30 border border-border/50 flex items-start gap-2 text-2xs text-muted-foreground">
         <Info className="size-3.5 text-primary shrink-0 mt-0.5" />
         <p className="leading-relaxed">
           {note} Sau khi nhận được chuyển khoản, nhân viên thu ngân sẽ đối chiếu và duyệt đơn để bếp chế biến ngay.
@@ -238,3 +238,4 @@ export function BankTransferQrBox({
     </div>
   );
 }
+

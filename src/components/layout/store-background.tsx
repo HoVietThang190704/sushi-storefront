@@ -1,10 +1,11 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useStoreConfig } from "@/hooks/use-store-config";
 import { useAuth } from "@/hooks/use-auth";
+import { useMobilePagerStore } from "@/lib/mobile-tabs";
 import { getJapanesePatternDataUri } from "@/lib/japanese-patterns";
 
 const emptySubscribe = () => () => {};
@@ -30,7 +31,9 @@ export function optimizeCloudinaryBgUrl(
 }
 
 export function StoreBackground() {
-  const pathname = usePathname();
+  const routerPathname = usePathname();
+  const instantPath = useMobilePagerStore((s) => s.instantPath);
+  const pathname = instantPath ?? routerPathname;
   const { isAuthenticated } = useAuth();
   const { backgroundConfig } = useStoreConfig();
   const { resolvedTheme } = useTheme();
@@ -170,3 +173,4 @@ export function StoreBackground() {
     </div>
   );
 }
+

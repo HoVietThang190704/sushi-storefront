@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import { ChevronDown, Loader2, ShoppingBag, Truck } from "lucide-react";
@@ -91,7 +91,7 @@ export function CheckoutMobileSummary({
   onToggle,
 }: CheckoutMobileSummaryProps) {
   return (
-    <div className="lg:hidden mb-3 rounded-xl border border-border/70 bg-card overflow-hidden shadow-2xs">
+    <div className="lg:hidden mb-3 rounded-md border border-border/70 bg-card overflow-hidden shadow-2xs">
       <button
         type="button"
         onClick={onToggle}
@@ -137,7 +137,7 @@ export function CheckoutMobileSummary({
                   <h4 className="text-xs font-semibold text-foreground truncate">
                     {item.name}
                   </h4>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {item.quantity} x {formatPrice(item.price)}
                   </p>
                 </div>
@@ -188,7 +188,7 @@ export function CheckoutDesktopSummary({
 }: CheckoutOrderSummarySharedProps) {
   return (
     <div className="hidden lg:block lg:col-span-5">
-      <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm space-y-6 sticky top-24">
+      <div className="rounded-lg border border-border/80 bg-card p-6 shadow-sm space-y-6 sticky top-24">
         <div className="flex items-center justify-between pb-4 border-b border-border/70">
           <h3 className="font-bold text-lg font-serif text-foreground">
             Đơn Hàng Giao Tận Nơi
@@ -216,7 +216,7 @@ export function CheckoutDesktopSummary({
                 <h4 className="text-xs font-semibold text-foreground truncate">
                   {item.name}
                 </h4>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {item.quantity} x {formatPrice(item.price)}
                 </p>
               </div>
@@ -258,13 +258,13 @@ export function CheckoutDesktopSummary({
             <span className="font-bold text-base text-foreground">
               Tổng thanh toán
             </span>
-            <span className="text-2xl font-extrabold text-primary font-mono tracking-tight">
+            <span className="text-2xl font-bold text-primary font-mono tracking-tight">
               {formatPrice(calculatedTotal)}
             </span>
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-muted/30 border border-border/50 text-xs text-muted-foreground space-y-1.5">
+        <div className="p-3.5 rounded-md bg-muted/30 border border-border/50 text-xs text-muted-foreground space-y-1.5">
           <div className="flex items-center gap-1.5 font-medium text-foreground">
             <Truck className="size-4 text-primary shrink-0" />
             <span>Cam kết giao hàng tươi ngon</span>
@@ -278,3 +278,4 @@ export function CheckoutDesktopSummary({
     </div>
   );
 }
+

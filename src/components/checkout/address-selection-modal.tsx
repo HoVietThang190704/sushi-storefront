@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import { Search, X, MapPin, Check } from "lucide-react";
@@ -71,7 +71,7 @@ export function AddressSelectionModal({
     <ModalPortal isOpen={isOpen} onClose={onClose}>
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg bg-card border border-border/80 shadow-2xl rounded-t-3xl sm:rounded-2xl flex flex-col max-h-[90vh] sm:max-h-[82vh] overflow-hidden animate-in slide-in-from-bottom duration-250"
+        className="w-full max-w-lg bg-card border border-border/80 shadow-2xl rounded-t-3xl sm:rounded-lg flex flex-col max-h-[90vh] sm:max-h-[82vh] overflow-hidden animate-in slide-in-from-bottom duration-250"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-address-title"
@@ -114,7 +114,7 @@ export function AddressSelectionModal({
               placeholder="Tìm tên mới hoặc tên cũ (Bến Nghé, Đa Kao, Võ Thị Sáu...)"
               value={searchWardQuery}
               onChange={(e) => setSearchWardQuery(e.target.value)}
-              className="pl-9.5 pr-8 h-10.5 rounded-xl text-sm bg-muted/30 focus-visible:bg-background"
+              className="pl-9.5 pr-8 h-10.5 rounded-md text-sm bg-muted/30 focus-visible:bg-background"
             />
             {searchWardQuery && (
               <button
@@ -212,7 +212,7 @@ export function AddressSelectionModal({
                     onClose();
                   }}
                   className={cn(
-                    "w-full text-left px-3.5 py-3 rounded-xl flex items-start justify-between gap-3 transition-colors",
+                    "w-full text-left px-3.5 py-3 rounded-md flex items-start justify-between gap-3 transition-colors",
                     isSelected
                       ? "bg-primary/10 border border-primary/30"
                       : "hover:bg-muted/40 active:bg-muted/60"
@@ -267,3 +267,4 @@ export function AddressSelectionModal({
     </ModalPortal>
   );
 }
+

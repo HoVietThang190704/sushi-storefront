@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import {
@@ -61,9 +61,9 @@ export function CheckoutPaymentStep({
   return (
     <form onSubmit={onSubmit} className="space-y-4 sm:space-y-6">
       {/* Tóm tắt thông tin nhận hàng */}
-      <div className="rounded-xl sm:rounded-2xl border border-primary/20 bg-primary/5 p-3.5 sm:p-5 flex items-start justify-between gap-3 shadow-xs">
+      <div className="rounded-md sm:rounded-lg border border-primary/20 bg-primary/5 p-3.5 sm:p-5 flex items-start justify-between gap-3 shadow-xs">
         <div className="space-y-1">
-          <span className="text-[10px] sm:text-[11px] font-semibold text-primary uppercase tracking-wider block">
+          <span className="text-xs sm:text-xs font-semibold text-primary uppercase tracking-wider block">
             Địa chỉ nhận hàng (Đã xác nhận)
           </span>
           <h3 className="font-bold text-sm sm:text-base text-foreground">
@@ -77,7 +77,7 @@ export function CheckoutPaymentStep({
             </span>
           </p>
           {shippingCalc?.branch && (
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Chi nhánh giao: <strong>{shippingCalc.branch.name}</strong> • Phí
               ship:{" "}
               <strong className="text-primary font-mono">
@@ -97,7 +97,7 @@ export function CheckoutPaymentStep({
           variant="outline"
           size="sm"
           onClick={onBackToStep1}
-          className="gap-1.5 rounded-xl text-xs h-7.5 sm:h-8 shrink-0 border-primary/30 text-primary hover:bg-primary/10"
+          className="gap-1.5 rounded-md text-xs h-7.5 sm:h-8 shrink-0 border-primary/30 text-primary hover:bg-primary/10"
         >
           <Edit3 className="size-3.5" />
           <span>Sửa</span>
@@ -105,7 +105,7 @@ export function CheckoutPaymentStep({
       </div>
 
       {/* Chọn phương thức thanh toán */}
-      <div className="rounded-2xl border border-border/80 bg-card p-4 sm:p-7 shadow-xs space-y-4 sm:space-y-5">
+      <div className="rounded-lg border border-border/80 bg-card p-4 sm:p-7 shadow-xs space-y-4 sm:space-y-5">
         <div className="pb-3 sm:pb-4 border-b border-border/60">
           <h2 className="font-bold text-base sm:text-lg font-serif text-foreground">
             Phương Thức Thanh Toán
@@ -119,7 +119,7 @@ export function CheckoutPaymentStep({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
           {/* COD */}
           <label
-            className={`flex flex-col justify-between p-4 rounded-xl border cursor-pointer transition-all ${
+            className={`flex flex-col justify-between p-4 rounded-md border cursor-pointer transition-all ${
               paymentMethod === "CASH"
                 ? "border-primary bg-primary/5 shadow-xs"
                 : "border-border/70 hover:bg-muted/20"
@@ -149,7 +149,7 @@ export function CheckoutPaymentStep({
 
           {/* VietQR */}
           <label
-            className={`flex flex-col justify-between p-4 rounded-xl border cursor-pointer transition-all ${
+            className={`flex flex-col justify-between p-4 rounded-md border cursor-pointer transition-all ${
               paymentMethod === "VIETQR"
                 ? "border-primary bg-primary/5 shadow-xs"
                 : "border-border/70 hover:bg-muted/20"
@@ -180,7 +180,7 @@ export function CheckoutPaymentStep({
 
         {/* Thông tin chuyển khoản VietQR */}
         {paymentMethod === "VIETQR" && (
-          <div className="p-4 rounded-xl bg-muted/40 border border-border/80 space-y-3">
+          <div className="p-4 rounded-md bg-muted/40 border border-border/80 space-y-3">
             <div className="flex items-center gap-2 text-xs font-semibold text-primary">
               <QrCode className="size-4" />
               <span>Thông tin tài khoản nhận chuyển khoản của quán:</span>
@@ -229,7 +229,7 @@ export function CheckoutPaymentStep({
               </div>
             </div>
 
-            <p className="text-[11px] text-muted-foreground italic leading-relaxed">
+            <p className="text-xs text-muted-foreground italic leading-relaxed">
               * Sau khi xác nhận đặt hàng, màn hình sẽ hiển thị mã QR kích thước
               đầy đủ cùng nội dung chuyển khoản theo mã đơn để bạn quét nhanh
               bằng ứng dụng ngân hàng.
@@ -246,7 +246,7 @@ export function CheckoutPaymentStep({
             variant="outline"
             onClick={onBackToStep1}
             disabled={isSubmitting}
-            className="hidden sm:inline-flex h-12.5 rounded-xl px-5 text-sm font-medium border-border/80 hover:bg-muted/40 transition-colors"
+            className="hidden sm:inline-flex h-12.5 rounded-md px-5 text-sm font-medium border-border/80 hover:bg-muted/40 transition-colors"
           >
             <ArrowLeft className="size-4 mr-1.5" />
             <span>Quay lại địa chỉ</span>
@@ -256,7 +256,7 @@ export function CheckoutPaymentStep({
             type="submit"
             size="lg"
             disabled={isSubmitting || calculatingFee || !shippingCalc}
-            className="w-full sm:flex-1 h-12.5 rounded-xl text-sm sm:text-base font-semibold shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 active:scale-[0.99] transition-all flex items-center justify-center gap-2"
+            className="w-full sm:flex-1 h-12.5 rounded-md text-sm sm:text-base font-semibold shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 active:scale-[0.99] transition-all flex items-center justify-center gap-2"
           >
             {isSubmitting ? (
               <>
@@ -289,3 +289,4 @@ export function CheckoutPaymentStep({
     </form>
   );
 }
+

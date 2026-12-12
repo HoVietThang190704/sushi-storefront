@@ -10,9 +10,8 @@ export function useStoreConfig() {
   const query = useQuery<StoreConfig>({
     queryKey: storeConfigKey,
     queryFn: fetchStoreConfig,
-    staleTime: 60 * 1000,
-    refetchOnWindowFocus: "always",
-    refetchInterval: 60 * 1000,
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 
   const customerOrderingEnabled = query.data?.customerOrderingEnabled ?? true;

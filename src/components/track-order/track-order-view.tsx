@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -246,12 +246,12 @@ export function TrackOrderView() {
       <div className="mx-auto max-w-xl px-4 sm:px-6 pt-6 sm:pt-10">
         {/* ĐƠN HÀNG GẦN ĐÂY */}
         {recentOrders.length > 0 && !order && (
-          <div className="mb-6 rounded-2xl border border-border/70 bg-card overflow-hidden">
+          <div className="mb-6 rounded-lg border border-border/70 bg-card overflow-hidden">
             <div className="px-4 py-2.5 border-b border-border/60 bg-muted/20 flex items-center justify-between">
               <span className="text-xs font-medium text-muted-foreground">
                 Đơn đặt gần đây
               </span>
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {recentOrders.length} đơn
               </span>
             </div>
@@ -268,7 +268,7 @@ export function TrackOrderView() {
                       {ro.code}
                     </span>
                     {ro.createdAt && (
-                      <span className="text-[11px] text-muted-foreground block mt-0.5">
+                      <span className="text-xs text-muted-foreground block mt-0.5">
                         {new Date(ro.createdAt).toLocaleString("vi-VN", {
                           hour: "2-digit",
                           minute: "2-digit",
@@ -294,7 +294,7 @@ export function TrackOrderView() {
 
         {/* THANH TRA CỨU ĐƠN KHÁC KHI ĐANG XEM ĐƠN */}
         {order && (
-          <div className="mb-4 px-4 py-2.5 rounded-xl border border-border/70 bg-card flex items-center justify-between text-xs">
+          <div className="mb-4 px-4 py-2.5 rounded-md border border-border/70 bg-card flex items-center justify-between text-xs">
             <div className="flex items-center gap-2 min-w-0">
               <span className="size-2 rounded-full bg-primary shrink-0" />
               <span className="text-muted-foreground truncate">
@@ -321,7 +321,7 @@ export function TrackOrderView() {
 
         {/* FORM TRA CỨU */}
         {(!order || showSearchForm) && (
-          <div className="rounded-2xl border border-border/70 bg-card p-4 sm:p-6 mb-8">
+          <div className="rounded-lg border border-border/70 bg-card p-4 sm:p-6 mb-8">
             <form onSubmit={handleSearchSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div className="space-y-1.5">
@@ -336,7 +336,7 @@ export function TrackOrderView() {
                     placeholder="ORD-2026..."
                     value={inputCode}
                     onChange={(e) => setInputCode(e.target.value)}
-                    className="h-10 font-mono uppercase rounded-xl text-xs sm:text-sm"
+                    className="h-10 font-mono uppercase rounded-md text-xs sm:text-sm"
                     required
                   />
                 </div>
@@ -354,7 +354,7 @@ export function TrackOrderView() {
                     placeholder="0901 234 567"
                     value={inputPhone}
                     onChange={(e) => setInputPhone(e.target.value)}
-                    className="h-10 rounded-xl text-xs sm:text-sm"
+                    className="h-10 rounded-md text-xs sm:text-sm"
                   />
                 </div>
               </div>
@@ -362,7 +362,7 @@ export function TrackOrderView() {
               <Button
                 type="submit"
                 disabled={loading}
-                className="w-full h-10.5 rounded-xl text-xs sm:text-sm font-semibold gap-2"
+                className="w-full h-10.5 rounded-md text-xs sm:text-sm font-semibold gap-2"
               >
                 {loading ? (
                   <>
@@ -414,3 +414,4 @@ export function TrackOrderView() {
     </div>
   );
 }
+

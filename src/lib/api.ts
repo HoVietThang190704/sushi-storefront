@@ -19,8 +19,15 @@ import type {
   CustomerAddressPayload,
   CustomerOrderItem,
 } from "@/types/api.types";
+import {
+  normalizeUnicode,
+  normalizeUnicodeDeep,
+  parsePrice,
+  formatPrice,
+} from "@/lib/format";
 
 export type * from "@/types/api.types";
+export { normalizeUnicode, normalizeUnicodeDeep, parsePrice, formatPrice };
 
 function getBaseUrl(): string {
   if (typeof window !== "undefined") {
@@ -39,25 +46,6 @@ export function getRealtimeSocketUrl(): string {
         : window.location.origin
       : "http://localhost:3000");
   return rawUrl.replace(/\/+$/, "");
-}
-
-export function parsePrice(amount: number | string | null | undefined): number {
-  if (typeof amount === "number") {
-    return Number.isFinite(amount) ? amount : 0;
-  }
-  if (typeof amount === "string") {
-    const parsed = parseFloat(amount);
-    return Number.isFinite(parsed) ? parsed : 0;
-  }
-  return 0;
-}
-
-export function formatPrice(amount: number | string): string {
-  const num = parsePrice(amount);
-  return new Intl.NumberFormat("vi-VN", {
-    style: "currency",
-    currency: "VND",
-  }).format(num);
 }
 
 interface RawApiPayload {
@@ -354,7 +342,7 @@ export async function fetchCategories(): Promise<Category[]> {
     throw new Error(`Failed to fetch categories: ${res.statusText}`);
   }
   const json: ApiResponse<Category[]> = await res.json();
-  return json.data || [];
+  return normalizeUnicodeDeep(json.data || []);
 }
 
 export async function fetchProducts(categoryId?: string): Promise<Product[]> {
@@ -369,7 +357,7 @@ export async function fetchProducts(categoryId?: string): Promise<Product[]> {
     throw new Error(`Failed to fetch products: ${res.statusText}`);
   }
   const json: ApiResponse<Product[]> = await res.json();
-  return json.data || [];
+  return normalizeUnicodeDeep(json.data || []);
 }
 
 export async function fetchProductBySlug(slug: string): Promise<Product | null> {
@@ -382,7 +370,7 @@ export async function fetchProductBySlug(slug: string): Promise<Product | null> 
     throw new Error(`Failed to fetch product: ${res.statusText}`);
   }
   const json: ApiResponse<Product> = await res.json();
-  return json.data || null;
+  return json.data ? normalizeUnicodeDeep(json.data) : null;
 }
 
 export async function fetchShippingLocations(): Promise<WardLocationItem[]> {
@@ -515,5 +503,5 @@ export async function fetchStoreConfig(): Promise<StoreConfig> {
   if (!json?.data) {
     throw new Error("Invalid store config response structure");
   }
-  return json.data;
+  return normalizeUnicodeDeep(json.data);
 }

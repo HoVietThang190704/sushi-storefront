@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import Image from "next/image";
@@ -37,6 +37,7 @@ import { useRecentOrders } from "@/lib/recent-orders";
 import { useStoreConfig } from "@/hooks/use-store-config";
 import { useAuth } from "@/hooks/use-auth";
 import { useScrollDirection } from "@/hooks/use-scroll-direction";
+import { useMobilePagerStore } from "@/lib/mobile-tabs";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -48,10 +49,20 @@ const NAV_ITEMS = [
 
 export function Header() {
   const router = useRouter();
-  const pathname = usePathname();
+  const routerPathname = usePathname();
+  const instantPath = useMobilePagerStore((s) => s.instantPath);
+  const pathname = instantPath ?? routerPathname;
   const [isSearchOpen, setIsSearchOpen] = React.useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [searchQuery, setSearchQuery] = React.useState("");
+  const [isScrolled, setIsScrolled] = React.useState(false);
+
+  React.useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Tránh hydration mismatch bằng useSyncExternalStore
   const isMounted = React.useSyncExternalStore(
@@ -102,20 +113,45 @@ export function Header() {
     <header
       suppressHydrationWarning
       className={cn(
-        "sticky top-0 z-40 w-full border-b border-border/60 bg-background/95 backdrop-blur-md supports-[backdrop-filter]:bg-background/80 transition-transform duration-300 ease-in-out will-change-transform",
+        "sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur-md supports-[backdrop-filter]:bg-background/85 transition-[transform,box-shadow,border-color] duration-300 ease-in-out will-change-transform",
+        isScrolled ? "border-primary/25 shadow-sm shadow-black/5" : "border-border/60",
         isMounted && isMinimalMobile && "hidden sm:block",
         !shouldShowHeader && "-translate-y-full md:translate-y-0"
       )}
     >
-      <div className="mx-auto flex h-18 sm:h-20 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* ===================== KHỐI TRÁI: LOGO ===================== */}
-        <div className="flex items-center">
+      <div className={cn("mx-auto flex w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8 transition-[height] duration-300", isScrolled ? "h-12 sm:h-16" : "h-13 sm:h-19")}>
+        {/* ===================== KHỐI TRÁI: LOGO (THU GỌN CHỈ CÒN BIỂU TƯỢNG KHI MỞ TÌM KIẾM TRÊN MOBILE/TABLET) ===================== */}
+        <div className="flex items-center shrink-0">
           <Link
             href="/"
             className="group flex items-center transition-opacity hover:opacity-90"
             aria-label="Về trang chủ"
           >
-            <div className="relative flex h-11 w-44 sm:h-13 sm:w-56 md:h-14 md:w-64 items-center justify-start transition-transform group-hover:scale-105">
+            {/* Biểu tượng Torii cắt riêng (nền trong suốt PNG) hiện khi mở ô tìm kiếm trên màn hình < lg */}
+            {isSearchOpen && (
+              <div className="relative flex lg:hidden size-8.5 sm:size-9 items-center justify-center shrink-0 animate-in fade-in zoom-in-95 duration-200">
+                <Image
+                  src="/images/logo-mark.png"
+                  alt="Hanbi Sushi"
+                  width={90}
+                  height={95}
+                  priority
+                  unoptimized
+                  className="h-full w-auto object-contain"
+                />
+              </div>
+            )}
+
+            {/* Logo đầy đủ: ẩn trên < lg khi đang mở tìm kiếm để nhường chỗ cho thanh search ngay cùng hàng */}
+            <div
+              className={cn(
+                "relative flex items-center justify-start transition-all duration-300 group-hover:opacity-95",
+                isSearchOpen && "hidden lg:flex",
+                isScrolled
+                  ? "h-7.5 w-32 sm:h-10 sm:w-44"
+                  : "h-8.5 w-36 sm:h-11 sm:w-48 md:h-12 md:w-54"
+              )}
+            >
               <Image
                 src="/images/logo.svg"
                 alt="Sushi Platform Logo"
@@ -123,14 +159,50 @@ export function Header() {
                 height={58}
                 priority
                 unoptimized
-                className="h-full w-auto max-h-11 sm:max-h-13 md:max-h-14 object-contain object-left"
+                className="h-full w-auto max-h-8.5 sm:max-h-11 md:max-h-12 object-contain object-left"
               />
             </div>
           </Link>
         </div>
 
+        {/* ===================== Ô TÌM KIẾM INLINE NGAY TRÊN THANH HEADER (MOBILE / TABLET) ===================== */}
+        {isSearchOpen && (
+          <form
+            onSubmit={handleSearchSubmit}
+            className="flex lg:hidden flex-1 items-center gap-1.5 ml-2.5 animate-in fade-in slide-in-from-right-3 duration-200"
+          >
+            <div className="relative flex-1 min-w-0">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+              <Input
+                type="search"
+                placeholder="Tìm sushi, sashimi, combo..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setIsSearchOpen(false);
+                }}
+                autoFocus
+                className="pl-8 pr-2.5 h-9 w-full bg-card text-sm"
+              />
+            </div>
+            <Button type="submit" size="sm" className="h-9 px-3 shrink-0 min-h-0">
+              Tìm
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => setIsSearchOpen(false)}
+              className="size-8.5 shrink-0 min-h-0"
+              aria-label="Đóng tìm kiếm"
+            >
+              <X className="size-4.5" />
+            </Button>
+          </form>
+        )}
+
         {/* ===================== KHỐI GIỮA: NAVIGATION (DESKTOP) ===================== */}
-        <nav className="hidden md:flex items-center gap-1.5 lg:gap-3">
+        <nav className={cn("hidden items-center gap-1.5 lg:gap-3", isSearchOpen ? "lg:flex" : "md:flex")}>
           {NAV_ITEMS.map((item) => {
             const isActive =
               item.href === "/"
@@ -141,24 +213,23 @@ export function Header() {
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={!item.href.startsWith("#")}
                 className={cn(
-                  "relative rounded-lg px-4 py-2 text-[15px] lg:text-base font-medium transition-colors tracking-wide",
+                  "relative px-3.5 py-2 text-[15px] font-medium transition-colors tracking-wide after:absolute after:inset-x-3.5 after:bottom-0 after:h-[2px] after:origin-left after:bg-primary after:transition-transform after:duration-300 after:content-['']",
                   isActive
-                    ? "text-primary font-semibold"
-                    : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
+                    ? "text-primary font-semibold after:scale-x-100"
+                    : "text-foreground/75 hover:text-foreground after:scale-x-0 hover:after:scale-x-100"
                 )}
               >
                 {item.label}
-                {isActive && (
-                  <span className="absolute inset-x-4 -bottom-[19px] sm:-bottom-[20px] h-0.5 rounded-full bg-primary" />
-                )}
+                
               </Link>
             );
           })}
         </nav>
 
         {/* ===================== KHỐI PHẢI: ACTIONS ===================== */}
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className={cn("items-center gap-1 sm:gap-2", isSearchOpen ? "hidden lg:flex" : "flex")}>
           {/* Ô tìm kiếm mở rộng (Desktop) */}
           <div className="relative hidden lg:block">
             {isSearchOpen ? (
@@ -460,40 +531,13 @@ export function Header() {
         </div>
       </div>
 
-      {/* Thanh tìm kiếm thả xuống trên Mobile khi bấm nút search */}
-      {isSearchOpen && (
-        <div className="border-t border-border bg-background p-3 lg:hidden animate-in slide-in-from-top-2 duration-200">
-          <form
-            onSubmit={handleSearchSubmit}
-            className="flex items-center gap-2"
-          >
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <Input
-                type="search"
-                placeholder="Tìm món sushi yêu thích..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                autoFocus
-                className="pl-9 h-10 w-full"
-              />
-            </div>
-            <Button type="submit" size="sm" className="h-10 px-4">
-              Tìm
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={() => setIsSearchOpen(false)}
-              className="h-10 w-10 shrink-0"
-              aria-label="Đóng tìm kiếm"
-            >
-              <X className="size-5" />
-            </Button>
-          </form>
-        </div>
-      )}
     </header>
   );
 }
+
+
+
+
+
+
+

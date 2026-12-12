@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -139,7 +139,7 @@ export function ProductDetailView({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12">
           {/* CỘT TRÁI: KHUNG ẢNH MÓN ĂN */}
           <div className="lg:col-span-6">
-            <div className="relative aspect-[4/3] sm:aspect-square w-full overflow-hidden rounded-2xl border border-border/70 bg-card">
+            <div className="img-zoom relative aspect-[4/3] sm:aspect-square w-full overflow-hidden rounded-md soft-card after:absolute after:inset-3 after:border after:border-white/30 after:pointer-events-none after:content-['']">
               <SafeImage
                 src={product.imageUrl || "/images/placeholder-dish.svg"}
                 alt={product.name}
@@ -177,7 +177,7 @@ export function ProductDetailView({
                 )}
 
                 <div className="mt-3 flex items-baseline gap-3">
-                  <span className="text-xl sm:text-2xl font-bold text-primary tracking-tight">
+                  <span className="price text-2xl sm:text-3xl text-primary">
                     {formatPrice(unitPrice)}
                   </span>
                   {quantity > 1 && (
@@ -205,6 +205,13 @@ export function ProductDetailView({
                     <span>Kèm theo: {product.accompaniments.trim()}</span>
                   </div>
                 )}
+                <div className="mt-3 rounded-sm border border-border/70 bg-secondary/45 px-3.5 py-2.5 text-xs text-foreground/85 flex items-start gap-2.5">
+                  <span className="hanko !text-[10px] !px-1.5 !py-0.5 shrink-0 mt-0.5" aria-hidden="true">鮮</span>
+                  <span>
+                    <strong className="font-semibold text-foreground">Chuẩn thưởng thức:</strong>{" "}
+                    Chế biến tươi ngay khi đặt, đóng hộp giữ lạnh kèm nước tương Nhật, gừng hồng muối và wasabi tươi.
+                  </span>
+                </div>
               </div>
 
               {/* Bộ chọn số lượng & Nút Thêm vào giỏ (Hiển thị trên Desktop) */}
@@ -302,7 +309,7 @@ export function ProductDetailView({
 
         {/* ==================== MÓN ĂN GỢI Ý LIÊN QUAN ==================== */}
         {relatedProducts.length > 0 && (
-          <div className="mt-12 sm:mt-16 pt-8 sm:pt-10 border-t border-border/60">
+          <div className="mt-12 sm:mt-16 pt-8 sm:pt-10 double-rule">
             <div className="flex items-center justify-between mb-5 sm:mb-6">
               <h2 className="text-lg sm:text-2xl font-bold font-serif text-foreground">
                 Món cùng danh mục
@@ -325,7 +332,7 @@ export function ProductDetailView({
                   <Link
                     key={rel.id}
                     href={`/menu/${relSlug}`}
-                    className="group flex flex-col justify-between overflow-hidden rounded-xl sm:rounded-2xl border border-border/70 bg-card hover:border-primary/40 transition-all duration-200"
+                    className="group img-zoom flex flex-col justify-between overflow-hidden rounded-md soft-card hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-300"
                   >
                     <div>
                       <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted/30">
@@ -340,7 +347,7 @@ export function ProductDetailView({
                         />
                       </div>
                       <div className="p-3 sm:p-4 pb-2">
-                        <h3 className="font-semibold text-xs sm:text-sm text-foreground line-clamp-2 group-hover:text-primary transition-colors">
+                        <h3 className="font-serif font-semibold text-sm sm:text-base text-foreground line-clamp-2 group-hover:text-primary transition-colors">
                           {rel.name}
                         </h3>
                         {rel.sku && (
@@ -351,7 +358,7 @@ export function ProductDetailView({
                       </div>
                     </div>
                     <div className="p-3 sm:p-4 pt-1 flex items-center justify-between">
-                      <span className="font-bold text-xs sm:text-sm text-primary">
+                      <span className="price text-sm sm:text-base text-primary">
                         {formatPrice(relPrice)}
                       </span>
                     </div>
@@ -407,7 +414,7 @@ export function ProductDetailView({
                 ) : (
                   <>
                     <ShoppingBag className="size-4" />
-                    <span>Thêm vào giỏ</span>
+                    <span>Thêm vào giỏ · {formatPrice(totalPrice)}</span>
                   </>
                 )}
               </Button>
@@ -429,3 +436,4 @@ export function ProductDetailView({
     </div>
   );
 }
+

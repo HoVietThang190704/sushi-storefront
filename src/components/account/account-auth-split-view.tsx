@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -67,10 +67,10 @@ export function AccountAuthSplitView({
 
   return (
     <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-4 min-h-[calc(100dvh-4rem)] md:min-h-dvh flex items-center justify-center">
-      <div className="w-full lg:max-w-[1040px] lg:rounded-[32px] lg:border lg:border-border/75 lg:bg-muted/30 lg:dark:bg-card/90 lg:p-3 lg:shadow-2xl lg:shadow-black/8 lg:dark:shadow-black/50 grid grid-cols-1 lg:grid-cols-12 items-stretch">
+      <div className="w-full lg:max-w-[1040px] lg:rounded-md lg:border lg:border-border/80 lg:bg-card/95 lg:p-3 lg:shadow-2xl soft-card lg:shadow-black/8 lg:dark:shadow-black/50 grid grid-cols-1 lg:grid-cols-12 items-stretch">
         {/* CỘT TRÁI (CHỈ DESKTOP lg:): INSET FRAMED VISUAL PANEL */}
         <div className="hidden lg:flex lg:col-span-6">
-          <div className="group relative w-full min-h-[510px] rounded-[24px] overflow-hidden bg-neutral-950 p-7 xl:p-8 flex flex-col justify-between text-white border border-white/10">
+          <div className="group relative w-full min-h-[510px] rounded-sm overflow-hidden bg-[#151210] p-7 xl:p-8 flex flex-col justify-between text-white border border-white/10">
             <SafeImage
               src={dishImageSrc}
               alt="Khay sushi nghệ nhân Hanbi Sushi"
@@ -97,7 +97,7 @@ export function AccountAuthSplitView({
               >
                 <span
                   aria-hidden="true"
-                  className="flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-serif font-bold text-primary-foreground"
+                  className="flex size-5 items-center justify-center hanko !size-6 !p-0 !text-xs"
                 >
                   和
                 </span>
@@ -144,7 +144,7 @@ export function AccountAuthSplitView({
 
         {/* CỘT PHẢI: SOFT PILL AUTH FORM */}
         <section className="lg:col-span-6 flex items-center justify-center w-full">
-          <div className="w-full max-w-[440px] mx-auto rounded-[28px] sm:rounded-[32px] border border-border/70 bg-muted/35 dark:bg-card/90 p-6 sm:p-8 shadow-sm lg:max-w-[470px] lg:rounded-none lg:border-0 lg:bg-transparent lg:dark:bg-transparent lg:px-6 lg:py-4 xl:px-8 lg:shadow-none">
+          <div className="w-full max-w-[440px] mx-auto rounded-md soft-card lg:!border-0 lg:!shadow-none bg-card p-6 sm:p-8 lg:max-w-[470px] lg:rounded-none lg:border-0 lg:bg-transparent lg:dark:bg-transparent lg:px-6 lg:py-4 xl:px-8 lg:shadow-none">
             <AuthFormPanel
               activeMode={activeMode}
               redirectTarget={redirectTarget}
@@ -159,3 +159,5 @@ export function AccountAuthSplitView({
     </div>
   );
 }
+
+
