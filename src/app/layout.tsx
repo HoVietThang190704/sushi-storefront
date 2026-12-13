@@ -1,8 +1,9 @@
 // Sushi Platform Storefront Root Layout - Light mode white background
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { Plus_Jakarta_Sans, Spectral } from "next/font/google";
-import { fetchStoreConfig } from "@/lib/api";
+import type { StoreBrandingConfig } from "@/types/api.types";
 import { ThemeProvider } from "@/components/theme-provider";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { Header } from "@/components/layout/header";
@@ -46,24 +47,41 @@ function resolveSafeFaviconUrl(url?: string | null): string {
   return DEFAULT_FAVICON_URL;
 }
 
+async function getCachedBrandingConfig(): Promise<StoreBrandingConfig | null> {
+  "use cache";
+  cacheLife({ revalidate: 30 });
+
+  const baseUrl = process.env.INTERNAL_API_URL || "http://localhost:3000";
+  try {
+    const res = await fetch(`${baseUrl}/api/orders/store-config`, {
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      brandingConfig?: StoreBrandingConfig | null;
+    };
+    return data?.brandingConfig ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function generateMetadata(): Promise<Metadata> {
+  "use cache";
+  cacheLife({ revalidate: 30 });
+
   let title = DEFAULT_SITE_TITLE;
   let description = DEFAULT_SITE_DESCRIPTION;
   let favicon = DEFAULT_FAVICON_URL;
 
-  try {
-    const config = await fetchStoreConfig();
-    const branding = config?.brandingConfig;
-    if (branding?.siteTitle?.trim()) {
-      title = branding.siteTitle.trim();
-    }
-    if (branding?.siteDescription?.trim()) {
-      description = branding.siteDescription.trim();
-    }
-    favicon = resolveSafeFaviconUrl(branding?.faviconUrl);
-  } catch {
-    // Fallback to default metadata during static build or when API is unreachable
+  const branding = await getCachedBrandingConfig();
+  if (branding?.siteTitle?.trim()) {
+    title = branding.siteTitle.trim();
   }
+  if (branding?.siteDescription?.trim()) {
+    description = branding.siteDescription.trim();
+  }
+  favicon = resolveSafeFaviconUrl(branding?.faviconUrl);
 
   return {
     title,
