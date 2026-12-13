@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import dynamic from "next/dynamic";
@@ -389,6 +389,7 @@ export function MobilePageTransition({
             <div
               key={tab.href}
               aria-hidden={!isCurrent}
+              data-mobile-tab-scroll={isCurrent ? "active" : "inactive"}
               className="h-full min-h-0 w-full shrink-0 overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))]"
             >
               {renderTabContent(tab.href)}

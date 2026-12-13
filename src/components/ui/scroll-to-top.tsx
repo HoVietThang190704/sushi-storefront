@@ -4,6 +4,7 @@ import * as React from "react";
 import { ArrowUp } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useCartStore } from "@/lib/cart-store";
+import { useMobilePagerStore } from "@/lib/mobile-tabs";
 import { cn } from "@/lib/utils";
 
 function subscribeReducedMotion(callback: () => void) {
@@ -27,7 +28,10 @@ function getServerSnapshot() {
 }
 
 export function ScrollToTopButton() {
-  const pathname = usePathname();
+  const routerPathname = usePathname();
+  const instantPath = useMobilePagerStore((s) => s.instantPath);
+  const pagerActive = useMobilePagerStore((s) => s.pagerActive);
+  const pathname = instantPath ?? routerPathname;
   const isMinimalMobile =
     pathname === "/cart" ||
     pathname === "/checkout" ||
@@ -47,33 +51,54 @@ export function ScrollToTopButton() {
     getServerSnapshot
   );
 
+  const getActivePagerContainer = React.useCallback((): HTMLElement | null => {
+    if (typeof document === "undefined" || !pagerActive) return null;
+    return document.querySelector<HTMLElement>(
+      '[data-mobile-tab-scroll="active"]'
+    );
+  }, [pagerActive]);
+
   React.useEffect(() => {
     let ticking = false;
+
+    const updateVisibility = () => {
+      const pagerEl = getActivePagerContainer();
+      const scrollTop = pagerEl ? pagerEl.scrollTop : window.scrollY;
+      setIsVisible(scrollTop > 400);
+    };
 
     const handleScroll = () => {
       if (!ticking) {
         window.requestAnimationFrame(() => {
-          setIsVisible(window.scrollY > 400);
+          updateVisibility();
           ticking = false;
         });
         ticking = true;
       }
     };
 
-    // Kiểm tra vị trí hiện tại ngay khi mount
-    handleScroll();
+    // Kiểm tra vị trí hiện tại ngay khi mount hoặc đổi tab
+    updateVisibility();
 
     window.addEventListener("scroll", handleScroll, { passive: true });
+    document.addEventListener("scroll", handleScroll, {
+      passive: true,
+      capture: true,
+    });
     return () => {
       window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("scroll", handleScroll, { capture: true });
     };
-  }, []);
+  }, [getActivePagerContainer, pathname]);
 
   const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: prefersReducedMotion ? "instant" : "smooth",
-    });
+    const behavior = prefersReducedMotion ? "instant" : "smooth";
+    const pagerEl = getActivePagerContainer();
+    if (pagerEl) {
+      pagerEl.scrollTo({ top: 0, behavior });
+      return;
+    }
+    window.scrollTo({ top: 0, behavior });
   };
 
   return (
