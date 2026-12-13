@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#DC2626"/>
+  <rect x="3" y="3" width="58" height="58" rx="11" stroke="#FCA5A5" stroke-opacity="0.35" stroke-width="1.5"/>
+  <!-- Torii Gate Motif -->
+  <path d="M12 18C22 20.5 42 20.5 52 18" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M16 26H48" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M22 20V48" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  <path d="M42 20V48" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  <path d="M32 19.5V26" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

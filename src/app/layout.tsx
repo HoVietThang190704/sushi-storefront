@@ -2,6 +2,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Spectral } from "next/font/google";
+import { fetchStoreConfig } from "@/lib/api";
 import { ThemeProvider } from "@/components/theme-provider";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { Header } from "@/components/layout/header";
@@ -27,10 +28,53 @@ const spectral = Spectral({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Hanbi Sushi | Thưởng Thức Sushi Nhật Bản Chuẩn Vị",
-  description: "Đặt món sushi trực tuyến mang đi (Take Away) nhanh chóng, tiện lợi và tươi ngon mỗi ngày",
-};
+const DEFAULT_SITE_TITLE = "Hanbi Sushi | Thưởng Thức Sushi Nhật Bản Chuẩn Vị";
+const DEFAULT_SITE_DESCRIPTION =
+  "Đặt món sushi trực tuyến mang đi (Take Away) nhanh chóng, tiện lợi và tươi ngon mỗi ngày";
+const DEFAULT_FAVICON_URL = "/icon.svg";
+
+function resolveSafeFaviconUrl(url?: string | null): string {
+  const trimmed = url?.trim();
+  if (!trimmed) return DEFAULT_FAVICON_URL;
+  if (
+    trimmed.startsWith("/") ||
+    trimmed.startsWith("https://") ||
+    trimmed.startsWith("http://")
+  ) {
+    return trimmed;
+  }
+  return DEFAULT_FAVICON_URL;
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  let title = DEFAULT_SITE_TITLE;
+  let description = DEFAULT_SITE_DESCRIPTION;
+  let favicon = DEFAULT_FAVICON_URL;
+
+  try {
+    const config = await fetchStoreConfig();
+    const branding = config?.brandingConfig;
+    if (branding?.siteTitle?.trim()) {
+      title = branding.siteTitle.trim();
+    }
+    if (branding?.siteDescription?.trim()) {
+      description = branding.siteDescription.trim();
+    }
+    favicon = resolveSafeFaviconUrl(branding?.faviconUrl);
+  } catch {
+    // Fallback to default metadata during static build or when API is unreachable
+  }
+
+  return {
+    title,
+    description,
+    icons: {
+      icon: favicon,
+      shortcut: favicon,
+      apple: favicon,
+    },
+  };
+}
 
 export default function RootLayout({
   children,
