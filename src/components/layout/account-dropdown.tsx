@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -142,12 +142,12 @@ export function AccountDropdown() {
                   </p>
                   <Badge
                     variant="secondary"
-                    className="shrink-0 bg-primary/10 text-primary border border-primary/20 text-[10px] px-2 py-0.5 font-semibold"
+                    className="shrink-0 bg-primary/10 text-primary border border-primary/20 text-xs px-2 py-0.5 font-semibold"
                   >
                     Thành viên
                   </Badge>
                 </div>
-                <p className="mt-0.5 text-[11px] text-muted-foreground truncate">
+                <p className="mt-0.5 text-xs text-muted-foreground truncate">
                   {customer.email}
                   {customer.phone ? ` • ${customer.phone}` : ""}
                 </p>
@@ -166,7 +166,7 @@ export function AccountDropdown() {
                       <span className="block font-medium text-foreground">
                         Tài khoản &amp; Sổ địa chỉ
                       </span>
-                      <span className="block text-[11px] text-muted-foreground truncate">
+                      <span className="block text-xs text-muted-foreground truncate">
                         Hồ sơ cá nhân, mật khẩu &amp; địa chỉ giao hàng
                       </span>
                     </div>
@@ -185,7 +185,7 @@ export function AccountDropdown() {
                       <span className="block font-medium text-foreground">
                         Lịch sử đơn hàng của tôi
                       </span>
-                      <span className="block text-[11px] text-muted-foreground truncate">
+                      <span className="block text-xs text-muted-foreground truncate">
                         Xem toàn bộ đơn đã đặt &amp; đặt lại nhanh
                       </span>
                     </div>
@@ -204,7 +204,7 @@ export function AccountDropdown() {
                       <span className="block font-medium text-foreground">
                         Tra cứu đơn hàng
                       </span>
-                      <span className="block text-[11px] text-muted-foreground truncate">
+                      <span className="block text-xs text-muted-foreground truncate">
                         Kiểm tra tiến độ bằng mã đơn &amp; SĐT
                       </span>
                     </div>
@@ -224,13 +224,13 @@ export function AccountDropdown() {
                         <span className="block font-medium text-foreground">
                           Giỏ hàng hiện tại
                         </span>
-                        <span className="block text-[11px] text-muted-foreground truncate">
+                        <span className="block text-xs text-muted-foreground truncate">
                           Xem lại món đã chọn trước khi đặt
                         </span>
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="rounded-full bg-muted px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary tabular-nums">
+                      <span className="rounded-full bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-primary tabular-nums">
                         {displayCartCount} món
                       </span>
                       <ChevronRight className="size-4 text-muted-foreground group-hover:text-foreground transition-transform group-hover:translate-x-0.5" />
@@ -244,7 +244,7 @@ export function AccountDropdown() {
                 <a
                   href={`tel:${contactPhoneTel}`}
                   onClick={() => setIsOpen(false)}
-                  className="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
                 >
                   <Phone className="size-3.5" />
                   <span className="font-mono font-medium">{contactPhone}</span>
@@ -269,7 +269,7 @@ export function AccountDropdown() {
                 <p className="text-sm font-semibold text-foreground tracking-tight">
                   Khách đặt món trực tuyến
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   {recentOrders.length > 0
                     ? `Đã lưu ${recentOrders.length} đơn trong phiên • Giao nhanh TP.HCM`
                     : "Giao nhanh tận nơi • TP.HCM"}
@@ -278,7 +278,7 @@ export function AccountDropdown() {
 
               {/* CTA Đăng nhập / Tạo tài khoản dẫn thẳng sang trang /account */}
               <div className="mt-3 rounded-lg border border-border/80 bg-muted/25 p-3 space-y-2.5">
-                <p className="text-[11px] leading-relaxed text-muted-foreground">
+                <p className="text-xs leading-relaxed text-muted-foreground">
                   Đăng nhập để lưu <span className="font-medium text-foreground">sổ địa chỉ</span> và xem lại <span className="font-medium text-foreground">lịch sử đơn hàng</span>.
                 </p>
                 <Button
@@ -291,7 +291,7 @@ export function AccountDropdown() {
                     <span>Đăng nhập / Tạo tài khoản</span>
                   </Link>
                 </Button>
-                <p className="text-center text-[11px] text-muted-foreground">
+                <p className="text-center text-xs text-muted-foreground">
                   Chưa có tài khoản?{" "}
                   <Link
                     href="/account?mode=register"
@@ -306,7 +306,7 @@ export function AccountDropdown() {
               {/* Thẻ đơn hàng gần nhất (nếu có) */}
               {recentOrder && (
                 <div className="mt-3 rounded-lg border border-border/70 bg-muted/25 p-3 space-y-2">
-                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
                       <Clock className="size-3.5 text-primary" />
                       <span>Đơn gần nhất</span>
@@ -317,7 +317,7 @@ export function AccountDropdown() {
                   </div>
 
                   {formatOrderTimestamp(recentOrder.createdAt) && (
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       Đặt lúc {formatOrderTimestamp(recentOrder.createdAt)}
                     </p>
                   )}
@@ -350,14 +350,14 @@ export function AccountDropdown() {
                       <span className="block font-medium text-foreground">
                         Tra cứu &amp; Theo dõi đơn hàng
                       </span>
-                      <span className="block text-[11px] text-muted-foreground truncate">
+                      <span className="block text-xs text-muted-foreground truncate">
                         Kiểm tra tiến độ chế biến và giao nhận
                       </span>
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     {recentOrders.length > 0 && (
-                      <span className="rounded-full bg-muted px-1.5 py-0.5 font-mono text-[10px] font-semibold text-foreground tabular-nums">
+                      <span className="rounded-full bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground tabular-nums">
                         {recentOrders.length}
                       </span>
                     )}
@@ -376,14 +376,14 @@ export function AccountDropdown() {
                       <span className="block font-medium text-foreground">
                         Giỏ hàng hiện tại
                       </span>
-                      <span className="block text-[11px] text-muted-foreground truncate">
+                      <span className="block text-xs text-muted-foreground truncate">
                         Xem lại món đã chọn trước khi đặt
                       </span>
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     {displayCartCount > 0 && (
-                      <span className="rounded-full bg-muted px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary tabular-nums">
+                      <span className="rounded-full bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-primary tabular-nums">
                         {displayCartCount} món
                       </span>
                     )}
@@ -402,7 +402,7 @@ export function AccountDropdown() {
                       <span className="block font-medium text-foreground">
                         Tổng đài hỗ trợ đơn hàng
                       </span>
-                      <span className="block text-[11px] text-muted-foreground truncate">
+                      <span className="block text-xs text-muted-foreground truncate">
                         Hotline <span className="font-mono font-semibold text-foreground/90">{contactPhone}</span> • Đồ tươi sống
                       </span>
                     </div>
@@ -417,3 +417,4 @@ export function AccountDropdown() {
     </div>
   );
 }
+

@@ -1,10 +1,9 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import Link from "next/link";
 import {
   ChevronLeft,
-  ShoppingBag,
   Trash2,
   Plus,
   Minus,
@@ -19,6 +18,7 @@ import { useCartStore } from "@/lib/cart-store";
 import { useStoreConfig } from "@/hooks/use-store-config";
 import { formatPrice } from "@/lib/api";
 import { SafeImage } from "@/components/ui/safe-image";
+import { SushiEmptyState } from "@/components/ui/sushi-empty-state";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -138,28 +138,24 @@ export function CartView() {
           </div>
         ) : isEmpty ? (
           /* TRẠNG THÁI GIỎ HÀNG TRỐNG */
-          <div className="py-20 text-center max-w-md mx-auto">
-            <div className="size-20 sm:size-24 rounded-full bg-muted/40 border border-border flex items-center justify-center mx-auto text-muted-foreground mb-6">
-              <ShoppingBag className="size-10 sm:size-12 stroke-[1.5]" />
-            </div>
-            <h2 className="text-xl font-bold text-foreground font-serif">
-              Giỏ hàng của bạn đang trống
-            </h2>
-            <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-              Bạn chưa chọn món ăn nào. Hãy dạo qua thực đơn sushi tươi ngon chuẩn vị Nhật Bản của Hanbi Sushi nhé!
-            </p>
-            <div className="mt-8 flex justify-center">
-              <Link
-                href="/menu"
-                className={cn(
-                  buttonVariants({ variant: "default", size: "lg" }),
-                  "gap-2 rounded-xl text-sm font-semibold shadow-md"
-                )}
-              >
-                <UtensilsCrossed className="size-4" />
-                <span>Khám phá Thực đơn ngay</span>
-              </Link>
-            </div>
+          <div className="py-12 sm:py-16">
+            <SushiEmptyState
+              kanji="籠"
+              title="Giỏ hàng của bạn đang trống"
+              description="Bạn chưa chọn món ăn nào. Hãy dạo qua thực đơn sushi & sashimi tươi ngon chuẩn vị Nhật Bản của Hanbi Sushi nhé!"
+              action={
+                <Link
+                  href="/menu"
+                  className={cn(
+                    buttonVariants({ variant: "default", size: "lg" }),
+                    "gap-2 text-sm font-semibold"
+                  )}
+                >
+                  <UtensilsCrossed className="size-4" />
+                  <span>Khám phá Thực đơn ngay</span>
+                </Link>
+              }
+            />
           </div>
         ) : (
           /* DANH SÁCH MÓN & TỔNG KẾT */
@@ -463,3 +459,4 @@ export function CartView() {
     </div>
   );
 }
+

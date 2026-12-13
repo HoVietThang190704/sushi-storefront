@@ -1,4 +1,4 @@
-import * as React from "react";
+﻿import * as React from "react";
 import type { Metadata } from "next";
 import { MenuView } from "@/components/menu/menu-view";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -13,11 +13,11 @@ function MenuLoadingFallback() {
   return (
     <div className="min-h-screen bg-background store-surface py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
-        <Skeleton className="h-8 w-48 rounded-lg" />
-        <Skeleton className="h-12 w-full max-w-md rounded-xl" />
+        <Skeleton className="h-8 w-48 rounded-sm" />
+        <Skeleton className="h-12 w-full max-w-md rounded-sm" />
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-6">
           {Array.from({ length: 8 }).map((_, i) => (
-            <Skeleton key={i} className="aspect-[3/4] w-full rounded-2xl" />
+            <Skeleton key={i} className="aspect-[3/4] w-full rounded-sm" />
           ))}
         </div>
       </div>
@@ -32,3 +32,4 @@ export default function MenuPage() {
     </React.Suspense>
   );
 }
+

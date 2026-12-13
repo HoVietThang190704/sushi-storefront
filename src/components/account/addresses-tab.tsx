@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -518,7 +518,7 @@ export function AddressesTab({ customer }: AddressesTabProps) {
                       {addr.isDefault && (
                         <Badge
                           variant="secondary"
-                          className="shrink-0 bg-primary/10 text-primary border border-primary/20 text-[10px]"
+                          className="shrink-0 bg-primary/10 text-primary border border-primary/20 text-xs"
                         >
                           Mặc định
                         </Badge>
@@ -638,3 +638,4 @@ export function AddressesTab({ customer }: AddressesTabProps) {
     </div>
   );
 }
+

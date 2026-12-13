@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import Image, { type ImageProps } from "next/image";
@@ -57,7 +57,7 @@ export function SafeImage({
         <div className="flex size-11 items-center justify-center rounded-full bg-background/90 dark:bg-stone-800/90 border border-border/80 shadow-xs text-muted-foreground/80 transition-transform duration-300 group-hover:scale-105">
           <ImageOff className="size-5 stroke-[1.75]" />
         </div>
-        <span className="mt-2 text-[11px] font-medium text-muted-foreground/90 tracking-wide line-clamp-1">
+        <span className="mt-2 text-xs font-medium text-muted-foreground/90 tracking-wide line-clamp-1">
           {fallbackText}
         </span>
       </div>
@@ -77,4 +77,5 @@ export function SafeImage({
     />
   );
 }
+
 

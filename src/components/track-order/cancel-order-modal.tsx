@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import { AlertCircle, RefreshCw } from "lucide-react";
@@ -36,7 +36,7 @@ export function CancelOrderModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-card border border-border rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4"
+        className="bg-card border border-border rounded-lg max-w-md w-full p-6 shadow-xl space-y-4"
         role="dialog"
         aria-modal="true"
       >
@@ -75,7 +75,7 @@ export function CancelOrderModal({
             size="sm"
             disabled={isCancelling}
             onClick={onClose}
-            className="rounded-xl text-xs"
+            className="rounded-md text-xs"
           >
             Giữ lại đơn
           </Button>
@@ -84,7 +84,7 @@ export function CancelOrderModal({
             size="sm"
             disabled={isCancelling}
             onClick={onConfirm}
-            className="rounded-xl text-xs gap-1.5"
+            className="rounded-md text-xs gap-1.5"
           >
             {isCancelling ? (
               <>
@@ -100,3 +100,4 @@ export function CancelOrderModal({
     </ModalPortal>
   );
 }
+

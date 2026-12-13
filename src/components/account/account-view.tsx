@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -76,10 +76,10 @@ function AccountDashboard({
 
   return (
     <div className="mx-auto w-full max-w-6xl px-3.5 py-4 pb-24 sm:px-6 sm:py-8 md:pb-12 lg:px-8 lg:py-10 space-y-4 sm:space-y-6">
-      <header className="rounded-2xl border border-border/75 bg-card p-4 sm:p-6 shadow-xs">
+      <header className="rounded-lg border border-border/75 bg-card p-4 sm:p-6 shadow-xs">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-            <div className="relative flex size-11 sm:size-13 shrink-0 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10 font-serif text-lg sm:text-xl font-bold text-primary select-none">
+            <div className="relative flex size-11 sm:size-13 shrink-0 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 font-serif text-lg sm:text-xl font-bold text-primary select-none">
               <span>{initialChar}</span>
               <span
                 aria-hidden="true"
@@ -88,7 +88,7 @@ function AccountDashboard({
             </div>
 
             <div className="min-w-0">
-              <div className="inline-flex items-center gap-1.5 text-[10px] font-mono font-semibold uppercase tracking-[0.18em] text-primary">
+              <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-[0.18em] text-primary">
                 <span>THÀNH VIÊN • 会員</span>
               </div>
               <h1 className="font-serif text-lg sm:text-2xl font-bold tracking-tight text-foreground truncate leading-snug">
@@ -127,7 +127,7 @@ function AccountDashboard({
 
         <nav
           aria-label="Quản lý tài khoản"
-          className="mt-4 grid grid-cols-3 gap-1 rounded-xl sm:rounded-full border border-border/60 bg-muted/45 dark:bg-background/50 p-1"
+          className="mt-4 grid grid-cols-3 gap-1 rounded-md sm:rounded-full border border-border/60 bg-muted/45 dark:bg-background/50 p-1"
         >
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -290,3 +290,4 @@ export function AccountView() {
     />
   );
 }
+

@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { ShoppingBag, MapPin, Truck, ArrowRight } from "lucide-react";
 
 const PROCESS_STEPS = [
@@ -30,17 +30,17 @@ const PROCESS_STEPS = [
 
 export function OrderStepsSection() {
   return (
-    <section className="border-t border-border/60 bg-muted/20 py-9 md:py-12">
+    <section className="double-rule bg-secondary/40 py-14 md:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header gọn: Tiêu đề bên trái, CTA ngang hàng bên phải trên Desktop */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6">
           <div>
-            <div className="inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
+            <div className="inline-flex items-center gap-2.5 eyebrow">
               <span className="h-px w-6 bg-primary" />
               <span>Quy Trình Phục Vụ • ご注文の流れ</span>
             </div>
-            <h2 className="mt-2 font-serif text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-              Đặt Món Giao Tận Nơi Trong 3 Bước
+            <h2 className="mt-2 font-serif text-3xl sm:text-4xl md:text-[42px] font-medium tracking-[0.01em] text-foreground">
+              Đặt món giao tận nơi trong 3 bước
             </h2>
           </div>
 
@@ -53,41 +53,32 @@ export function OrderStepsSection() {
           </Link>
         </div>
 
-        {/* Dải quy trình ngang 3 bước liền mạch */}
-        <div className="grid grid-cols-1 md:grid-cols-3 border-y border-border/70 divide-y md:divide-y-0 md:divide-x divide-border/70">
-          {PROCESS_STEPS.map((item) => {
+        {/* Băng chuyền kaiten: 3 bước nối bằng đường chấm, số bằng con dấu hanko */}
+        <ol className="relative grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8 pt-4">
+          <span aria-hidden className="hidden md:block absolute left-[8%] right-[8%] top-9 border-t-2 border-dotted border-foreground/25" />
+          {PROCESS_STEPS.map((item, idx) => {
             const Icon = item.icon;
             return (
-              <div
-                key={item.step}
-                className="py-5 md:py-6 md:px-6 first:md:pl-0 last:md:pr-0 flex flex-col justify-between"
-              >
+              <li key={item.step} className={"relative flex md:flex-col md:items-center md:text-center gap-5 "}>
+                <span className="hanko !text-lg !px-3 !py-2.5 shrink-0 z-10 seal-pop" style={{ animationDelay: idx * 120 + "ms" }}>
+                  {["壱", "弐", "参"][idx]}
+                </span>
                 <div>
-                  <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
-                    <span className="font-semibold uppercase tracking-[0.18em] text-primary/85">
-                      {item.step}
-                    </span>
-                    <span className="text-muted-foreground">
-                      {item.duration}
-                    </span>
-                  </div>
-
-                  <div className="mt-3 flex items-center gap-2.5">
+                  <p className="text-xs text-muted-foreground tracking-wide">{item.duration}</p>
+                  <h3 className="mt-1 flex md:justify-center items-center gap-2 font-serif text-xl sm:text-2xl font-medium text-foreground">
                     <Icon className="size-4 text-primary stroke-[1.75] shrink-0" />
-                    <h3 className="text-sm sm:text-base font-semibold text-foreground tracking-tight">
-                      {item.title}
-                    </h3>
-                  </div>
-
-                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                    {item.description}
-                  </p>
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">{item.description}</p>
                 </div>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ol>
       </div>
     </section>
   );
 }
+
+
+

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -92,7 +92,7 @@ export function CheckoutDeliveryStep({
 }: CheckoutDeliveryStepProps) {
   return (
     <form onSubmit={onSubmit} className="space-y-4 sm:space-y-6">
-      <div className="rounded-2xl border border-border/80 bg-card p-4 sm:p-7 shadow-xs space-y-4 sm:space-y-5">
+      <div className="rounded-lg border border-border/80 bg-card p-4 sm:p-7 shadow-xs space-y-4 sm:space-y-5">
         <div className="pb-3 sm:pb-4 border-b border-border/60 flex items-center justify-between gap-3">
           <div>
             <h2 className="font-bold text-base sm:text-lg font-serif text-foreground">
@@ -104,7 +104,7 @@ export function CheckoutDeliveryStep({
           </div>
           <Badge
             variant="outline"
-            className="bg-primary/5 text-primary border-primary/20 shrink-0 text-3xs sm:text-[11px] gap-1 font-medium"
+            className="bg-primary/5 text-primary border-primary/20 shrink-0 text-3xs sm:text-xs gap-1 font-medium"
           >
             <Truck className="size-3" />
             <span>Giao tận nơi</span>
@@ -113,7 +113,7 @@ export function CheckoutDeliveryStep({
 
         {/* Sổ địa chỉ thành viên hoặc gợi ý đăng nhập */}
         {isAuthenticated && customer ? (
-          <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 sm:p-3.5 space-y-2.5">
+          <div className="rounded-md border border-primary/20 bg-primary/5 p-3 sm:p-3.5 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <Sparkles className="size-4 text-primary shrink-0" />
@@ -173,16 +173,16 @@ export function CheckoutDeliveryStep({
                           {addr.isDefault && (
                             <Badge
                               variant="secondary"
-                              className="bg-primary/10 text-primary border border-primary/20 text-[10px] px-1.5 py-0"
+                              className="bg-primary/10 text-primary border border-primary/20 text-xs px-1.5 py-0"
                             >
                               Mặc định
                             </Badge>
                           )}
                         </div>
-                        <p className="text-[11px] font-medium text-foreground/90">
+                        <p className="text-xs font-medium text-foreground/90">
                           {addr.recipientName} • {addr.recipientPhone}
                         </p>
-                        <p className="text-[11px] text-muted-foreground truncate">
+                        <p className="text-xs text-muted-foreground truncate">
                           {[addr.address, addr.ward, addr.district]
                             .filter(Boolean)
                             .join(", ")}
@@ -241,7 +241,7 @@ export function CheckoutDeliveryStep({
               placeholder="Nguyễn Văn A"
               value={customerName}
               onChange={(e) => onChangeCustomerName(e.target.value)}
-              className="rounded-xl h-11 text-base sm:text-sm"
+              className="rounded-md h-11 text-base sm:text-sm"
             />
           </div>
 
@@ -257,7 +257,7 @@ export function CheckoutDeliveryStep({
               placeholder="0912 345 678"
               value={customerPhone}
               onChange={(e) => onChangeCustomerPhone(e.target.value)}
-              className="rounded-xl h-11 text-base sm:text-sm"
+              className="rounded-md h-11 text-base sm:text-sm"
             />
           </div>
         </div>
@@ -274,10 +274,10 @@ export function CheckoutDeliveryStep({
             <button
               type="button"
               onClick={onOpenAddressModal}
-              className="w-full text-left p-3.5 sm:p-4 rounded-xl border border-dashed border-primary/40 bg-primary/5 hover:bg-primary/10 active:scale-[0.99] transition-all flex items-center justify-between group"
+              className="w-full text-left p-3.5 sm:p-4 rounded-md border border-dashed border-primary/40 bg-primary/5 hover:bg-primary/10 active:scale-[0.99] transition-all flex items-center justify-between group"
             >
               <div className="flex items-center gap-3">
-                <div className="size-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                <div className="size-9 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
                   <MapPin className="size-4.5" />
                 </div>
                 <div>
@@ -292,7 +292,7 @@ export function CheckoutDeliveryStep({
               <ChevronRight className="size-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
             </button>
           ) : (
-            <div className="p-3 sm:p-3.5 rounded-xl border border-border/80 bg-muted/20 flex items-center justify-between gap-3 transition-colors hover:border-primary/40">
+            <div className="p-3 sm:p-3.5 rounded-md border border-border/80 bg-muted/20 flex items-center justify-between gap-3 transition-colors hover:border-primary/40">
               <div className="flex items-start gap-2.5 min-w-0">
                 <div className="size-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
                   <MapPin className="size-4" />
@@ -353,7 +353,7 @@ export function CheckoutDeliveryStep({
                 </span>
               </div>
             ) : currentWardInfo && !currentWardInfo.isSupported ? (
-              <div className="rounded-xl bg-amber-500/10 border border-amber-500/25 p-3 sm:p-3.5 space-y-1 text-xs">
+              <div className="rounded-md bg-amber-500/10 border border-amber-500/25 p-3 sm:p-3.5 space-y-1 text-xs">
                 <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-semibold">
                   <AlertCircle className="size-4 shrink-0" />
                   <span>Khu vực này hiện chưa được hỗ trợ giao tận nơi</span>
@@ -365,7 +365,7 @@ export function CheckoutDeliveryStep({
                 </p>
               </div>
             ) : shippingCalc ? (
-              <div className="rounded-xl bg-primary/5 border border-primary/20 p-3 sm:p-3.5 space-y-2 text-xs">
+              <div className="rounded-md bg-primary/5 border border-primary/20 p-3 sm:p-3.5 space-y-2 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 font-medium text-foreground min-w-0">
                     <Store className="size-3.5 text-primary shrink-0" />
@@ -424,7 +424,7 @@ export function CheckoutDeliveryStep({
             placeholder="Ví dụ: 123/4 Nguyễn Trãi, Chung cư Flora, Tầng 5"
             value={streetAddress}
             onChange={(e) => onChangeStreetAddress(e.target.value)}
-            className="rounded-xl h-11 text-base sm:text-sm"
+            className="rounded-md h-11 text-base sm:text-sm"
           />
         </div>
 
@@ -438,7 +438,7 @@ export function CheckoutDeliveryStep({
             placeholder="email@example.com"
             value={customerEmail}
             onChange={(e) => onChangeCustomerEmail(e.target.value)}
-            className="rounded-xl h-11 text-base sm:text-sm"
+            className="rounded-md h-11 text-base sm:text-sm"
           />
         </div>
 
@@ -452,7 +452,7 @@ export function CheckoutDeliveryStep({
             value={note}
             onChange={(e) => onChangeNote(e.target.value)}
             rows={2}
-            className="rounded-xl resize-none text-base sm:text-sm"
+            className="rounded-md resize-none text-base sm:text-sm"
           />
         </div>
       </div>
@@ -465,7 +465,7 @@ export function CheckoutDeliveryStep({
           calculatingFee ||
           (currentWardInfo ? !currentWardInfo.isSupported : false)
         }
-        className="w-full h-12.5 rounded-xl text-sm sm:text-base font-semibold gap-2 shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 active:scale-[0.99] transition-all"
+        className="w-full h-12.5 rounded-md text-sm sm:text-base font-semibold gap-2 shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 active:scale-[0.99] transition-all"
       >
         {currentWardInfo && !currentWardInfo.isSupported ? (
           <span>Khu vực chưa hỗ trợ giao hàng</span>
@@ -479,3 +479,4 @@ export function CheckoutDeliveryStep({
     </form>
   );
 }
+

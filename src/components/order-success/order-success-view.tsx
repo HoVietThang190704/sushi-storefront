@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -189,7 +189,7 @@ export function OrderSuccessView() {
                 <div
                   aria-hidden="true"
                   className={cn(
-                    "select-none size-11 sm:size-12 border-[1.5px] p-0.5 flex items-center justify-center -rotate-3",
+                    "select-none size-12 sm:size-13 border-[1.5px] p-0.5 flex items-center justify-center -rotate-3 seal-pop",
                     isCancelled
                       ? "border-destructive/80 text-destructive/90"
                       : "border-primary text-primary"
@@ -551,3 +551,4 @@ export function OrderSuccessView() {
     </div>
   );
 }
+

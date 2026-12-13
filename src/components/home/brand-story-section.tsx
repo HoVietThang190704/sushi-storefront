@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -69,7 +69,7 @@ export function BrandStorySection() {
   const activeStory = isMounted && brandStory ? brandStory : null;
 
   const cardBadge =
-    activeStory?.cardBadge?.trim() || "TRIẾT LÝ ẨM THỰC • 料理哲学";
+    activeStory?.cardBadge?.trim() || "TRIẾT LÝ • 料理哲学";
   const cardTitle =
     activeStory?.cardTitle?.trim() ||
     "Hương vị chuẩn Nhật từ nguyên liệu tươi sống chọn lọc";
@@ -157,15 +157,9 @@ export function BrandStorySection() {
                 : "opacity-0 translate-y-6"
             )}
           >
-            {/* Ảnh chính khổ lớn theo tỉ lệ tạp chí */}
+            {/* Ảnh chính khổ lớn */}
             <figure className={cn("group", secondaryTile && "sm:w-[88%]")}>
-              <figcaption className="mb-2 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
-                <span className="font-mono uppercase tracking-[0.18em] text-foreground/60">
-                  Fig. 01
-                </span>
-                <span className="truncate">{primaryTile.caption}</span>
-              </figcaption>
-              <div className="relative aspect-[5/4] w-full overflow-hidden rounded-lg border border-border/60 bg-muted/30">
+              <div className="relative aspect-[5/4] w-full overflow-hidden rounded-sm border border-border/60 bg-muted/30">
                 <SafeImage
                   src={primaryTile.src}
                   alt={primaryTile.alt}
@@ -182,39 +176,39 @@ export function BrandStorySection() {
             <div
               className={cn(
                 "mt-5 sm:mt-0 grid grid-cols-1 sm:grid-cols-12 items-end gap-5",
-                secondaryTile ? "sm:-mt-14" : "sm:mt-4"
+                secondaryTile ? "sm:-mt-12" : "sm:mt-4"
               )}
             >
               {/* Floating Stamp / Tag Kanji nền tinh giản */}
               <div
                 className={cn(
-                  "relative z-20 rounded-lg border border-border/80 bg-background/95 dark:bg-card/95 backdrop-blur-md p-4 shadow-md dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)]",
+                  "relative z-20 rounded-sm border border-border/70 bg-card/95 p-4 shadow-sm",
                   secondaryTile
-                    ? "sm:col-span-6 sm:mb-6 order-2 sm:order-1"
+                    ? "sm:col-span-6 sm:mb-4 order-2 sm:order-1"
                     : "sm:col-span-10"
                 )}
               >
                 <div className="flex items-start gap-3">
                   <div
-                    className="flex size-10 shrink-0 items-center justify-center rounded border border-primary/40 bg-primary/8 font-serif text-xl font-bold text-primary select-none"
+                    className="flex size-10 shrink-0 items-center justify-center rounded-sm border border-primary/40 bg-primary/8 font-jp text-xl font-medium text-primary select-none"
                     aria-hidden="true"
                   >
                     {cardKanji}
                   </div>
                   <div className="min-w-0">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground truncate">
+                    <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground truncate">
                       {cardBadge}
                     </p>
-                    <p className="mt-1 text-xs font-semibold leading-snug text-foreground line-clamp-2">
+                    <p className="mt-1 font-serif text-base font-medium leading-snug text-foreground line-clamp-2">
                       {cardTitle}
                     </p>
                   </div>
                 </div>
-                <div className="mt-3 pt-2.5 border-t border-border/60">
-                  <p className="font-serif italic text-xs text-muted-foreground leading-relaxed line-clamp-2">
+                <div className="mt-3 pt-2.5 border-t border-border/50">
+                  <p className="font-serif italic text-sm text-muted-foreground leading-relaxed line-clamp-2">
                     {cardQuote}
                   </p>
-                  <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground/75">
+                  <p className="mt-1 text-[10px] uppercase tracking-[0.22em] text-muted-foreground/75">
                     {cardSignature}
                   </p>
                 </div>
@@ -223,7 +217,7 @@ export function BrandStorySection() {
               {/* Ảnh phụ đặt lệch góc phải */}
               {secondaryTile && (
                 <figure className="sm:col-span-6 relative z-10 group order-1 sm:order-2">
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-border/70 ring-4 ring-background shadow-md bg-muted/30">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-sm border border-border/70 ring-4 ring-background shadow-sm bg-muted/30">
                     <SafeImage
                       src={secondaryTile.src}
                       alt={secondaryTile.alt}
@@ -234,11 +228,8 @@ export function BrandStorySection() {
                       fallbackText={secondaryTile.caption}
                     />
                   </div>
-                  <figcaption className="mt-2 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
-                    <span className="font-mono uppercase tracking-[0.18em] text-foreground/60">
-                      Fig. 02
-                    </span>
-                    <span className="truncate">{secondaryTile.caption}</span>
+                  <figcaption className="mt-2 text-right text-xs text-muted-foreground/80 truncate">
+                    {secondaryTile.caption}
                   </figcaption>
                 </figure>
               )}
@@ -255,12 +246,12 @@ export function BrandStorySection() {
                 : "opacity-0 translate-y-6"
             )}
           >
-            <div className="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
+            <div className="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-primary">
               <span className="h-px w-8 bg-primary" />
               <span>{storyLabel}</span>
             </div>
 
-            <h2 className="mt-4 font-serif text-2xl sm:text-3xl lg:text-[34px] font-bold leading-tight tracking-tight text-foreground text-balance">
+            <h2 className="mt-4 font-serif text-3xl sm:text-4xl lg:text-[42px] font-medium leading-[1.15] tracking-[0.01em] text-foreground text-balance">
               {storyHeading}
             </h2>
 
@@ -271,18 +262,18 @@ export function BrandStorySection() {
               </p>
             </div>
 
-            {/* 3 Cam kết chuẩn mực — Editorial Spec List */}
-            <ol className="mt-8 border-y border-border/60 divide-y divide-border/50">
+            {/* 3 Cam kết chuẩn mực — Tối giản */}
+            <ol className="mt-8 border-y border-border/50 divide-y divide-border/40">
               {displayPillars.map((pillar) => (
                 <li
                   key={pillar.index}
-                  className="py-4 flex items-start gap-4"
+                  className="py-3.5 flex items-baseline gap-4"
                 >
-                  <span className="font-serif italic text-base sm:text-lg text-primary/80 leading-none pt-0.5 tabular-nums shrink-0">
+                  <span className="font-serif italic text-lg text-primary/75 leading-none tabular-nums shrink-0">
                     {String(pillar.index).padStart(2, "0")}
                   </span>
-                  <div className="border-l-2 border-primary/70 pl-4 min-w-0">
-                    <h3 className="text-sm font-semibold text-foreground tracking-tight">
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-medium text-foreground">
                       {pillar.title}
                     </h3>
                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -311,3 +302,5 @@ export function BrandStorySection() {
     </section>
   );
 }
+
+
