@@ -308,7 +308,7 @@ export function MenuMobileCartBar() {
     <div
       role="region"
       aria-label="Tóm tắt giỏ hàng"
-      className="lg:hidden fixed inset-x-3 sm:inset-x-6 bottom-16 md:bottom-4 z-30 animate-in fade-in slide-in-from-bottom-3 duration-200"
+      className="pager-sticky-bar pager-sticky-bar-above-nav lg:hidden fixed inset-x-3 sm:inset-x-6 bottom-16 md:bottom-4 z-30 animate-in fade-in slide-in-from-bottom-3 duration-200"
     >
       <div className="mx-auto max-w-2xl rounded-sm border border-border/80 bg-card/95 backdrop-blur-md shadow-[0_8px_28px_rgba(0,0,0,0.14)] dark:shadow-[0_8px_28px_rgba(0,0,0,0.5)] px-3.5 py-2.5 flex items-center justify-between gap-2.5">
         <Link

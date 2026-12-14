@@ -51,7 +51,8 @@ export function CartView() {
   };
 
   return (
-    <div className="min-h-screen bg-background store-surface text-foreground pb-28 sm:pb-24">
+    <>
+    <div className={cn("min-h-screen bg-background store-surface text-foreground sm:pb-24", isEmpty ? "pb-24" : "pb-4")}>
       {/* ==================== BREADCRUMB & BANNER TIÊU ĐỀ DÙNG CHUNG (DESKTOP) ==================== */}
       <PageHeader
         className="hidden sm:block"
@@ -417,9 +418,11 @@ export function CartView() {
       )}
     </div>
 
+    </div>
+
       {/* ==================== STICKY BOTTOM BAR (MOBILE THUMB ZONE) ==================== */}
       {!isEmpty && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-md border-t border-border/80 p-3 sm:hidden shadow-[0_-4px_16px_rgba(0,0,0,0.08)] pb-[max(12px,env(safe-area-inset-bottom))]">
+        <div className="pager-sticky-bar fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-md border-t border-border/80 p-3 sm:hidden shadow-[0_-4px_16px_rgba(0,0,0,0.08)] pb-[max(12px,env(safe-area-inset-bottom))]">
           <div className="flex items-center justify-between gap-3 max-w-md mx-auto">
             <div className="min-w-0 flex-1">
               <span className="text-[11px] text-muted-foreground block truncate">
@@ -456,7 +459,7 @@ export function CartView() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
 

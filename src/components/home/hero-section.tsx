@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import Image from "next/image";
@@ -152,9 +152,18 @@ export function HeroSection() {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    targetElement.scrollIntoView({
-      behavior: prefersReducedMotion ? "auto" : "smooth",
-    });
+    const behavior = prefersReducedMotion ? "auto" : "smooth";
+    const scroller = targetElement.closest<HTMLElement>("[data-pager-scroll]");
+    if (scroller) {
+      // Trong ViewPager mobile: chỉ cuộn khung của tab, tránh scrollIntoView làm lệch layout
+      const top =
+        targetElement.getBoundingClientRect().top -
+        scroller.getBoundingClientRect().top +
+        scroller.scrollTop;
+      scroller.scrollTo({ top, behavior });
+      return;
+    }
+    targetElement.scrollIntoView({ behavior });
   }, []);
 
   React.useEffect(() => {
@@ -306,7 +315,7 @@ export function HeroSection() {
                 className="hidden sm:block pointer-events-none absolute -top-3 -right-3 bottom-4 left-4 rounded-sm border border-amber-200/25"
               />
 
-              <div className="relative aspect-[16/10] sm:aspect-[16/10] lg:aspect-[10/11] lg:max-h-[490px] w-full overflow-hidden rounded-sm border border-white/15 bg-stone-900 shadow-2xl shadow-black/50">
+              <div className="relative aspect-[16/9] sm:aspect-[16/10] lg:aspect-[10/11] lg:max-h-[490px] w-full overflow-hidden rounded-sm border border-white/15 bg-stone-900 shadow-2xl shadow-black/50">
                 {slides.map((slide, index) => {
                   const isActive = index === safeActiveIndex;
                   if (!renderedSlideIndices.includes(index) && !isActive) return null;
