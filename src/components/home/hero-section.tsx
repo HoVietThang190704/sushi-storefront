@@ -126,16 +126,16 @@ export function HeroSection() {
   }, [heroBanners, isMounted]);
 
   const safeActiveIndex = slides.length > 0 ? activeIndex % slides.length : 0;
-  const activeSlide = slides[safeActiveIndex];
 
   // Chỉ tải ảnh cho slide hiện tại lúc mở trang, sau đó tải sẵn slide kế tiếp khi rảnh
   const [renderedSlideIndices, setRenderedSlideIndices] = React.useState<number[]>([0]);
-
-  React.useEffect(() => {
+  if (!renderedSlideIndices.includes(safeActiveIndex)) {
     setRenderedSlideIndices((prev) =>
       prev.includes(safeActiveIndex) ? prev : [...prev, safeActiveIndex]
     );
+  }
 
+  React.useEffect(() => {
     if (slides.length <= 1) return;
     const nextIdx = (safeActiveIndex + 1) % slides.length;
     const timer = setTimeout(() => {

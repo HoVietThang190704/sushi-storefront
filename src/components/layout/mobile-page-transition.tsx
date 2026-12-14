@@ -168,13 +168,11 @@ export function MobilePageTransition({
   );
 
   const currentTabHref = tabs[activeIndex]?.href;
-
-  React.useEffect(() => {
-    if (!currentTabHref) return;
+  if (currentTabHref && !mountedTabs[currentTabHref]) {
     setMountedTabs((prev) =>
       prev[currentTabHref] ? prev : { ...prev, [currentTabHref]: true }
     );
-  }, [currentTabHref]);
+  }
 
   // Chỉ làm ấm nhẹ cache dữ liệu thực đơn khi trình duyệt rảnh (không mount 4 DOM tab ẩn)
   const hasWarmedRef = React.useRef(false);
@@ -393,6 +391,7 @@ export function MobilePageTransition({
               key={tab.href}
               aria-hidden={!isCurrent}
               data-pager-scroll
+              data-mobile-tab-scroll={isCurrent ? "active" : "inactive"}
               className={cn(
                 "min-h-0 w-full shrink-0 overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y [-webkit-overflow-scrolling:touch]",
                 tab.href !== "/" && tab.href !== "/cart" && "pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))]"

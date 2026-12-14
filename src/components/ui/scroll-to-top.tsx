@@ -4,6 +4,7 @@ import * as React from "react";
 import { ArrowUp } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useCartStore } from "@/lib/cart-store";
+import { useMobilePagerStore } from "@/lib/mobile-tabs";
 import { cn } from "@/lib/utils";
 
 function subscribeReducedMotion(callback: () => void) {
@@ -26,17 +27,11 @@ function getServerSnapshot() {
   return false;
 }
 
-function pagerEl(): HTMLElement | null {
-  if (document.documentElement.dataset.mobilePager !== "active") return null;
-  const tabs = document.querySelectorAll<HTMLElement>("[data-pager-scroll]");
-  for (const t of tabs) {
-    if (t.getAttribute("aria-hidden") !== "true") return t;
-  }
-  return null;
-}
-
 export function ScrollToTopButton() {
-  const pathname = usePathname();
+  const routerPathname = usePathname();
+  const instantPath = useMobilePagerStore((s) => s.instantPath);
+  const pagerActive = useMobilePagerStore((s) => s.pagerActive);
+  const pathname = instantPath ?? routerPathname;
   const isMinimalMobile =
     pathname === "/cart" ||
     pathname === "/checkout" ||
@@ -56,37 +51,51 @@ export function ScrollToTopButton() {
     getServerSnapshot
   );
 
+  const getActivePagerContainer = React.useCallback((): HTMLElement | null => {
+    if (typeof document === "undefined" || !pagerActive) return null;
+    return document.querySelector<HTMLElement>(
+      '[data-mobile-tab-scroll="active"]'
+    );
+  }, [pagerActive]);
+
   React.useEffect(() => {
     let ticking = false;
+
+    const updateVisibility = () => {
+      const pagerEl = getActivePagerContainer();
+      const scrollTop = pagerEl ? pagerEl.scrollTop : window.scrollY;
+      setIsVisible(scrollTop > 400);
+    };
 
     const handleScroll = () => {
       if (!ticking) {
         window.requestAnimationFrame(() => {
-          const el = pagerEl();
-          setIsVisible((el ? el.scrollTop : window.scrollY) > 400);
+          updateVisibility();
           ticking = false;
         });
         ticking = true;
       }
     };
 
-    // Kiểm tra vị trí hiện tại ngay khi mount
-    handleScroll();
+    // Kiểm tra vị trí hiện tại ngay khi mount hoặc đổi tab
+    updateVisibility();
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    // Scroll không nổi bọt: bắt ở capture để nhận cuộn của các tab ViewPager mobile
-    document.addEventListener("scroll", handleScroll, { passive: true, capture: true });
+    document.addEventListener("scroll", handleScroll, {
+      passive: true,
+      capture: true,
+    });
     return () => {
       window.removeEventListener("scroll", handleScroll);
-      document.removeEventListener("scroll", handleScroll, true);
+      document.removeEventListener("scroll", handleScroll, { capture: true });
     };
-  }, []);
+  }, [getActivePagerContainer, pathname]);
 
   const scrollToTop = () => {
     const behavior = prefersReducedMotion ? "instant" : "smooth";
-    const el = pagerEl();
-    if (el) {
-      el.scrollTo({ top: 0, behavior });
+    const pagerEl = getActivePagerContainer();
+    if (pagerEl) {
+      pagerEl.scrollTo({ top: 0, behavior });
       return;
     }
     window.scrollTo({ top: 0, behavior });

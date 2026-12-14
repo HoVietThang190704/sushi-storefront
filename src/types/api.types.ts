@@ -245,6 +245,12 @@ export interface StoreBackgroundConfig {
   scope?: "home" | "home_menu" | "all";
 }
 
+export interface StoreBrandingConfig {
+  faviconUrl?: string;
+  siteTitle?: string;
+  siteDescription?: string;
+}
+
 export interface StoreConfig {
   id?: string;
   key?: string;
@@ -256,6 +262,7 @@ export interface StoreConfig {
   culinaryNews?: CulinaryNewsConfigItem[] | null;
   footerConfig?: FooterConfig | null;
   backgroundConfig?: StoreBackgroundConfig | null;
+  brandingConfig?: StoreBrandingConfig | null;
 }
 
 export interface CustomerProfile {
