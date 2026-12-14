@@ -237,5 +237,21 @@ html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
     overflow: hidden;
     padding-bottom: 0;
   }
+
+  /* Khung trượt có transform nên position:fixed bị tính theo khung đó (lệch ra ngoài màn hình).
+     Trong ViewPager, các thanh đáy chuyển sang sticky ngay trong vùng cuộn của tab. */
+  html[data-mobile-pager="active"] .pager-sticky-bar {
+    position: sticky !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+  }
+  /* Tab Thực đơn: thanh giỏ nổi nằm trên BottomNav */
+  html[data-mobile-pager="active"] .pager-sticky-bar-above-nav {
+    bottom: 4rem !important;
+    margin-inline: 0.75rem;
+  }
 }
 
+
+/* pager bars */

@@ -16,6 +16,7 @@ import {
 } from "@/lib/mobile-tabs";
 import { HomeContent } from "@/components/home/home-content";
 import { Footer } from "@/components/layout/footer";
+import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function TabSkeleton() {
@@ -370,7 +371,7 @@ export function MobilePageTransition({
 
   return (
     <div
-      className="relative flex-1 h-full min-h-0 w-full overflow-hidden"
+      className="relative flex-1 min-h-0 w-full overflow-hidden"
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -378,7 +379,7 @@ export function MobilePageTransition({
     >
       <div
         ref={trackRef}
-        className="flex h-full min-h-0 w-full will-change-transform transition-transform duration-320 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+        className="absolute inset-0 flex will-change-transform transition-transform duration-320 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
         style={{
           transform: `translate3d(-${activeIndex * 100}%, 0, 0)`,
         }}
@@ -389,8 +390,12 @@ export function MobilePageTransition({
             <div
               key={tab.href}
               aria-hidden={!isCurrent}
+              data-pager-scroll
               data-mobile-tab-scroll={isCurrent ? "active" : "inactive"}
-              className="h-full min-h-0 w-full shrink-0 overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))]"
+              className={cn(
+                "min-h-0 w-full shrink-0 overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y [-webkit-overflow-scrolling:touch]",
+                tab.href !== "/" && tab.href !== "/cart" && "pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))]"
+              )}
             >
               {renderTabContent(tab.href)}
             </div>

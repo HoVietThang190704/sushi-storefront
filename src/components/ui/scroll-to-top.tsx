@@ -109,9 +109,9 @@ export function ScrollToTopButton() {
       tabIndex={isVisible ? 0 : -1}
       className={cn(
         "fixed z-40 flex items-center justify-center rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-95",
-        "bottom-20 right-4 sm:bottom-8 sm:right-8 size-11 sm:size-12",
+        "bottom-20 right-4 sm:bottom-8 sm:right-8 size-10 sm:size-12",
         hasMenuCartBar && "bottom-34 sm:bottom-34 md:bottom-22 lg:bottom-8",
-        "bg-card/90 text-foreground backdrop-blur-md border border-border/80 shadow-lg shadow-black/10 dark:shadow-black/40 hover:bg-primary hover:text-primary-foreground hover:border-primary/50 dark:hover:bg-primary dark:hover:text-primary-foreground",
+        "bg-card/75 sm:bg-card/90 text-foreground backdrop-blur-md border border-border/80 shadow-lg shadow-black/10 dark:shadow-black/40 hover:bg-primary hover:text-primary-foreground hover:border-primary/50 dark:hover:bg-primary dark:hover:text-primary-foreground",
         isMinimalMobile && "bottom-6 right-6 hidden sm:flex",
         isVisible
           ? "opacity-100 translate-y-0 pointer-events-auto"

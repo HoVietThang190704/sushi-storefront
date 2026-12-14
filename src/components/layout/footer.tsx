@@ -130,6 +130,7 @@ export function Footer({ forceVisibleInPager = false }: { forceVisibleInPager?: 
       }}
       className={cn(
         "relative z-10 overflow-hidden border-t-2 border-amber-500/30 text-stone-200 scroll-mt-20 transition-colors duration-300",
+        forceVisibleInPager && "pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))]",
         isMounted && isMinimalMobile && "hidden sm:block"
       )}
     >

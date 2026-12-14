@@ -58,10 +58,25 @@ export function Header() {
   const [isScrolled, setIsScrolled] = React.useState(false);
 
   React.useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 24);
+    const onScroll = (e?: Event) => {
+      const t = e?.target;
+      // Trong ViewPager mobile chỉ khung tab cuộn, window.scrollY luôn = 0
+      if (t instanceof HTMLElement && t.hasAttribute("data-pager-scroll")) {
+        if (t.getAttribute("aria-hidden") !== "true") {
+          setIsScrolled(t.scrollTop > 24);
+        }
+        return;
+      }
+      if (document.documentElement.dataset.mobilePager === "active") return;
+      setIsScrolled(window.scrollY > 24);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    document.addEventListener("scroll", onScroll, { passive: true, capture: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("scroll", onScroll, true);
+    };
   }, []);
 
   // Tránh hydration mismatch bằng useSyncExternalStore

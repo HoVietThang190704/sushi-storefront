@@ -435,6 +435,8 @@ export function MenuView() {
                   onClickCapture={onCategoryClickCapture}
                   className={cn(
                     "flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar select-none",
+                    canScrollCategoriesRight &&
+                      "max-sm:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)]",
                     isDraggingCategories ? "cursor-grabbing" : "cursor-grab"
                   )}
                 >
@@ -546,12 +548,12 @@ export function MenuView() {
                         onClick={handleRetry}
                         variant="outline"
                         size="sm"
-                        className="gap-2"
+                        className="h-10 gap-2 px-4"
                       >
                         <RotateCw className="size-4" />
                         <span>Thử tải lại</span>
                       </Button>
-                      <Button asChild size="sm" className="gap-2">
+                      <Button asChild size="sm" className="h-10 gap-2 px-4">
                         <a href={`tel:${contactPhoneTel}`}>
                           <Phone className="size-3.5" />
                           <span>Gọi {contactPhone}</span>
