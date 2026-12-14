@@ -154,7 +154,7 @@ export function MenuCartSidebar() {
                         <button
                           type="button"
                           onClick={() => removeItem(item.id)}
-                          className="text-muted-foreground/60 hover:text-destructive p-0.5 rounded-sm transition-colors cursor-pointer shrink-0"
+                          className="min-h-0 text-muted-foreground/60 hover:text-destructive p-0.5 rounded-sm transition-colors cursor-pointer shrink-0"
                           title="Xóa món"
                           aria-label={`Xóa ${item.name}`}
                         >
@@ -167,7 +167,7 @@ export function MenuCartSidebar() {
                       </p>
 
                       <div className="mt-2 flex items-center justify-between gap-2">
-                        <div className="inline-flex items-center rounded-sm border border-border bg-background/70 dark:bg-muted/30 shadow-2xs">
+                        <div className="inline-flex items-center h-7 rounded-sm border border-border bg-background/70 dark:bg-muted/30 divide-x divide-border/75 shadow-2xs">
                           <button
                             type="button"
                             onClick={() => {
@@ -177,7 +177,7 @@ export function MenuCartSidebar() {
                                 updateQuantity(item.id, item.quantity - 1);
                               }
                             }}
-                            className="size-7 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                            className="min-h-0 w-7 h-full flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                             aria-label={
                               item.quantity <= 1
                                 ? `Xóa ${item.name}`
@@ -190,7 +190,7 @@ export function MenuCartSidebar() {
                               <Minus className="size-3" />
                             )}
                           </button>
-                          <span className="w-7 text-center text-xs font-medium font-mono text-foreground tabular-nums select-none">
+                          <span className="w-7 h-full flex items-center justify-center text-xs font-medium font-mono text-foreground tabular-nums select-none">
                             {item.quantity}
                           </span>
                           <button
@@ -198,7 +198,7 @@ export function MenuCartSidebar() {
                             onClick={() =>
                               updateQuantity(item.id, item.quantity + 1)
                             }
-                            className="size-7 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                            className="min-h-0 w-7 h-full flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                             aria-label={`Tăng số lượng ${item.name}`}
                           >
                             <Plus className="size-3" />
@@ -308,9 +308,9 @@ export function MenuMobileCartBar() {
     <div
       role="region"
       aria-label="Tóm tắt giỏ hàng"
-      className="pager-sticky-bar pager-sticky-bar-above-nav lg:hidden fixed inset-x-3 sm:inset-x-6 bottom-16 md:bottom-4 z-30 animate-in fade-in slide-in-from-bottom-3 duration-200"
+      className="pager-sticky-bar pager-sticky-bar-above-nav lg:hidden fixed inset-x-0 md:inset-x-6 bottom-[var(--bottom-nav-h,56px)] md:bottom-4 z-30 animate-in fade-in slide-in-from-bottom-3 duration-200"
     >
-      <div className="mx-auto max-w-2xl rounded-sm border border-border/80 bg-card/95 backdrop-blur-md shadow-[0_8px_28px_rgba(0,0,0,0.14)] dark:shadow-[0_8px_28px_rgba(0,0,0,0.5)] px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+      <div className="mx-auto max-w-2xl rounded-none md:rounded-sm border-0 border-t-2 border-t-primary/70 md:border md:border-border/80 bg-card/95 backdrop-blur-md shadow-[0_-4px_16px_rgba(0,0,0,0.08)] md:shadow-[0_8px_28px_rgba(0,0,0,0.14)] dark:shadow-[0_8px_28px_rgba(0,0,0,0.5)] px-3.5 py-2.5 flex items-center justify-between gap-2.5">
         <Link
           href="/cart"
           className="flex items-center gap-2.5 min-w-0 flex-1 group"

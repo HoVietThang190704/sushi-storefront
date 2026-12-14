@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import * as React from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useStoreConfig } from "@/hooks/use-store-config";
 import { useAuth } from "@/hooks/use-auth";
@@ -32,8 +32,13 @@ export function optimizeCloudinaryBgUrl(
 
 export function StoreBackground() {
   const routerPathname = usePathname();
+  const searchParams = useSearchParams();
   const instantPath = useMobilePagerStore((s) => s.instantPath);
   const pathname = instantPath ?? routerPathname;
+  const authModeParam =
+    !instantPath || instantPath === routerPathname
+      ? searchParams.get("mode")
+      : null;
   const { isAuthenticated } = useAuth();
   const { backgroundConfig } = useStoreConfig();
   const { resolvedTheme } = useTheme();
@@ -46,11 +51,11 @@ export function StoreBackground() {
 
   // Giữ nguyên giao diện đăng nhập / đăng ký tối giản không chèn nền cửa hàng
   const isAuthScreen =
-    (pathname === "/account" ||
-      pathname?.startsWith("/account/") ||
-      pathname === "/login" ||
-      pathname === "/register") &&
-    !isAuthenticated;
+    !isAuthenticated &&
+    (pathname === "/login" ||
+      pathname === "/register" ||
+      ((pathname === "/account" || pathname?.startsWith("/account/")) &&
+        Boolean(authModeParam)));
 
   const preset = backgroundConfig?.patternPreset?.trim() || "none";
   const rawImageUrl = backgroundConfig?.customBgImageUrl?.trim() || "";

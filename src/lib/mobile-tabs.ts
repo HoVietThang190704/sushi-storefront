@@ -5,19 +5,15 @@ export interface MobileTabRoute {
   label: string;
 }
 
-export function getMobileTabRoutes(orderingEnabled: boolean): MobileTabRoute[] {
-  const routes: MobileTabRoute[] = [
+export function getMobileTabRoutes(orderingEnabled?: boolean): MobileTabRoute[] {
+  void orderingEnabled;
+  return [
     { href: "/", label: "Trang chủ" },
     { href: "/menu", label: "Thực đơn" },
-  ];
-  if (orderingEnabled) {
-    routes.push({ href: "/cart", label: "Giỏ hàng" });
-  }
-  routes.push(
     { href: "/track-order", label: "Đơn mua" },
-    { href: "/account", label: "Tài khoản" }
-  );
-  return routes;
+    { href: "/notifications", label: "Thông báo" },
+    { href: "/account", label: "Tài khoản" },
+  ];
 }
 
 export function getMobileTabIndex(

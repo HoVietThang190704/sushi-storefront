@@ -36,14 +36,17 @@ const MenuView = dynamic(
   () => import("@/components/menu/menu-view").then((m) => m.MenuView),
   { loading: () => <TabSkeleton /> }
 );
-const CartView = dynamic(
-  () => import("@/components/cart/cart-view").then((m) => m.CartView),
-  { loading: () => <TabSkeleton /> }
-);
 const TrackOrderView = dynamic(
   () =>
     import("@/components/track-order/track-order-view").then(
       (m) => m.TrackOrderView
+    ),
+  { loading: () => <TabSkeleton /> }
+);
+const NotificationsView = dynamic(
+  () =>
+    import("@/components/notifications/notifications-view").then(
+      (m) => m.NotificationsView
     ),
   { loading: () => <TabSkeleton /> }
 );
@@ -350,14 +353,14 @@ export function MobilePageTransition({
             <MenuView />
           </React.Suspense>
         );
-      case "/cart":
-        return <CartView />;
       case "/track-order":
         return (
           <React.Suspense fallback={<TabSkeleton />}>
             <TrackOrderView />
           </React.Suspense>
         );
+      case "/notifications":
+        return <NotificationsView />;
       case "/account":
         return (
           <React.Suspense fallback={<TabSkeleton />}>
@@ -394,7 +397,7 @@ export function MobilePageTransition({
               data-mobile-tab-scroll={isCurrent ? "active" : "inactive"}
               className={cn(
                 "min-h-0 w-full shrink-0 overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y [-webkit-overflow-scrolling:touch]",
-                tab.href !== "/" && tab.href !== "/cart" && "pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))]"
+                tab.href !== "/" && tab.href !== "/cart" && tab.href !== "/menu" && "pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))]"
               )}
             >
               {renderTabContent(tab.href)}
