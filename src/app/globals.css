@@ -246,10 +246,10 @@ html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
     right: 0 !important;
     bottom: 0 !important;
   }
-  /* Tab Thực đơn: thanh giỏ nổi nằm trên BottomNav */
+  /* Tab Thực đơn: thanh giỏ gắn liền ngay trên BottomNav (không lơ lửng đè lên món) */
   html[data-mobile-pager="active"] .pager-sticky-bar-above-nav {
-    bottom: 4rem !important;
-    margin-inline: 0.75rem;
+    bottom: var(--bottom-nav-h, 56px) !important;
+    margin-inline: 0;
   }
 }
 

@@ -14,10 +14,12 @@ import {
 
 export interface ProfileTabProps {
   customer: CustomerProfile;
+  /** Chọn khối hiển thị: thông tin cá nhân, đổi mật khẩu hoặc cả hai (desktop) */
+  show?: "both" | "info" | "password";
   onProfileUpdated: (profile: CustomerProfile) => void;
 }
 
-export function ProfileTab({ customer, onProfileUpdated }: ProfileTabProps) {
+export function ProfileTab({ customer, onProfileUpdated, show = "both" }: ProfileTabProps) {
   const [draftFullName, setDraftFullName] = React.useState<string | null>(null);
   const [draftPhone, setDraftPhone] = React.useState<string | null>(null);
   const [profileError, setProfileError] = React.useState<string | null>(null);
@@ -122,8 +124,9 @@ export function ProfileTab({ customer, onProfileUpdated }: ProfileTabProps) {
   };
 
   return (
-    <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
+    <div className={show === "both" ? "grid gap-4 sm:gap-6 lg:grid-cols-2" : "grid gap-4"}>
       {/* Personal Information Card */}
+      {show !== "password" && (
       <section className="rounded-lg border border-border/75 bg-card p-5 sm:p-6 shadow-xs">
         <div className="mb-4">
           <h2 className="font-serif text-lg sm:text-xl font-bold tracking-tight text-foreground">
@@ -212,7 +215,7 @@ export function ProfileTab({ customer, onProfileUpdated }: ProfileTabProps) {
             <Button
               type="submit"
               disabled={isSavingProfile}
-              className="h-11 w-full rounded-full font-semibold shadow-sm shadow-primary/15 sm:w-auto sm:px-6"
+              className="h-11 w-full rounded-sm font-semibold shadow-xs sm:w-auto sm:px-6"
             >
               {isSavingProfile ? (
                 <>
@@ -226,8 +229,10 @@ export function ProfileTab({ customer, onProfileUpdated }: ProfileTabProps) {
           </div>
         </form>
       </section>
+      )}
 
       {/* Change Password Card */}
+      {show !== "info" && (
       <section className="rounded-lg border border-border/75 bg-card p-5 sm:p-6 shadow-xs">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
@@ -342,7 +347,7 @@ export function ProfileTab({ customer, onProfileUpdated }: ProfileTabProps) {
               type="submit"
               variant="outline"
               disabled={isChangingPassword}
-              className="h-11 w-full rounded-full font-semibold sm:w-auto sm:px-6"
+              className="h-11 w-full rounded-sm font-semibold sm:w-auto sm:px-6"
             >
               {isChangingPassword ? (
                 <>
@@ -356,6 +361,7 @@ export function ProfileTab({ customer, onProfileUpdated }: ProfileTabProps) {
           </div>
         </form>
       </section>
+      )}
     </div>
   );
 }

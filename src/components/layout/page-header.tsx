@@ -119,6 +119,14 @@ export function PageHeader({
 
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-6">
           <div>
+            {eyebrow?.includes("•") && (
+              <span
+                className="sm:hidden jp-label text-[11px] block mb-0.5"
+                aria-hidden="true"
+              >
+                {eyebrow.split("•").pop()?.trim()}
+              </span>
+            )}
             {eyebrow && (
               <div className="hidden sm:inline-flex items-center gap-2.5 eyebrow mb-1.5">
                 <span className="h-px w-6 bg-primary" />

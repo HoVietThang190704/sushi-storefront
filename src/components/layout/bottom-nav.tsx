@@ -2,15 +2,14 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   Home,
   UtensilsCrossed,
-  ShoppingBag,
   Package,
+  Bell,
   User,
 } from "lucide-react";
-import { useCartStore } from "@/lib/cart-store";
 import { useAuth } from "@/hooks/use-auth";
 import { useStoreConfig } from "@/hooks/use-store-config";
 import { useScrollDirection } from "@/hooks/use-scroll-direction";
@@ -26,12 +25,20 @@ interface NavTab {
   href: string;
   icon: React.ComponentType<{ className?: string }>;
   authStatus?: boolean;
-  isCart?: boolean;
 }
+
+const TABS: NavTab[] = [
+  { label: "Trang chủ", href: "/", icon: Home },
+  { label: "Thực đơn", href: "/menu", icon: UtensilsCrossed },
+  { label: "Đơn mua", href: "/track-order", icon: Package },
+  { label: "Thông báo", href: "/notifications", icon: Bell },
+  { label: "Tài khoản", href: "/account", icon: User, authStatus: true },
+];
 
 export function BottomNav() {
   const routerPathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const isScrollVisible = useScrollDirection({ threshold: 12 });
   const { isAuthenticated } = useAuth();
   const { customerOrderingEnabled } = useStoreConfig();
@@ -39,6 +46,10 @@ export function BottomNav() {
   const instantPath = useMobilePagerStore((s) => s.instantPath);
   const pagerActive = useMobilePagerStore((s) => s.pagerActive);
   const pathname = instantPath ?? routerPathname;
+  const authModeParam =
+    !instantPath || instantPath === routerPathname
+      ? searchParams.get("mode")
+      : null;
 
   const isMounted = React.useSyncExternalStore(
     () => () => {},
@@ -46,47 +57,50 @@ export function BottomNav() {
     () => false
   );
 
-  const totalItems = useCartStore((state) => state.totalItems());
   const orderingEnabled = !isMounted || customerOrderingEnabled;
-
-  const tabs: NavTab[] = React.useMemo(() => {
-    const base: NavTab[] = [
-      { label: "Trang chủ", href: "/", icon: Home },
-      { label: "Thực đơn", href: "/menu", icon: UtensilsCrossed },
-    ];
-    if (orderingEnabled) {
-      base.push({
-        label: "Giỏ hàng",
-        href: "/cart",
-        icon: ShoppingBag,
-        isCart: true,
-      });
-    }
-    base.push(
-      { label: "Đơn mua", href: "/track-order", icon: Package },
-      { label: "Tài khoản", href: "/account", icon: User, authStatus: true }
-    );
-    return base;
-  }, [orderingEnabled]);
-
   const activeIndex = getMobileTabIndex(pathname, orderingEnabled);
 
+  // Đo chiều cao thật của BottomNav để các thanh nổi (giỏ hàng) bám sát ngay phía trên
+  const navRef = React.useRef<HTMLElement | null>(null);
+  React.useEffect(() => {
+    const el = navRef.current;
+    const root = document.documentElement;
+    if (!el) {
+      root.style.removeProperty("--bottom-nav-h");
+      return;
+    }
+    const update = () =>
+      root.style.setProperty("--bottom-nav-h", `${el.offsetHeight}px`);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--bottom-nav-h");
+    };
+  });
+
   const isMinimalFlow =
+    pathname === "/cart" ||
     pathname === "/checkout" ||
     pathname === "/order-success" ||
-    (pathname === "/cart" && isMounted && totalItems > 0) ||
     (pathname.startsWith("/menu/") && pathname !== "/menu") ||
-    (isMounted && pathname === "/account" && !isAuthenticated);
+    (isMounted &&
+      !isAuthenticated &&
+      (pathname === "/login" ||
+        pathname === "/register" ||
+        (pathname === "/account" && Boolean(authModeParam))));
 
   if (isMinimalFlow) {
     return null;
   }
 
-  const slotWidthPercent = 100 / tabs.length;
+  const slotWidthPercent = 100 / TABS.length;
   const isVisible = pagerActive || isScrollVisible;
 
   return (
     <nav
+      ref={navRef}
       suppressHydrationWarning
       aria-label="Điều hướng chính trên di động"
       className={cn(
@@ -98,12 +112,7 @@ export function BottomNav() {
         !isVisible && "translate-y-full pointer-events-none"
       )}
     >
-      <div
-        className={cn(
-          "relative grid items-center max-w-md mx-auto",
-          tabs.length === 5 ? "grid-cols-5" : "grid-cols-4"
-        )}
-      >
+      <div className="relative grid grid-cols-5 items-center max-w-md mx-auto">
         {/* Đèn spotlight hình nón nhạt dịu trượt mượt 0ms (và dính theo ngón tay khi vuốt) */}
         {activeIndex >= 0 && (
           <div
@@ -163,7 +172,7 @@ export function BottomNav() {
           </div>
         )}
 
-        {tabs.map((tab, idx) => {
+        {TABS.map((tab, idx) => {
           const Icon = tab.icon;
           const isActive = idx === activeIndex;
 
@@ -215,12 +224,6 @@ export function BottomNav() {
                     isActive ? "stroke-[2.15]" : "stroke-[1.6]"
                   )}
                 />
-
-                {tab.isCart && isMounted && totalItems > 0 && (
-                  <span className="absolute -top-1.5 -right-2 flex min-w-4 h-4 px-1 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground leading-none shadow-xs">
-                    {totalItems > 99 ? "99+" : totalItems}
-                  </span>
-                )}
 
                 {tab.authStatus && isMounted && isAuthenticated && (
                   <span

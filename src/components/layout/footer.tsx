@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Phone, MapPin, Clock, ArrowUpRight } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { useMobilePagerStore } from "@/lib/mobile-tabs";
@@ -28,9 +28,14 @@ const DEFAULT_FOOTER_CONFIG = {
 
 export function Footer({ forceVisibleInPager = false }: { forceVisibleInPager?: boolean } = {}) {
   const routerPathname = usePathname();
+  const searchParams = useSearchParams();
   const instantPath = useMobilePagerStore((s) => s.instantPath);
   const pagerActive = useMobilePagerStore((s) => s.pagerActive);
   const pathname = instantPath ?? routerPathname;
+  const authModeParam =
+    !instantPath || instantPath === routerPathname
+      ? searchParams.get("mode")
+      : null;
   const { isAuthenticated } = useAuth();
   const { contactPhone, contactPhoneTel, footerConfig: remoteFooter } =
     useStoreConfig();
@@ -42,11 +47,11 @@ export function Footer({ forceVisibleInPager = false }: { forceVisibleInPager?: 
   );
 
   const isAuthScreen =
-    (pathname === "/account" ||
-      pathname?.startsWith("/account/") ||
-      pathname === "/login" ||
-      pathname === "/register") &&
-    !isAuthenticated;
+    !isAuthenticated &&
+    (pathname === "/login" ||
+      pathname === "/register" ||
+      ((pathname === "/account" || pathname?.startsWith("/account/")) &&
+        Boolean(authModeParam)));
 
   const isMinimalMobile =
     pathname === "/cart" ||
