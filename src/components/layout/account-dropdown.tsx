@@ -5,7 +5,7 @@ import Link from "next/link";
 import {
   User,
   UserCheck,
-  Package,
+  // Package,
   ShoppingBag,
   Phone,
   ChevronRight,
@@ -115,15 +115,15 @@ export function AccountDropdown() {
         }
         aria-expanded={isOpen}
         className={cn(
-          "relative size-9 transition-colors",
+          "relative size-10 transition-colors",
           isAuthenticated && "text-primary",
           isOpen && "bg-accent text-foreground"
         )}
       >
         {isAuthenticated && customer ? (
-          <UserCheck className="size-5" />
+          <UserCheck className="size-[21px]" />
         ) : (
-          <User className="size-5" />
+          <User className="size-[21px]" />
         )}
         {(isAuthenticated || recentOrder) && (
           <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary ring-2 ring-background" />
@@ -193,6 +193,7 @@ export function AccountDropdown() {
                   <ChevronRight className="size-4 text-muted-foreground group-hover:text-foreground transition-transform group-hover:translate-x-0.5 shrink-0" />
                 </Link>
 
+                {/* Tạm ẩn mục Tra cứu đơn hàng:
                 <Link
                   href="/track-order"
                   onClick={() => setIsOpen(false)}
@@ -211,6 +212,7 @@ export function AccountDropdown() {
                   </div>
                   <ChevronRight className="size-4 text-muted-foreground group-hover:text-foreground transition-transform group-hover:translate-x-0.5 shrink-0" />
                 </Link>
+                */}
 
                 {displayCartCount > 0 && (
                   <Link
@@ -323,7 +325,7 @@ export function AccountDropdown() {
                   )}
 
                   <Link
-                    href={`/track-order?code=${encodeURIComponent(recentOrder.code)}${
+                    href={`/order-success?code=${encodeURIComponent(recentOrder.code)}${
                       recentOrder.token
                         ? `&token=${encodeURIComponent(recentOrder.token)}`
                         : ""
@@ -331,7 +333,7 @@ export function AccountDropdown() {
                     onClick={() => setIsOpen(false)}
                     className="w-full py-1.5 px-2.5 rounded-md bg-background hover:bg-muted text-xs font-medium text-foreground flex items-center justify-between border border-border/80 transition-colors group"
                   >
-                    <span>Theo dõi đơn hàng</span>
+                    <span>Xem chi tiết đơn vừa đặt</span>
                     <ChevronRight className="size-3.5 text-muted-foreground group-hover:text-primary transition-transform group-hover:translate-x-0.5" />
                   </Link>
                 </div>
@@ -339,6 +341,7 @@ export function AccountDropdown() {
 
               {/* Danh mục tiện ích thực tế (Icon đơn sắc tinh giản) */}
               <div className="mt-2.5 divide-y divide-border/50 text-xs">
+                {/* Tạm ẩn mục Tra cứu & Theo dõi đơn hàng:
                 <Link
                   href="/track-order"
                   onClick={() => setIsOpen(false)}
@@ -364,6 +367,7 @@ export function AccountDropdown() {
                     <ChevronRight className="size-4 text-muted-foreground group-hover:text-foreground transition-transform group-hover:translate-x-0.5" />
                   </div>
                 </Link>
+                */}
 
                 <Link
                   href="/cart"

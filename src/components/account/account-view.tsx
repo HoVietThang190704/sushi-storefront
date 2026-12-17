@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import * as React from "react";
-import Link from "next/link";
+// import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -15,7 +15,7 @@ import {
   Monitor,
   Package,
   Phone,
-  Search,
+  // Search,
   Truck,
   User,
   UserPlus,
@@ -24,13 +24,16 @@ import { toast } from "sonner";
 import { AccountAuthSplitView } from "@/components/account/account-auth-split-view";
 import {
   AccountHub,
-  type AccountSection,
 } from "@/components/account/account-hub";
 import {
-  AppearancePanel,
-  ShippingLookupPanel,
-  StoreSupportPanel,
-} from "@/components/account/account-settings-panels";
+  isValidSection,
+  MEMBER_ONLY_SECTIONS,
+  SECTION_TITLES,
+  type AccountSection,
+} from "@/lib/account-sections";
+import { AppearancePanel } from "@/components/account/appearance-panel";
+import { ShippingLookupPanel } from "@/components/account/shipping-lookup-panel";
+import { StoreSupportPanel } from "@/components/account/store-support-panel";
 import { AddressesTab } from "@/components/account/addresses-tab";
 import { OrdersTab } from "@/components/account/orders-tab";
 import { ProfileTab } from "@/components/account/profile-tab";
@@ -48,35 +51,6 @@ import type { CustomerProfile } from "@/lib/api";
 import { resolveSafeRedirectPath, type AuthMode } from "@/lib/auth-store";
 import { useMobilePagerStore } from "@/lib/mobile-tabs";
 import { cn } from "@/lib/utils";
-
-const SECTION_TITLES: Record<AccountSection, string> = {
-  profile: "Hồ sơ cá nhân",
-  addresses: "Sổ địa chỉ giao hàng",
-  orders: "Lịch sử đơn hàng",
-  password: "Đổi mật khẩu",
-  appearance: "Giao diện hiển thị",
-  shipping: "Khu vực & phí giao hàng",
-  store: "Thông tin nhà hàng",
-};
-
-const MEMBER_ONLY_SECTIONS: ReadonlySet<AccountSection> = new Set([
-  "profile",
-  "addresses",
-  "orders",
-  "password",
-]);
-
-function isValidSection(raw: string | null): raw is AccountSection {
-  return (
-    raw === "profile" ||
-    raw === "addresses" ||
-    raw === "orders" ||
-    raw === "password" ||
-    raw === "appearance" ||
-    raw === "shipping" ||
-    raw === "store"
-  );
-}
 
 function subscribeDesktopMedia(cb: () => void) {
   const mql = window.matchMedia("(min-width: 768px)");
@@ -423,6 +397,7 @@ function AccountCenter({
 
             {/* Lối tắt nhanh & Đăng xuất */}
             <div className="overflow-hidden rounded-sm border border-border/80 bg-card divide-y divide-border/55 soft-card">
+              {/* Tạm ẩn mục Tra cứu mã đơn hàng:
               <Link
                 href="/track-order"
                 className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-sm font-medium text-foreground/85 hover:bg-secondary/45 hover:text-foreground transition-colors"
@@ -430,6 +405,7 @@ function AccountCenter({
                 <Search className="size-4 text-muted-foreground shrink-0" />
                 <span>Tra cứu mã đơn hàng</span>
               </Link>
+              */}
 
               <a
                 href={`tel:${contactPhoneTel}`}

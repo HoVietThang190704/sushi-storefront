@@ -16,8 +16,12 @@ import {
 } from "@/lib/mobile-tabs";
 import { HomeContent } from "@/components/home/home-content";
 import { Footer } from "@/components/layout/footer";
+import { MenuView } from "@/components/menu/menu-view";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
+
+// Bộ nhớ vị trí cuộn của từng tab trong Mobile ViewPager khi tạm rời sang trang con (/menu/[slug], /cart...)
+const mobilePagerScrollMemory = new Map<string, number>();
 
 function TabSkeleton() {
   return (
@@ -32,17 +36,14 @@ function TabSkeleton() {
   );
 }
 
-const MenuView = dynamic(
-  () => import("@/components/menu/menu-view").then((m) => m.MenuView),
-  { loading: () => <TabSkeleton /> }
-);
-const TrackOrderView = dynamic(
-  () =>
-    import("@/components/track-order/track-order-view").then(
-      (m) => m.TrackOrderView
-    ),
-  { loading: () => <TabSkeleton /> }
-);
+// Tạm ẩn tab Tra cứu đơn trên Mobile ViewPager:
+// const TrackOrderView = dynamic(
+//   () =>
+//     import("@/components/track-order/track-order-view").then(
+//       (m) => m.TrackOrderView
+//     ),
+//   { loading: () => <TabSkeleton /> }
+// );
 const NotificationsView = dynamic(
   () =>
     import("@/components/notifications/notifications-view").then(
@@ -330,6 +331,21 @@ export function MobilePageTransition({
     }
   }, [activeIndex, tabs, setSpotlightDragOffset]);
 
+  // Khôi phục vị trí cuộn cho các tab (ngoài /menu đã tự khôi phục kèm phân trang) khi quay lại ViewPager
+  React.useLayoutEffect(() => {
+    if (!isPagerMode || !currentTabHref || currentTabHref === "/menu") return;
+    const savedTop = mobilePagerScrollMemory.get(currentTabHref);
+    if (!savedTop || savedTop <= 0) return;
+
+    const track = trackRef.current;
+    const activeScrollEl = track?.querySelector<HTMLElement>(
+      '[data-mobile-tab-scroll="active"]'
+    );
+    if (activeScrollEl) {
+      activeScrollEl.scrollTop = savedTop;
+    }
+  }, [isPagerMode, currentTabHref]);
+
   // Desktop hoặc trang chi tiết con (/menu/[slug], /checkout, /order-success): giữ nguyên Next.js Router
   if (!isPagerMode) {
     return <div className="flex flex-1 flex-col">{children}</div>;
@@ -353,12 +369,12 @@ export function MobilePageTransition({
             <MenuView />
           </React.Suspense>
         );
-      case "/track-order":
-        return (
-          <React.Suspense fallback={<TabSkeleton />}>
-            <TrackOrderView />
-          </React.Suspense>
-        );
+      // case "/track-order":
+      //   return (
+      //     <React.Suspense fallback={<TabSkeleton />}>
+      //       <TrackOrderView />
+      //     </React.Suspense>
+      //   );
       case "/notifications":
         return <NotificationsView />;
       case "/account":
@@ -393,8 +409,17 @@ export function MobilePageTransition({
             <div
               key={tab.href}
               aria-hidden={!isCurrent}
+              inert={!isCurrent}
               data-pager-scroll
               data-mobile-tab-scroll={isCurrent ? "active" : "inactive"}
+              onScroll={(e) => {
+                if (tab.href !== "/menu") {
+                  mobilePagerScrollMemory.set(
+                    tab.href,
+                    e.currentTarget.scrollTop
+                  );
+                }
+              }}
               className={cn(
                 "min-h-0 w-full shrink-0 overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y [-webkit-overflow-scrolling:touch]",
                 tab.href !== "/" && tab.href !== "/cart" && tab.href !== "/menu" && "pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))]"
