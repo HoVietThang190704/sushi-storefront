@@ -6,7 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   Home,
   UtensilsCrossed,
-  Package,
+  // Package,
   Bell,
   User,
 } from "lucide-react";
@@ -30,7 +30,8 @@ interface NavTab {
 const TABS: NavTab[] = [
   { label: "Trang chủ", href: "/", icon: Home },
   { label: "Thực đơn", href: "/menu", icon: UtensilsCrossed },
-  { label: "Đơn mua", href: "/track-order", icon: Package },
+  // Tạm ẩn mục Tra cứu đơn theo yêu cầu:
+  // { label: "Đơn mua", href: "/track-order", icon: Package },
   { label: "Thông báo", href: "/notifications", icon: Bell },
   { label: "Tài khoản", href: "/account", icon: User, authStatus: true },
 ];
@@ -78,7 +79,8 @@ export function BottomNav() {
       ro.disconnect();
       root.style.removeProperty("--bottom-nav-h");
     };
-  });
+    // Nav mount/unmount phụ thuộc isMinimalFlow (xem bên dưới) nên liệt kê các đầu vào của nó.
+  }, [pathname, isMounted, isAuthenticated, authModeParam]);
 
   const isMinimalFlow =
     pathname === "/cart" ||
@@ -112,7 +114,8 @@ export function BottomNav() {
         !isVisible && "translate-y-full pointer-events-none"
       )}
     >
-      <div className="relative grid grid-cols-5 items-center max-w-md mx-auto">
+      {/* Đổi từ grid-cols-5 sang grid-cols-4 khi tạm ẩn tab Đơn mua (/track-order) */}
+      <div className="relative grid grid-cols-4 items-center max-w-md mx-auto">
         {/* Đèn spotlight hình nón nhạt dịu trượt mượt 0ms (và dính theo ngón tay khi vuốt) */}
         {activeIndex >= 0 && (
           <div
@@ -206,10 +209,10 @@ export function BottomNav() {
                 }
               }}
               className={cn(
-                "relative z-10 flex flex-col items-center justify-center pt-2 pb-1.5 transition-colors duration-200 select-none active:scale-95",
+                "relative z-10 flex flex-col items-center justify-center pt-2.5 pb-2 transition-colors duration-200 select-none active:scale-95",
                 isActive
-                  ? "text-primary font-semibold"
-                  : "text-muted-foreground hover:text-foreground font-medium"
+                  ? "text-primary font-bold"
+                  : "text-foreground/75 hover:text-foreground font-semibold"
               )}
             >
               <div
@@ -220,8 +223,8 @@ export function BottomNav() {
               >
                 <Icon
                   className={cn(
-                    "size-5 transition-all duration-200",
-                    isActive ? "stroke-[2.15]" : "stroke-[1.6]"
+                    "size-[22px] transition-all duration-200",
+                    isActive ? "stroke-[2.25]" : "stroke-[1.75]"
                   )}
                 />
 
@@ -235,8 +238,8 @@ export function BottomNav() {
 
               <span
                 className={cn(
-                  "text-[11px] mt-1 tracking-tight leading-none transition-transform duration-200",
-                  isActive ? "scale-[1.02]" : "scale-100"
+                  "text-xs mt-1 tracking-tight leading-none transition-transform duration-200",
+                  isActive ? "scale-[1.03]" : "scale-100"
                 )}
               >
                 {tab.label}

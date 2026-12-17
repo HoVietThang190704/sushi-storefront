@@ -192,8 +192,13 @@ export function TrackOrderView() {
     void executeTrack(recent.code, recent.token, undefined, false);
   };
 
-  const handleCopyCode = (code: string) => {
-    navigator.clipboard.writeText(code);
+  const handleCopyCode = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+    } catch {
+      toast.error("Không thể sao chép. Vui lòng sao chép thủ công.");
+      return;
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
     toast.success("Đã sao chép mã đơn hàng!");

@@ -20,7 +20,8 @@ import { cn } from "@/lib/utils";
 const NAV_ITEMS = [
   { label: "Trang chủ", href: "/" },
   { label: "Thực đơn", href: "/menu" },
-  { label: "Tra cứu đơn", href: "/track-order" },
+  // Tạm ẩn mục Tra cứu đơn theo yêu cầu:
+  // { label: "Tra cứu đơn", href: "/track-order" },
   { label: "Liên hệ", href: "#footer-contact" },
 ];
 
@@ -118,7 +119,7 @@ export function Header() {
       <div
         className={cn(
           "mx-auto flex w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8 transition-[height] duration-300",
-          isScrolled ? "h-12 sm:h-16" : "h-13 sm:h-19"
+          isScrolled ? "h-13 sm:h-16" : "h-14 sm:h-18 lg:h-20"
         )}
       >
         {/* ===================== KHỐI TRÁI: LOGO ===================== */}
@@ -126,10 +127,10 @@ export function Header() {
           <Link
             href="/"
             className="group flex items-center transition-opacity hover:opacity-90"
-            aria-label="Về trang chủ"
+            aria-label="Về trang chủ Hanbi Sushi"
           >
             {isSearchOpen && (
-              <div className="relative flex lg:hidden size-8.5 sm:size-9 items-center justify-center shrink-0 animate-in fade-in zoom-in-95 duration-200">
+              <div className="relative flex lg:hidden size-9 sm:size-10 items-center justify-center shrink-0 animate-in fade-in zoom-in-95 duration-200">
                 <Image
                   src="/images/logo-mark.png"
                   alt="Hanbi Sushi"
@@ -147,18 +148,18 @@ export function Header() {
                 "relative flex items-center justify-start transition-all duration-300 group-hover:opacity-95",
                 isSearchOpen && "hidden lg:flex",
                 isScrolled
-                  ? "h-7.5 w-32 sm:h-10 sm:w-44"
-                  : "h-8.5 w-36 sm:h-11 sm:w-48 md:h-12 md:w-54"
+                  ? "h-8 sm:h-10 lg:h-11"
+                  : "h-9 sm:h-11 md:h-11.5 lg:h-13"
               )}
             >
               <Image
                 src="/images/logo.svg"
-                alt="Sushi Platform Logo"
-                width={280}
-                height={58}
+                alt="Hanbi Sushi Logo"
+                width={461}
+                height={95}
                 priority
                 unoptimized
-                className="h-full w-auto max-h-8.5 sm:max-h-11 md:max-h-12 object-contain object-left"
+                className="h-full w-auto object-contain object-left"
               />
             </div>
           </Link>
@@ -175,6 +176,7 @@ export function Header() {
               <Input
                 type="search"
                 placeholder="Tìm sushi, sashimi, combo..."
+                aria-label="Tìm món ăn"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => {
@@ -207,7 +209,7 @@ export function Header() {
         {/* ===================== KHỐI GIỮA: NAVIGATION (DESKTOP) ===================== */}
         <nav
           className={cn(
-            "hidden items-center gap-1.5 lg:gap-3",
+            "hidden items-center gap-2 lg:gap-6",
             isSearchOpen ? "lg:flex" : "md:flex"
           )}
         >
@@ -223,10 +225,10 @@ export function Header() {
                 href={item.href}
                 prefetch={!item.href.startsWith("#")}
                 className={cn(
-                  "relative px-3.5 py-2 text-[15px] font-medium transition-colors tracking-wide after:absolute after:inset-x-3.5 after:bottom-0 after:h-[2px] after:origin-left after:bg-primary after:transition-transform after:duration-300 after:content-['']",
+                  "relative px-4 py-2.5 text-base lg:text-[17.5px] transition-colors tracking-[0.02em] whitespace-nowrap after:absolute after:inset-x-4 after:bottom-0.5 after:h-[2.5px] after:rounded-full after:origin-left after:bg-primary after:transition-transform after:duration-300 after:content-['']",
                   isActive
-                    ? "text-primary font-semibold after:scale-x-100"
-                    : "text-foreground/75 hover:text-foreground after:scale-x-0 hover:after:scale-x-100"
+                    ? "text-primary font-bold after:scale-x-100"
+                    : "text-foreground/90 font-semibold hover:text-primary after:scale-x-0 hover:after:scale-x-100"
                 )}
               >
                 {item.label}
@@ -238,7 +240,7 @@ export function Header() {
         {/* ===================== KHỐI PHẢI: ACTIONS (KHÔNG CÒN MENU 3 GẠCH TRÊN MOBILE) ===================== */}
         <div
           className={cn(
-            "items-center gap-1 sm:gap-2",
+            "items-center gap-1.5 sm:gap-2",
             isSearchOpen ? "hidden lg:flex" : "flex"
           )}
         >
@@ -252,6 +254,7 @@ export function Header() {
                 <Input
                   type="search"
                   placeholder="Tìm sushi, sashimi, combo..."
+                  aria-label="Tìm món ăn"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   autoFocus
@@ -273,8 +276,9 @@ export function Header() {
                 onClick={() => setIsSearchOpen(true)}
                 title="Tìm kiếm món ăn"
                 aria-label="Tìm kiếm"
+                className="size-10"
               >
-                <Search className="size-5" />
+                <Search className="size-[22px] stroke-[1.9]" />
               </Button>
             )}
           </div>
@@ -287,30 +291,30 @@ export function Header() {
               onClick={() => setIsSearchOpen(!isSearchOpen)}
               title="Tìm kiếm món ăn"
               aria-label="Tìm kiếm"
-              className="size-9"
+              className="size-10"
             >
-              <Search className="size-5" />
+              <Search className="size-[22px] stroke-[1.9]" />
             </Button>
           </div>
 
           {/* Chuyển giao diện Sáng / Tối trên Desktop & Tablet (Mobile tùy chỉnh trong trang Tài khoản) */}
-          <ThemeToggle className="hidden sm:inline-flex size-9" />
+          <ThemeToggle className="hidden sm:inline-flex size-10" />
 
           {/* Giỏ hàng hoặc nút gọi Hotline */}
           {!isMounted || customerOrderingEnabled ? (
             <Button
               variant="ghost"
               size="icon"
-              className="relative size-9"
+              className="relative size-10"
               asChild
               title="Giỏ hàng của bạn"
             >
               <Link href="/cart" aria-label="Giỏ hàng">
-                <ShoppingBag className="size-5" />
+                <ShoppingBag className="size-[22px] stroke-[1.9]" />
                 {isMounted && totalItems > 0 && (
                   <Badge
                     variant="default"
-                    className="absolute -top-1 -right-1 flex size-4 sm:size-5 items-center justify-center rounded-full p-0 text-[10px] font-bold"
+                    className="absolute -top-0.5 -right-0.5 flex size-4.5 sm:size-5 items-center justify-center rounded-full p-0 text-[10px] font-bold"
                   >
                     {totalItems > 99 ? "99+" : totalItems}
                   </Badge>

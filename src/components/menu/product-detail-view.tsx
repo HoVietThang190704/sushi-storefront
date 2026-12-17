@@ -2,88 +2,61 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
-  ChevronRight,
   ChevronLeft,
-  Plus,
-  Minus,
   ShoppingBag,
   Check,
   Phone,
 } from "lucide-react";
 import { PageBreadcrumbBar } from "@/components/layout/page-header";
+import { RelatedProductsSection } from "@/components/menu/related-products-section";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useStoreConfig } from "@/hooks/use-store-config";
+import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { SafeImage } from "@/components/ui/safe-image";
 import { Product, formatPrice, parsePrice } from "@/lib/api";
 import { useProducts } from "@/hooks/use-queries";
 import { useCartStore } from "@/lib/cart-store";
+import {
+  getMenuReturnTarget,
+  markNavigatingToRelatedDetail,
+  prepareExplicitReturnToMenu,
+} from "@/lib/menu-scroll-memory";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-
-const emptySubscribe = () => () => { };
 
 interface ProductDetailViewProps {
   product: Product;
   relatedProducts: Product[];
 }
 
-/** Bộ chọn số lượng vuông vức, viền mảnh kiểu phiếu order nhà hàng */
-function QuantityStepper({
-  quantity,
-  onChange,
-  compact = false,
-}: {
-  quantity: number;
-  onChange: (delta: number) => void;
-  compact?: boolean;
-}) {
-  const btn = cn(
-    "flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/5 active:bg-primary/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors",
-    compact ? "size-10" : "size-11"
-  );
-  return (
-    <div className="inline-flex items-center rounded-sm border border-foreground/25 bg-card shrink-0 divide-x divide-border/70">
-      <button
-        type="button"
-        onClick={() => onChange(-1)}
-        disabled={quantity <= 1}
-        className={btn}
-        aria-label="Giảm số lượng"
-      >
-        <Minus className="size-3.5" />
-      </button>
-      <span
-        className={cn(
-          "text-center font-serif font-semibold text-foreground tabular-nums",
-          compact ? "w-9 text-sm" : "w-12 text-base"
-        )}
-      >
-        {quantity}
-      </span>
-      <button
-        type="button"
-        onClick={() => onChange(1)}
-        disabled={quantity >= 99}
-        className={btn}
-        aria-label="Tăng số lượng"
-      >
-        <Plus className="size-3.5" />
-      </button>
-    </div>
-  );
-}
-
 export function ProductDetailView({
   product: initialProduct,
   relatedProducts,
 }: ProductDetailViewProps) {
+  const router = useRouter();
   const [quantity, setQuantity] = React.useState(1);
   const [isAdded, setIsAdded] = React.useState(false);
-  const isMounted = React.useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false
+  const isMounted = useHydrated();
+
+  const handleReturnToMenu = React.useCallback(
+    (e?: React.MouseEvent) => {
+      e?.preventDefault();
+      const target = getMenuReturnTarget();
+      if (target.hasSavedMenu) {
+        prepareExplicitReturnToMenu();
+        if (target.canUseHistoryBack) {
+          router.back();
+          return;
+        }
+        router.push(target.href, { scroll: false });
+        return;
+      }
+      router.push("/menu");
+    },
+    [router]
   );
 
   // Tự động đồng bộ dữ liệu món ăn theo thời gian thực khi Admin chỉnh sửa (tên, giá, kèm theo, mô tả)
@@ -135,7 +108,7 @@ export function ProductDetailView({
       {/* ==================== BREADCRUMB DÙNG CHUNG (DESKTOP) ==================== */}
       <PageBreadcrumbBar
         items={[
-          { label: "Thực đơn", href: "/menu" },
+          { label: "Thực đơn", href: "/menu", onClick: handleReturnToMenu },
           ...(product.category
             ? [
                 {
@@ -150,13 +123,14 @@ export function ProductDetailView({
 
       {/* ==================== APP-LIKE TOP BAR (MOBILE) ==================== */}
       <div className="sm:hidden border-b border-primary/20 bg-card/95 backdrop-blur-md px-3 h-14 sticky top-0 z-40 flex items-center justify-between gap-2">
-        <Link
-          href={product.category ? `/menu?category=${product.category.id}` : "/menu"}
-          className="size-9 flex items-center justify-center text-foreground/80 hover:text-primary active:scale-90 transition-all rounded-sm border border-border/70 bg-background/70 shrink-0"
+        <button
+          type="button"
+          onClick={handleReturnToMenu}
+          className="min-h-0 size-9 flex items-center justify-center text-foreground/80 hover:text-primary active:scale-90 transition-all rounded-sm border border-border/70 bg-background/70 shrink-0 cursor-pointer"
           aria-label="Quay lại thực đơn"
         >
           <ChevronLeft className="size-5 stroke-[2]" />
-        </Link>
+        </button>
         <p className="font-serif font-semibold text-[15px] text-foreground tracking-tight truncate select-none">
           {product.name}
         </p>
@@ -326,6 +300,8 @@ export function ProductDetailView({
                       </Button>
                       <Link
                         href="/menu"
+                        scroll={false}
+                        onClick={handleReturnToMenu}
                         className={cn(
                           buttonVariants({ variant: "outline", size: "lg" }),
                           "w-full sm:w-auto h-12 sm:h-13 rounded-sm text-sm font-medium border-foreground/25"
@@ -353,6 +329,8 @@ export function ProductDetailView({
                       </a>
                       <Link
                         href="/menu"
+                        scroll={false}
+                        onClick={handleReturnToMenu}
                         className={cn(
                           buttonVariants({ variant: "outline", size: "lg" }),
                           "w-full sm:w-auto h-12 sm:h-13 rounded-sm text-sm font-medium border-foreground/25"
@@ -369,67 +347,16 @@ export function ProductDetailView({
         </div>
 
         {/* ==================== MÓN ĂN GỢI Ý LIÊN QUAN ==================== */}
-        {relatedProducts.length > 0 && (
-          <div className="mt-7 sm:mt-12 pt-5 sm:pt-7 double-rule">
-            <div className="flex items-end justify-between gap-4 mb-4 sm:mb-6">
-              <h2 className="text-xl sm:text-3xl font-semibold font-serif text-foreground">
-                Món cùng danh mục
-              </h2>
-              <Link
-                href="/menu"
-                className="text-xs sm:text-sm font-medium text-primary hover:underline underline-offset-4 inline-flex items-center gap-1 shrink-0"
-              >
-                <span>Xem tất cả</span>
-                <ChevronRight className="size-3.5" />
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
-              {relatedProducts.slice(0, 4).map((rel) => {
-                const relPrice = parsePrice(rel.sellingPrice);
-                const relSlug = rel.slug || rel.id;
-
-                return (
-                  <Link
-                    key={rel.id}
-                    href={`/menu/${relSlug}`}
-                    className="group img-zoom flex flex-col justify-between overflow-hidden rounded-sm soft-card hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-300"
-                  >
-                    <div>
-                      <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted/30">
-                        <SafeImage
-                          src={rel.imageUrl || "/images/placeholder-dish.svg"}
-                          alt={rel.name}
-                          fill
-                          sizes="(max-width: 640px) 50vw, 25vw"
-                          className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                          fallbackSrc="/images/placeholder-dish.svg"
-                          fallbackText={rel.name}
-                        />
-                      </div>
-                      <div className="p-3 sm:p-4 pb-2">
-                        <h3 className="font-serif font-semibold text-sm sm:text-base text-foreground line-clamp-2 group-hover:text-primary transition-colors">
-                          {rel.name}
-                        </h3>
-                      </div>
-                    </div>
-                    <div className="px-3 sm:px-4 pb-3 sm:pb-4 pt-1 flex items-center gap-2">
-                      <span className="dot-leader" aria-hidden="true" />
-                      <span className="price text-sm sm:text-base text-primary">
-                        {formatPrice(relPrice)}
-                      </span>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        )}
+        <RelatedProductsSection
+          products={relatedProducts}
+          onNavigateRelated={markNavigatingToRelatedDetail}
+          onReturnToMenu={handleReturnToMenu}
+        />
       </div>
 
       {/* ==================== MOBILE STICKY BOTTOM ACTION BAR ==================== */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-card/95 backdrop-blur-md border-t border-primary/25 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_25px_rgba(0,0,0,0.45)] px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
-        <div className="mx-auto max-w-lg flex items-center justify-between gap-3">
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-card/95 backdrop-blur-md border-t border-primary/25 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_25px_rgba(0,0,0,0.45)] px-3.5 sm:px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
+        <div className="mx-auto w-full max-w-lg flex items-center justify-between gap-2.5 sm:gap-3">
           {customerOrderingEnabled ? (
             <>
               <QuantityStepper quantity={quantity} onChange={handleQuantityChange} compact />
@@ -437,17 +364,37 @@ export function ProductDetailView({
               <Button
                 onClick={handleAddToCart}
                 size="lg"
-                className="flex-1 gap-2 h-11 rounded-sm text-sm font-semibold tracking-wide shadow-md active:scale-98 transition-all"
+                className="flex-1 min-w-0 shrink gap-2 h-12 px-3 sm:px-5 rounded-sm text-[15px] sm:text-base font-bold tracking-normal shadow-md active:scale-98 transition-all overflow-hidden [&_svg]:size-[19px]"
               >
                 {isAdded ? (
                   <>
-                    <Check className="size-4" />
-                    <span>Đã thêm!</span>
+                    <Check className="size-5 shrink-0 stroke-[2.25]" />
+                    <span className="truncate">Đã thêm vào giỏ!</span>
                   </>
                 ) : (
                   <>
-                    <ShoppingBag className="size-4" />
-                    <span>Thêm vào giỏ · {formatPrice(totalPrice)}</span>
+                    <ShoppingBag className="size-[19px] shrink-0 stroke-[2.1]" />
+                    <span className="truncate">
+                      {totalPrice >= 10_000_000 ? (
+                        <>
+                          <span className="sm:hidden">Thêm</span>
+                          <span className="hidden sm:inline">Thêm vào giỏ</span>
+                        </>
+                      ) : totalPrice >= 1_000_000 ? (
+                        <>
+                          <span className="sm:hidden">Thêm giỏ</span>
+                          <span className="hidden sm:inline">Thêm vào giỏ</span>
+                        </>
+                      ) : (
+                        "Thêm vào giỏ"
+                      )}
+                    </span>
+                    <span aria-hidden="true" className="opacity-80 shrink-0">
+                      ·
+                    </span>
+                    <span className="shrink-0 text-[15.5px] sm:text-[17px] font-bold tabular-nums tracking-tight">
+                      {formatPrice(totalPrice)}
+                    </span>
                   </>
                 )}
               </Button>
@@ -457,11 +404,11 @@ export function ProductDetailView({
               href={`tel:${contactPhoneTel}`}
               className={cn(
                 buttonVariants({ variant: "default", size: "lg" }),
-                "flex-1 gap-2 h-11 rounded-sm text-sm font-semibold shadow-md active:scale-98 transition-all"
+                "flex-1 min-w-0 shrink gap-2 h-12 px-4 rounded-sm text-[15px] sm:text-base font-bold shadow-md active:scale-98 transition-all overflow-hidden"
               )}
             >
-              <Phone className="size-4" />
-              <span>Gọi hotline đặt món ({contactPhone})</span>
+              <Phone className="size-[19px] shrink-0 stroke-[2.1]" />
+              <span className="truncate">Gọi hotline đặt món ({contactPhone})</span>
             </a>
           )}
         </div>

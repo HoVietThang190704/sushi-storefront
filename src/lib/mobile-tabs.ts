@@ -10,7 +10,8 @@ export function getMobileTabRoutes(orderingEnabled?: boolean): MobileTabRoute[] 
   return [
     { href: "/", label: "Trang chủ" },
     { href: "/menu", label: "Thực đơn" },
-    { href: "/track-order", label: "Đơn mua" },
+    // Tạm ẩn mục Tra cứu đơn theo yêu cầu:
+    // { href: "/track-order", label: "Đơn mua" },
     { href: "/notifications", label: "Thông báo" },
     { href: "/account", label: "Tài khoản" },
   ];

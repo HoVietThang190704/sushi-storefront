@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 export interface BreadcrumbItem {
   label: string;
   href?: string;
+  /** Cho phép trang con tự xử lý khi bấm (ví dụ quay lại đúng trạng thái Thực đơn đã lưu) */
+  onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
 interface PageBreadcrumbProps {
@@ -41,6 +43,7 @@ export function PageBreadcrumb({ items, className }: PageBreadcrumbProps) {
             {item.href && !isLast ? (
               <Link
                 href={item.href}
+                onClick={item.onClick}
                 className="hover:text-foreground transition-colors"
               >
                 {item.label}

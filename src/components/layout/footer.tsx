@@ -171,12 +171,12 @@ export function Footer({ forceVisibleInPager = false }: { forceVisibleInPager?: 
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8">
           <div className="space-y-4 md:col-span-4 md:pr-6">
             <div className="flex items-center gap-3">
-              <div className="relative flex h-11 w-44 items-center justify-start">
+              <div className="relative flex h-11.5 sm:h-12.5 items-center justify-start">
                 <Image
                   src="/images/logo.svg"
                   alt="HANBI SUSHI"
-                  width={220}
-                  height={46}
+                  width={461}
+                  height={95}
                   unoptimized
                   className="h-full w-auto object-contain object-left brightness-110"
                 />
@@ -231,6 +231,7 @@ export function Footer({ forceVisibleInPager = false }: { forceVisibleInPager?: 
                   Giỏ hàng đặt món
                 </Link>
               </li>
+              {/* Tạm ẩn liên kết Tra cứu đơn hàng:
               <li>
                 <Link
                   href="/track-order"
@@ -239,6 +240,7 @@ export function Footer({ forceVisibleInPager = false }: { forceVisibleInPager?: 
                   Tra cứu đơn hàng
                 </Link>
               </li>
+              */}
             </ul>
           </div>
 
