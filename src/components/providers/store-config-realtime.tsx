@@ -21,6 +21,7 @@ import { getRealtimeSocketUrl, type StoreConfig } from "@/lib/api";
 export function StoreConfigRealtime() {
   const queryClient = useQueryClient();
   const prevEnabledRef = React.useRef<boolean | null>(null);
+  const hasConnectedOnceRef = React.useRef(false);
 
   React.useEffect(() => {
     if (typeof window === "undefined") return;
@@ -67,8 +68,12 @@ export function StoreConfigRealtime() {
     socket.on("store-config:updated", handleUpdate);
     socket.on("catalog:updated", handleCatalogUpdate);
     socket.on("connect", () => {
-      void handleUpdate();
-      handleCatalogUpdate();
+      if (hasConnectedOnceRef.current) {
+        void handleUpdate();
+        handleCatalogUpdate();
+      } else {
+        hasConnectedOnceRef.current = true;
+      }
     });
 
     return () => {

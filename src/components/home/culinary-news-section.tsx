@@ -1,9 +1,8 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Calendar, ArrowRight } from "lucide-react";
+import { Calendar, ArrowUpRight } from "lucide-react";
 import { SafeImage } from "@/components/ui/safe-image";
 import { useStoreConfig } from "@/hooks/use-store-config";
 
@@ -23,7 +22,7 @@ const NEWS_LIST: NewsItem[] = [
     date: "16.10.2026",
     tag: "Văn hoá ẩm thực",
     image:
-      "https://images.unsplash.com/photo-1541544741938-0af808871cc0?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?auto=format&fit=crop&w=1200&q=85",
     summary:
       "Khám phá sự phối hợp tinh tế giữa tảo bẹ Kombu, cá ngừ bào Katsuobushi và nước tương lên men truyền thống.",
   },
@@ -90,40 +89,41 @@ export function CulinaryNewsSection() {
   }, [culinaryNews, isMounted]);
 
   return (
-    <section className="py-14 md:py-20 bg-background store-surface border-t border-border/60">
+    <section className="py-14 md:py-20 bg-background store-surface double-rule">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end border-b border-border/60 pb-6">
           <div>
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary">
+            <div className="eyebrow inline-flex items-center gap-2">
               <span className="h-0.5 w-6 bg-primary" />
               <span>CÂU CHUYỆN & CẬP NHẬT</span>
             </div>
-            <h2 className="mt-2 font-serif text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              TIN TỨC & KHUYẾN MÃI
+            <h2 className="mt-2 font-serif text-3xl font-medium tracking-[0.01em] text-foreground sm:text-4xl md:text-5xl">
+              Tin tức &amp; Khuyến mãi
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
+            <p className="mt-1.5 text-xs sm:text-sm text-muted-foreground">
               Chia sẻ câu chuyện văn hóa ẩm thực Nhật Bản và các chương trình ưu đãi mới nhất.
             </p>
           </div>
 
-          <Button variant="outline" asChild size="sm" className="shrink-0 gap-1.5">
-            <Link href="/menu">
-              <span>Xem tất cả tin</span>
-              <ArrowRight className="size-3.5" />
-            </Link>
-          </Button>
+          <Link
+            href="/menu"
+            className="group inline-flex items-center gap-1.5 border-b border-primary/50 pb-0.5 text-sm font-medium text-foreground hover:border-primary hover:text-primary transition-colors shrink-0"
+          >
+            <span>Khám phá thực đơn</span>
+            <ArrowUpRight className="size-4 text-primary transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </Link>
         </div>
 
         {/* Articles Grid */}
         <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-          {displayNews.map((post) => (
+          {displayNews.map((post, postIdx) => (
             <article
               key={post.id}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card transition-all hover:border-primary/40 hover:shadow-md"
+              className={"img-zoom soft-card group flex flex-col overflow-hidden rounded-sm transition-all hover:border-primary/40 " + (postIdx === 0 ? "md:col-span-2 md:row-span-2" : "")}
             >
               {/* Image Frame */}
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
+              <div className={"relative w-full overflow-hidden bg-muted " + (postIdx === 0 ? "aspect-[16/10] md:aspect-auto md:flex-1 md:min-h-[320px]" : "aspect-[16/10]")}>
                 <SafeImage
                   src={post.image}
                   alt={post.title}
@@ -133,29 +133,24 @@ export function CulinaryNewsSection() {
                   fallbackSrc="/images/placeholder-dish.svg"
                   fallbackText="Hình ảnh bài viết đang cập nhật"
                 />
-                <span className="absolute top-3 left-3 rounded-md bg-background/90 backdrop-blur-xs px-2.5 py-1 text-[10px] font-semibold text-foreground shadow-xs z-10">
+                <span className="absolute top-3 left-3 rounded-sm bg-background/95 px-2.5 py-1 text-xs font-medium text-foreground shadow-xs z-10">
                   {post.tag}
                 </span>
               </div>
 
               {/* Text Body */}
-              <div className="flex flex-1 flex-col justify-between p-5">
+              <div className={"flex flex-col justify-between p-5 " + (postIdx === 0 ? "flex-none" : "flex-1")}>
                 <div>
                   <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <Calendar className="size-3.5" />
                     <span>{post.date}</span>
                   </div>
-                  <h3 className="mt-2 font-serif text-base sm:text-lg font-bold text-foreground leading-snug group-hover:text-primary transition-colors">
+                  <h3 className="mt-2 font-serif text-xl sm:text-2xl font-medium text-foreground leading-snug group-hover:text-primary transition-colors">
                     {post.title}
                   </h3>
-                  <p className="mt-2 text-xs text-muted-foreground leading-relaxed line-clamp-2">
+                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed line-clamp-3">
                     {post.summary}
                   </p>
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-border/40 flex items-center gap-1 text-xs font-semibold text-primary">
-                  <span>Đọc tiếp</span>
-                  <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
                 </div>
               </div>
             </article>
@@ -165,3 +160,6 @@ export function CulinaryNewsSection() {
     </section>
   );
 }
+
+
+

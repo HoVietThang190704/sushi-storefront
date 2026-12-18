@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -14,21 +14,14 @@ import {
 import { toast } from "sonner";
 import { formatPrice } from "@/lib/api";
 import { useCartStore } from "@/lib/cart-store";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useStoreConfig } from "@/hooks/use-store-config";
 import { SafeImage } from "@/components/ui/safe-image";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const emptySubscribe = () => () => {};
-
-function useHydrated(): boolean {
-  return React.useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false
-  );
-}
+export { MenuMobileCartBar } from "@/components/menu/menu-mobile-cart-bar";
 
 export function MenuCartSidebar() {
   const isMounted = useHydrated();
@@ -70,20 +63,20 @@ export function MenuCartSidebar() {
       aria-label="Giỏ hàng của bạn"
       className="hidden lg:block lg:col-span-4 sticky top-28"
     >
-      <div className="rounded-2xl border border-border/80 bg-card text-card-foreground shadow-sm dark:shadow-[0_6px_28px_rgba(0,0,0,0.4)] overflow-hidden">
+      <div className="order-slip soft-card text-card-foreground overflow-hidden rounded-t-sm">
         {/* ==================== HEADER GIỎ HÀNG ==================== */}
         <div className="flex items-center justify-between gap-2 px-5 py-4 border-b border-border/70 bg-muted/20 dark:bg-muted/10">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
+            <div className="flex size-8 items-center justify-center rounded-sm bg-primary/10 text-primary shrink-0">
               <ShoppingBag className="size-4.5" />
             </div>
             <div className="flex items-center gap-2 min-w-0">
-              <h2 className="font-bold text-base font-serif text-foreground tracking-tight truncate">
+              <h2 className="font-serif text-lg font-medium text-foreground tracking-[0.01em] truncate">
                 Giỏ hàng của bạn
               </h2>
               <Badge
                 variant="secondary"
-                className="rounded-full text-[11px] font-semibold px-2 py-0.5 tabular-nums shrink-0"
+                className="rounded-sm text-xs font-medium px-2 py-0.5 tabular-nums shrink-0"
               >
                 {totalItemsCount} phần
               </Badge>
@@ -114,7 +107,7 @@ export function MenuCartSidebar() {
                 <UtensilsCrossed className="size-3" />
               </span>
             </div>
-            <h3 className="mt-4 text-sm font-bold font-serif text-foreground">
+            <h3 className="mt-4 text-lg font-medium font-serif text-foreground">
               Chưa có món nào trong giỏ
             </h3>
             <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed max-w-[260px] mx-auto">
@@ -134,7 +127,7 @@ export function MenuCartSidebar() {
                     key={item.id}
                     className="px-4 py-3 flex items-start gap-3 hover:bg-muted/20 transition-colors"
                   >
-                    <div className="relative size-14 rounded-lg overflow-hidden bg-muted/30 shrink-0 border border-border/50">
+                    <div className="relative size-14 rounded-sm overflow-hidden bg-muted/30 shrink-0 border border-border/50">
                       <SafeImage
                         src={item.imageUrl || "/images/placeholder-dish.svg"}
                         alt={item.name}
@@ -148,13 +141,13 @@ export function MenuCartSidebar() {
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-semibold text-xs sm:text-sm text-foreground line-clamp-1 leading-snug">
+                        <h3 className="font-serif font-medium text-base text-foreground line-clamp-1 leading-snug">
                           {item.name}
                         </h3>
                         <button
                           type="button"
                           onClick={() => removeItem(item.id)}
-                          className="text-muted-foreground/60 hover:text-destructive p-0.5 rounded transition-colors cursor-pointer shrink-0"
+                          className="min-h-0 text-muted-foreground/60 hover:text-destructive p-0.5 rounded-sm transition-colors cursor-pointer shrink-0"
                           title="Xóa món"
                           aria-label={`Xóa ${item.name}`}
                         >
@@ -162,12 +155,12 @@ export function MenuCartSidebar() {
                         </button>
                       </div>
 
-                      <p className="mt-0.5 text-[11px] text-muted-foreground font-mono">
+                      <p className="mt-0.5 text-xs text-muted-foreground">
                         {formatPrice(item.price)} / phần
                       </p>
 
                       <div className="mt-2 flex items-center justify-between gap-2">
-                        <div className="inline-flex items-center rounded-lg border border-border bg-background/70 dark:bg-muted/30 shadow-2xs">
+                        <div className="inline-flex items-center h-7 rounded-sm border border-border bg-background/70 dark:bg-muted/30 divide-x divide-border/75 shadow-2xs">
                           <button
                             type="button"
                             onClick={() => {
@@ -177,7 +170,7 @@ export function MenuCartSidebar() {
                                 updateQuantity(item.id, item.quantity - 1);
                               }
                             }}
-                            className="size-7 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                            className="min-h-0 w-7 h-full flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                             aria-label={
                               item.quantity <= 1
                                 ? `Xóa ${item.name}`
@@ -190,7 +183,7 @@ export function MenuCartSidebar() {
                               <Minus className="size-3" />
                             )}
                           </button>
-                          <span className="w-7 text-center text-xs font-bold font-mono text-foreground tabular-nums select-none">
+                          <span className="w-7 h-full flex items-center justify-center text-xs font-medium font-mono text-foreground tabular-nums select-none">
                             {item.quantity}
                           </span>
                           <button
@@ -198,14 +191,14 @@ export function MenuCartSidebar() {
                             onClick={() =>
                               updateQuantity(item.id, item.quantity + 1)
                             }
-                            className="size-7 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                            className="min-h-0 w-7 h-full flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                             aria-label={`Tăng số lượng ${item.name}`}
                           >
                             <Plus className="size-3" />
                           </button>
                         </div>
 
-                        <span className="font-bold text-xs sm:text-sm text-primary font-mono tabular-nums">
+                        <span className="price text-base text-primary">
                           {formatPrice(lineTotal)}
                         </span>
                       </div>
@@ -226,10 +219,10 @@ export function MenuCartSidebar() {
                 </div>
 
                 <div className="flex items-baseline justify-between gap-2 pt-2 border-t border-border/60">
-                  <span className="font-semibold text-foreground">
+                  <span className="font-medium text-foreground">
                     Tạm tính ({totalItemsCount} phần)
                   </span>
-                  <span className="text-lg sm:text-xl font-extrabold text-primary font-mono tracking-tight tabular-nums">
+                  <span className="price text-xl sm:text-2xl text-primary">
                     {formatPrice(totalPriceAmount)}
                   </span>
                 </div>
@@ -241,7 +234,7 @@ export function MenuCartSidebar() {
                     href="/checkout"
                     className={cn(
                       buttonVariants({ variant: "default", size: "lg" }),
-                      "w-full h-11 rounded-xl text-sm font-semibold gap-2 shadow-sm hover:shadow-md transition-all"
+                      "w-full h-11 rounded-sm text-sm font-semibold gap-2 shadow-sm hover:shadow-md transition-all"
                     )}
                   >
                     <span>Tiến hành đặt hàng</span>
@@ -256,7 +249,7 @@ export function MenuCartSidebar() {
                 </div>
               ) : (
                 <div className="space-y-2.5">
-                  <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-2.5 text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
+                  <p className="rounded-sm border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
                     Website tạm ngưng nhận đặt trực tuyến. Quý khách vui lòng gọi
                     hotline để đặt đơn ngay.
                   </p>
@@ -264,7 +257,7 @@ export function MenuCartSidebar() {
                     href={`tel:${contactPhoneTel}`}
                     className={cn(
                       buttonVariants({ variant: "default", size: "lg" }),
-                      "w-full h-11 rounded-xl text-sm font-semibold gap-2 bg-amber-600 hover:bg-amber-700 text-white shadow-sm"
+                      "w-full h-11 rounded-sm text-sm font-semibold gap-2 bg-amber-600 hover:bg-amber-700 text-white shadow-sm"
                     )}
                   >
                     <Phone className="size-4" />
@@ -280,93 +273,4 @@ export function MenuCartSidebar() {
   );
 }
 
-export function MenuMobileCartBar() {
-  const isMounted = useHydrated();
-  const { customerOrderingEnabled, contactPhone, contactPhoneTel } =
-    useStoreConfig();
 
-  const items = useCartStore((state) => state.items);
-  const activeItems = React.useMemo(
-    () => (isMounted ? items : []),
-    [isMounted, items]
-  );
-
-  if (!customerOrderingEnabled || activeItems.length === 0) {
-    return null;
-  }
-
-  const totalItemsCount = activeItems.reduce(
-    (sum, item) => sum + item.quantity,
-    0
-  );
-  const totalPriceAmount = activeItems.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
-  );
-
-  return (
-    <div
-      role="region"
-      aria-label="Tóm tắt giỏ hàng"
-      className="lg:hidden fixed inset-x-3 sm:inset-x-6 bottom-16 md:bottom-4 z-30 animate-in fade-in slide-in-from-bottom-3 duration-200"
-    >
-      <div className="mx-auto max-w-2xl rounded-2xl border border-border/80 bg-card/95 backdrop-blur-md shadow-[0_8px_28px_rgba(0,0,0,0.14)] dark:shadow-[0_8px_28px_rgba(0,0,0,0.5)] px-3.5 py-2.5 flex items-center justify-between gap-2.5">
-        <Link
-          href="/cart"
-          className="flex items-center gap-2.5 min-w-0 flex-1 group"
-        >
-          <div className="relative flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary shrink-0">
-            <ShoppingBag className="size-4.5" />
-            <span className="absolute -top-1 -right-1 flex size-4.5 items-center justify-center rounded-full bg-primary text-primary-foreground text-[10px] font-bold px-1 tabular-nums">
-              {totalItemsCount > 99 ? "99+" : totalItemsCount}
-            </span>
-          </div>
-
-          <div className="min-w-0">
-            <span className="text-[11px] text-muted-foreground block truncate group-hover:text-foreground transition-colors">
-              Giỏ hàng ({totalItemsCount} phần)
-            </span>
-            <span className="text-sm sm:text-base font-extrabold font-mono text-primary truncate block leading-tight tabular-nums">
-              {formatPrice(totalPriceAmount)}
-            </span>
-          </div>
-        </Link>
-
-        {customerOrderingEnabled ? (
-          <div className="flex items-center gap-1.5 shrink-0">
-            <Link
-              href="/cart"
-              className={cn(
-                buttonVariants({ variant: "outline", size: "sm" }),
-                "h-9 px-2.5 sm:px-3 rounded-xl text-xs font-semibold"
-              )}
-            >
-              Xem giỏ
-            </Link>
-            <Link
-              href="/checkout"
-              className={cn(
-                buttonVariants({ variant: "default", size: "sm" }),
-                "h-9 px-3 sm:px-4 rounded-xl text-xs font-semibold gap-1 shadow-xs"
-              )}
-            >
-              <span>Đặt hàng</span>
-              <ArrowRight className="size-3.5" />
-            </Link>
-          </div>
-        ) : (
-          <a
-            href={`tel:${contactPhoneTel}`}
-            className={cn(
-              buttonVariants({ variant: "default", size: "sm" }),
-              "h-9 px-3.5 rounded-xl text-xs font-semibold gap-1.5 bg-amber-600 hover:bg-amber-700 text-white shrink-0"
-            )}
-          >
-            <Phone className="size-3.5" />
-            <span>Gọi {contactPhone}</span>
-          </a>
-        )}
-      </div>
-    </div>
-  );
-}

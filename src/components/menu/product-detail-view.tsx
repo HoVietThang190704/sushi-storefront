@@ -2,28 +2,30 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
-  ChevronRight,
   ChevronLeft,
-  Plus,
-  Minus,
   ShoppingBag,
-  Utensils,
   Check,
   Phone,
 } from "lucide-react";
 import { PageBreadcrumbBar } from "@/components/layout/page-header";
+import { RelatedProductsSection } from "@/components/menu/related-products-section";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useStoreConfig } from "@/hooks/use-store-config";
+import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { SafeImage } from "@/components/ui/safe-image";
 import { Product, formatPrice, parsePrice } from "@/lib/api";
 import { useProducts } from "@/hooks/use-queries";
 import { useCartStore } from "@/lib/cart-store";
+import {
+  getMenuReturnTarget,
+  markNavigatingToRelatedDetail,
+  prepareExplicitReturnToMenu,
+} from "@/lib/menu-scroll-memory";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-
-const emptySubscribe = () => () => { };
 
 interface ProductDetailViewProps {
   product: Product;
@@ -34,12 +36,27 @@ export function ProductDetailView({
   product: initialProduct,
   relatedProducts,
 }: ProductDetailViewProps) {
+  const router = useRouter();
   const [quantity, setQuantity] = React.useState(1);
   const [isAdded, setIsAdded] = React.useState(false);
-  const isMounted = React.useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false
+  const isMounted = useHydrated();
+
+  const handleReturnToMenu = React.useCallback(
+    (e?: React.MouseEvent) => {
+      e?.preventDefault();
+      const target = getMenuReturnTarget();
+      if (target.hasSavedMenu) {
+        prepareExplicitReturnToMenu();
+        if (target.canUseHistoryBack) {
+          router.back();
+          return;
+        }
+        router.push(target.href, { scroll: false });
+        return;
+      }
+      router.push("/menu");
+    },
+    [router]
   );
 
   // Tự động đồng bộ dữ liệu món ăn theo thời gian thực khi Admin chỉnh sửa (tên, giá, kèm theo, mô tả)
@@ -91,7 +108,7 @@ export function ProductDetailView({
       {/* ==================== BREADCRUMB DÙNG CHUNG (DESKTOP) ==================== */}
       <PageBreadcrumbBar
         items={[
-          { label: "Thực đơn", href: "/menu" },
+          { label: "Thực đơn", href: "/menu", onClick: handleReturnToMenu },
           ...(product.category
             ? [
                 {
@@ -105,27 +122,28 @@ export function ProductDetailView({
       />
 
       {/* ==================== APP-LIKE TOP BAR (MOBILE) ==================== */}
-      <div className="sm:hidden border-b border-border/70 bg-card/95 backdrop-blur-md px-3 h-14 sticky top-0 z-40 flex items-center justify-between gap-2">
-        <Link
-          href={product.category ? `/menu?category=${product.category.id}` : "/menu"}
-          className="size-10 flex items-center justify-center -ml-1 text-foreground/80 hover:text-foreground active:scale-90 transition-all rounded-full shrink-0"
+      <div className="sm:hidden border-b border-primary/20 bg-card/95 backdrop-blur-md px-3 h-14 sticky top-0 z-40 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={handleReturnToMenu}
+          className="min-h-0 size-9 flex items-center justify-center text-foreground/80 hover:text-primary active:scale-90 transition-all rounded-sm border border-border/70 bg-background/70 shrink-0 cursor-pointer"
           aria-label="Quay lại thực đơn"
         >
-          <ChevronLeft className="size-6 stroke-[2]" />
-        </Link>
-        <h1 className="font-semibold text-sm text-foreground tracking-tight truncate select-none">
+          <ChevronLeft className="size-5 stroke-[2]" />
+        </button>
+        <p className="font-serif font-semibold text-[15px] text-foreground tracking-tight truncate select-none">
           {product.name}
-        </h1>
-        <div className="size-10 flex items-center justify-center -mr-1 shrink-0">
+        </p>
+        <div className="size-9 flex items-center justify-center shrink-0">
           {customerOrderingEnabled && (
             <Link
               href="/cart"
-              className="relative size-9 flex items-center justify-center text-foreground/80 hover:text-foreground transition-colors"
+              className="relative size-9 flex items-center justify-center text-foreground/80 hover:text-primary rounded-sm border border-border/70 bg-background/70 transition-colors"
               aria-label="Giỏ hàng"
             >
-              <ShoppingBag className="size-5" />
+              <ShoppingBag className="size-[18px]" />
               {isMounted && totalCartItems > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground text-[10px] font-bold">
+                <span className="absolute -top-1.5 -right-1.5 flex min-w-4 h-4 px-1 items-center justify-center rounded-full bg-primary text-primary-foreground text-[10px] font-bold">
                   {totalCartItems > 99 ? "99+" : totalCartItems}
                 </span>
               )}
@@ -135,28 +153,38 @@ export function ProductDetailView({
       </div>
 
       {/* ==================== MAIN PRODUCT SECTION ==================== */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-3 sm:pt-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-4 sm:pt-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-14">
           {/* CỘT TRÁI: KHUNG ẢNH MÓN ĂN */}
           <div className="lg:col-span-6">
-            <div className="relative aspect-[4/3] sm:aspect-square w-full overflow-hidden rounded-2xl border border-border/70 bg-card">
-              <SafeImage
-                src={product.imageUrl || "/images/placeholder-dish.svg"}
-                alt={product.name}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover transition-transform duration-700 ease-out hover:scale-105"
-                fallbackSrc="/images/placeholder-dish.svg"
-                fallbackText={product.name}
+            <div className="relative">
+              {/* Khung viền lệch phía sau ảnh (như tờ giấy washi dán lên) */}
+              <div
+                aria-hidden="true"
+                className="hidden sm:block pointer-events-none absolute -bottom-2.5 -right-2.5 top-2.5 left-2.5 rounded-sm border border-primary/30"
               />
+              <div className="img-zoom relative z-10 aspect-[4/3] sm:aspect-square w-full overflow-hidden rounded-sm soft-card after:absolute after:inset-3 after:rounded-[2px] after:border after:border-amber-100/45 after:pointer-events-none after:content-['']">
+                <SafeImage
+                  src={product.imageUrl || "/images/placeholder-dish.svg"}
+                  alt={product.name}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover transition-transform duration-700 ease-out hover:scale-105"
+                  fallbackSrc="/images/placeholder-dish.svg"
+                  fallbackText={product.name}
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-black/35 to-transparent"
+                />
 
-              {/* Badges trên ảnh */}
-              <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 pointer-events-none">
                 {product.category && (
-                  <Badge className="bg-background/90 backdrop-blur-md text-foreground border border-border/60 shadow-2xs text-xs px-2.5 py-0.5 font-medium">
-                    {product.category.name}
-                  </Badge>
+                  <div className="absolute top-5 left-5 pointer-events-none z-10">
+                    <span className="inline-block rounded-[2px] border border-amber-100/25 bg-black/60 px-2 py-0.5 text-[10px] sm:text-[11px] font-medium tracking-[0.08em] text-amber-100/90">
+                      {product.category.name}
+                    </span>
+                  </div>
                 )}
               </div>
             </div>
@@ -164,85 +192,99 @@ export function ProductDetailView({
 
           {/* CỘT PHẢI: THÔNG TIN CHI TIẾT & ĐẶT MÓN */}
           <div className="lg:col-span-6 flex flex-col justify-between">
-            <div className="space-y-5">
-              {/* Tên món & Giá bán phẳng, tinh gọn */}
-              <div className="pb-4 border-b border-border/60">
-                <h1 className="text-xl sm:text-3xl font-bold font-serif text-foreground tracking-tight">
+            <div className="space-y-6">
+              {/* Tên món & giá — bố cục như một dòng trên tấm thực đơn */}
+              <div>
+                <div className="flex items-center gap-3">
+                  <span className="h-px w-8 bg-primary" aria-hidden="true" />
+                  <span className="eyebrow !text-[11px] sm:!text-xs">
+                    {product.category?.name ?? "Thực đơn"}
+                  </span>
+                </div>
+
+                <h1 className="mt-3 text-[26px] sm:text-4xl font-semibold font-serif text-foreground tracking-tight leading-[1.2]">
                   {product.name}
                 </h1>
-                {product.sku && (
-                  <p className="mt-1 text-xs sm:text-sm text-muted-foreground font-medium">
-                    {product.sku}
-                  </p>
-                )}
 
-                <div className="mt-3 flex items-baseline gap-3">
-                  <span className="text-xl sm:text-2xl font-bold text-primary tracking-tight">
+                <div className="mt-5 flex items-baseline gap-3">
+                  <span className="text-xs tracking-[0.18em] uppercase text-muted-foreground font-medium">
+                    Giá
+                  </span>
+                  <span className="dot-leader" aria-hidden="true" />
+                  <span className="price text-[28px] sm:text-4xl text-primary leading-none">
                     {formatPrice(unitPrice)}
                   </span>
-                  {quantity > 1 && (
-                    <span className="text-xs sm:text-sm text-muted-foreground">
-                      (Tạm tính {quantity} phần:{" "}
-                      <strong className="text-foreground font-semibold">
-                        {formatPrice(totalPrice)}
-                      </strong>
-                      )
-                    </span>
-                  )}
                 </div>
+                {quantity > 1 && (
+                  <p className="mt-2 text-right text-xs sm:text-sm text-muted-foreground">
+                    Tạm tính {quantity} phần:{" "}
+                    <strong className="text-foreground font-semibold font-serif">
+                      {formatPrice(totalPrice)}
+                    </strong>
+                  </p>
+                )}
               </div>
 
               {/* Giới thiệu hương vị & Gia vị ăn kèm (Cấu hình động từ Admin) */}
-              <div className="space-y-2.5 text-sm text-muted-foreground leading-relaxed">
+              <div className="space-y-3 text-sm sm:text-[15px] text-muted-foreground leading-relaxed">
                 <p>
                   {product.description?.trim()
                     ? product.description
                     : "Món ăn được chế biến thủ công bởi các đầu bếp lành nghề tại Hanbi Sushi theo phong cách truyền thống Nhật Bản. Nguồn hải sản được kiểm định nghiêm ngặt về độ tươi ngon, kết hợp cùng giấm gạo đỏ ủ hạt cơm dẻo và wasabi tươi nguyên chất."}
                 </p>
                 {product.accompaniments && product.accompaniments.trim() !== "" && (
-                  <div className="flex items-start gap-2 pt-1 text-xs text-foreground/85">
-                    <Utensils className="size-3.5 text-primary shrink-0 mt-0.5" />
-                    <span>Kèm theo: {product.accompaniments.trim()}</span>
+                  <div className="pt-3 border-t border-dashed border-border/80 flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <span className="text-[11px] tracking-[0.16em] uppercase font-semibold text-muted-foreground mr-1">
+                      Kèm theo
+                    </span>
+                    {product.accompaniments
+                      .split(/[,;•]+/)
+                      .map((raw) => raw.trim())
+                      .filter(Boolean)
+                      .map((item, idx) => {
+                        const label =
+                          item.charAt(0).toLocaleUpperCase("vi-VN") +
+                          item.slice(1);
+                        return (
+                          <span
+                            key={`${item}-${idx}`}
+                            className="inline-flex items-center gap-1.5 rounded-sm border border-border/90 bg-card px-2.5 py-1 text-xs font-medium text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="size-1.5 rotate-45 bg-primary/75 shrink-0"
+                            />
+                            <span>{label}</span>
+                          </span>
+                        );
+                      })}
                   </div>
                 )}
+                <div className="rounded-sm border border-border/80 bg-card px-4 py-3 text-xs sm:text-[13px] text-foreground/85 flex items-start gap-3 shadow-[0_1px_0_rgba(0,0,0,0.03)]">
+                  <span className="hanko !text-xs !px-1.5 !py-1 shrink-0 mt-0.5" aria-hidden="true">鮮</span>
+                  <span>
+                    <strong className="font-semibold text-foreground font-serif">Chuẩn thưởng thức</strong>
+                    <span className="block mt-0.5">
+                      Chế biến tươi ngay khi đặt, đóng hộp giữ lạnh kèm nước tương Nhật, gừng hồng muối và wasabi tươi.
+                    </span>
+                  </span>
+                </div>
               </div>
 
               {/* Bộ chọn số lượng & Nút Thêm vào giỏ (Hiển thị trên Desktop) */}
-              <div className="hidden lg:block pt-4 border-t border-border/70 space-y-4">
+              <div className="hidden lg:block pt-5 double-rule space-y-4">
                 {customerOrderingEnabled ? (
                   <>
-                    <div className="flex items-center gap-4">
-                      <span className="text-sm font-medium text-foreground">Số lượng:</span>
-                      <div className="inline-flex items-center rounded-xl border border-border bg-card shadow-sm">
-                        <button
-                          type="button"
-                          onClick={() => handleQuantityChange(-1)}
-                          disabled={quantity <= 1}
-                          className="size-10 flex items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                          aria-label="Giảm số lượng"
-                        >
-                          <Minus className="size-4" />
-                        </button>
-                        <span className="w-12 text-center text-sm font-bold font-mono text-foreground">
-                          {quantity}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleQuantityChange(1)}
-                          disabled={quantity >= 99}
-                          className="size-10 flex items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                          aria-label="Tăng số lượng"
-                        >
-                          <Plus className="size-4" />
-                        </button>
-                      </div>
+                    <div className="flex items-center gap-4 pt-3">
+                      <span className="text-xs tracking-[0.18em] uppercase font-medium text-muted-foreground">Số lượng</span>
+                      <QuantityStepper quantity={quantity} onChange={handleQuantityChange} />
                     </div>
 
-                    <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                    <div className="flex flex-col sm:flex-row gap-3 pt-1">
                       <Button
                         onClick={handleAddToCart}
                         size="lg"
-                        className="flex-1 gap-2.5 h-12 sm:h-13 rounded-xl sm:rounded-2xl text-base font-semibold shadow-md hover:shadow-lg transition-all"
+                        className="flex-1 gap-2.5 h-12 sm:h-13 rounded-sm text-base font-semibold tracking-wide shadow-md hover:shadow-lg transition-all"
                       >
                         {isAdded ? (
                           <>
@@ -258,9 +300,11 @@ export function ProductDetailView({
                       </Button>
                       <Link
                         href="/menu"
+                        scroll={false}
+                        onClick={handleReturnToMenu}
                         className={cn(
                           buttonVariants({ variant: "outline", size: "lg" }),
-                          "w-full sm:w-auto h-12 sm:h-13 rounded-xl sm:rounded-2xl text-sm font-medium"
+                          "w-full sm:w-auto h-12 sm:h-13 rounded-sm text-sm font-medium border-foreground/25"
                         )}
                       >
                         Xem tiếp thực đơn
@@ -268,8 +312,8 @@ export function ProductDetailView({
                     </div>
                   </>
                 ) : (
-                  <div className="space-y-3 pt-2">
-                    <div className="p-3.5 rounded-xl border border-primary/20 bg-primary/5 text-xs text-muted-foreground">
+                  <div className="space-y-3 pt-3">
+                    <div className="p-3.5 rounded-sm border border-primary/25 bg-primary/5 text-xs text-muted-foreground leading-relaxed">
                       Website hiện đang tạm ngưng đặt hàng trực tuyến. Quý khách vui lòng bấm nút bên dưới để gọi hotline nhà hàng đặt món giao tận nơi.
                     </div>
                     <div className="flex flex-col sm:flex-row gap-3">
@@ -277,7 +321,7 @@ export function ProductDetailView({
                         href={`tel:${contactPhoneTel}`}
                         className={cn(
                           buttonVariants({ variant: "default", size: "lg" }),
-                          "flex-1 gap-2.5 h-12 sm:h-13 rounded-xl sm:rounded-2xl text-base font-semibold shadow-md hover:shadow-lg transition-all"
+                          "flex-1 gap-2.5 h-12 sm:h-13 rounded-sm text-base font-semibold shadow-md hover:shadow-lg transition-all"
                         )}
                       >
                         <Phone className="size-5" />
@@ -285,9 +329,11 @@ export function ProductDetailView({
                       </a>
                       <Link
                         href="/menu"
+                        scroll={false}
+                        onClick={handleReturnToMenu}
                         className={cn(
                           buttonVariants({ variant: "outline", size: "lg" }),
-                          "w-full sm:w-auto h-12 sm:h-13 rounded-xl sm:rounded-2xl text-sm font-medium"
+                          "w-full sm:w-auto h-12 sm:h-13 rounded-sm text-sm font-medium border-foreground/25"
                         )}
                       >
                         Xem tiếp thực đơn
@@ -301,113 +347,54 @@ export function ProductDetailView({
         </div>
 
         {/* ==================== MÓN ĂN GỢI Ý LIÊN QUAN ==================== */}
-        {relatedProducts.length > 0 && (
-          <div className="mt-12 sm:mt-16 pt-8 sm:pt-10 border-t border-border/60">
-            <div className="flex items-center justify-between mb-5 sm:mb-6">
-              <h2 className="text-lg sm:text-2xl font-bold font-serif text-foreground">
-                Món cùng danh mục
-              </h2>
-              <Link
-                href="/menu"
-                className="text-xs sm:text-sm font-medium text-primary hover:underline inline-flex items-center gap-1"
-              >
-                <span>Xem tất cả</span>
-                <ChevronRight className="size-3.5" />
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
-              {relatedProducts.slice(0, 4).map((rel) => {
-                const relPrice = parsePrice(rel.sellingPrice);
-                const relSlug = rel.slug || rel.id;
-
-                return (
-                  <Link
-                    key={rel.id}
-                    href={`/menu/${relSlug}`}
-                    className="group flex flex-col justify-between overflow-hidden rounded-xl sm:rounded-2xl border border-border/70 bg-card hover:border-primary/40 transition-all duration-200"
-                  >
-                    <div>
-                      <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted/30">
-                        <SafeImage
-                          src={rel.imageUrl || "/images/placeholder-dish.svg"}
-                          alt={rel.name}
-                          fill
-                          sizes="(max-width: 640px) 50vw, 25vw"
-                          className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                          fallbackSrc="/images/placeholder-dish.svg"
-                          fallbackText={rel.name}
-                        />
-                      </div>
-                      <div className="p-3 sm:p-4 pb-2">
-                        <h3 className="font-semibold text-xs sm:text-sm text-foreground line-clamp-2 group-hover:text-primary transition-colors">
-                          {rel.name}
-                        </h3>
-                        {rel.sku && (
-                          <span className="text-[11px] text-muted-foreground font-sans line-clamp-1 block mt-0.5">
-                            {rel.sku}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    <div className="p-3 sm:p-4 pt-1 flex items-center justify-between">
-                      <span className="font-bold text-xs sm:text-sm text-primary">
-                        {formatPrice(relPrice)}
-                      </span>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        )}
+        <RelatedProductsSection
+          products={relatedProducts}
+          onNavigateRelated={markNavigatingToRelatedDetail}
+          onReturnToMenu={handleReturnToMenu}
+        />
       </div>
 
       {/* ==================== MOBILE STICKY BOTTOM ACTION BAR ==================== */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-background/95 backdrop-blur-md border-t border-border/80 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_25px_rgba(0,0,0,0.45)] px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
-        <div className="mx-auto max-w-lg flex items-center justify-between gap-3">
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-card/95 backdrop-blur-md border-t border-primary/25 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_25px_rgba(0,0,0,0.45)] px-3.5 sm:px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
+        <div className="mx-auto w-full max-w-lg flex items-center justify-between gap-2.5 sm:gap-3">
           {customerOrderingEnabled ? (
             <>
-              {/* Bộ chọn số lượng thu nhỏ */}
-              <div className="inline-flex items-center rounded-xl border border-border bg-card shadow-xs shrink-0">
-                <button
-                  type="button"
-                  onClick={() => handleQuantityChange(-1)}
-                  disabled={quantity <= 1}
-                  className="size-9 flex items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                  aria-label="Giảm số lượng"
-                >
-                  <Minus className="size-3.5" />
-                </button>
-                <span className="w-8 text-center text-xs font-bold font-mono text-foreground">
-                  {quantity}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => handleQuantityChange(1)}
-                  disabled={quantity >= 99}
-                  className="size-9 flex items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                  aria-label="Tăng số lượng"
-                >
-                  <Plus className="size-3.5" />
-                </button>
-              </div>
+              <QuantityStepper quantity={quantity} onChange={handleQuantityChange} compact />
 
-              {/* Nút Thêm vào giỏ hàng gọn gàng */}
               <Button
                 onClick={handleAddToCart}
                 size="lg"
-                className="flex-1 gap-2 h-11 rounded-xl text-sm font-semibold shadow-md active:scale-98 transition-all"
+                className="flex-1 min-w-0 shrink gap-2 h-12 px-3 sm:px-5 rounded-sm text-[15px] sm:text-base font-bold tracking-normal shadow-md active:scale-98 transition-all overflow-hidden [&_svg]:size-[19px]"
               >
                 {isAdded ? (
                   <>
-                    <Check className="size-4" />
-                    <span>Đã thêm!</span>
+                    <Check className="size-5 shrink-0 stroke-[2.25]" />
+                    <span className="truncate">Đã thêm vào giỏ!</span>
                   </>
                 ) : (
                   <>
-                    <ShoppingBag className="size-4" />
-                    <span>Thêm vào giỏ</span>
+                    <ShoppingBag className="size-[19px] shrink-0 stroke-[2.1]" />
+                    <span className="truncate">
+                      {totalPrice >= 10_000_000 ? (
+                        <>
+                          <span className="sm:hidden">Thêm</span>
+                          <span className="hidden sm:inline">Thêm vào giỏ</span>
+                        </>
+                      ) : totalPrice >= 1_000_000 ? (
+                        <>
+                          <span className="sm:hidden">Thêm giỏ</span>
+                          <span className="hidden sm:inline">Thêm vào giỏ</span>
+                        </>
+                      ) : (
+                        "Thêm vào giỏ"
+                      )}
+                    </span>
+                    <span aria-hidden="true" className="opacity-80 shrink-0">
+                      ·
+                    </span>
+                    <span className="shrink-0 text-[15.5px] sm:text-[17px] font-bold tabular-nums tracking-tight">
+                      {formatPrice(totalPrice)}
+                    </span>
                   </>
                 )}
               </Button>
@@ -417,11 +404,11 @@ export function ProductDetailView({
               href={`tel:${contactPhoneTel}`}
               className={cn(
                 buttonVariants({ variant: "default", size: "lg" }),
-                "flex-1 gap-2 h-11 rounded-xl text-sm font-semibold shadow-md active:scale-98 transition-all"
+                "flex-1 min-w-0 shrink gap-2 h-12 px-4 rounded-sm text-[15px] sm:text-base font-bold shadow-md active:scale-98 transition-all overflow-hidden"
               )}
             >
-              <Phone className="size-4" />
-              <span>Gọi hotline đặt món ({contactPhone})</span>
+              <Phone className="size-[19px] shrink-0 stroke-[2.1]" />
+              <span className="truncate">Gọi hotline đặt món ({contactPhone})</span>
             </a>
           )}
         </div>

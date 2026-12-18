@@ -2,17 +2,18 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ChevronRight, Package, RefreshCw, ShoppingBag } from "lucide-react";
+import { /* ChevronRight, */ Package, RefreshCw, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMyOrders } from "@/hooks/use-queries";
-import { formatPrice, type CustomerOrderItem } from "@/lib/api";
+import { formatPrice /* , type CustomerOrderItem */ } from "@/lib/api";
 import {
   formatOrderDateTime,
   getPaymentStatusLabel,
   OrderStatusBadge,
 } from "@/lib/order-display";
 
+/* Tạm ẩn điều hướng sang trang Tra cứu đơn hàng:
 function buildTrackOrderHref(
   order: CustomerOrderItem,
   fallbackPhone?: string | null,
@@ -26,12 +27,14 @@ function buildTrackOrderHref(
   }
   return `/track-order?${params.toString()}`;
 }
+*/
 
 export interface OrdersTabProps {
   customerPhone?: string | null;
 }
 
 export function OrdersTab({ customerPhone }: OrdersTabProps) {
+  void customerPhone;
   const {
     data: orders = [],
     isLoading,
@@ -152,7 +155,7 @@ export function OrdersTab({ customerPhone }: OrdersTabProps) {
 
                 {order.items && order.items.length > 0 && (
                   <div className="mt-3 space-y-1.5">
-                    {order.items.slice(0, 3).map((item) => (
+                    {order.items.map((item) => (
                       <div
                         key={item.id}
                         className="flex items-center justify-between gap-3 text-sm"
@@ -168,11 +171,6 @@ export function OrdersTab({ customerPhone }: OrdersTabProps) {
                         </span>
                       </div>
                     ))}
-                    {order.items.length > 3 && (
-                      <p className="text-xs text-muted-foreground">
-                        + {order.items.length - 3} món khác
-                      </p>
-                    )}
                   </div>
                 )}
 
@@ -183,6 +181,7 @@ export function OrdersTab({ customerPhone }: OrdersTabProps) {
                       : "Nhận tại chi nhánh Hanbi Sushi"}
                   </p>
 
+                  {/* Tạm ẩn nút chuyển sang trang Tra cứu đơn hàng:
                   <Button
                     asChild
                     variant="outline"
@@ -194,6 +193,7 @@ export function OrdersTab({ customerPhone }: OrdersTabProps) {
                       <ChevronRight className="ml-1 size-4" />
                     </Link>
                   </Button>
+                  */}
                 </div>
               </article>
             );

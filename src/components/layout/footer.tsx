@@ -1,21 +1,22 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Phone, MapPin, Clock } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { Phone, MapPin, Clock, ArrowUpRight } from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
+import { useMobilePagerStore } from "@/lib/mobile-tabs";
 import { useStoreConfig } from "@/hooks/use-store-config";
 import { getJapanesePatternDataUri } from "@/lib/japanese-patterns";
 
 const DEFAULT_FOOTER_CONFIG = {
   patternPreset: "seigaiha",
   customBgImageUrl: "",
-  bgColor: "#0b0e14",
-  overlayOpacity: 82,
-  patternOpacity: 16,
+  bgColor: "#14110f",
+  overlayOpacity: 84,
+  patternOpacity: 14,
   brandDescription:
     "Hệ thống sushi tươi ngon chuẩn vị Nhật Bản. Đặt trực tuyến, đóng hộp giữ lạnh chuyên dụng và giao hàng tận nơi nhanh chóng tại TP.HCM.",
   openingDays: "Thứ Hai - Chủ Nhật",
@@ -25,26 +26,32 @@ const DEFAULT_FOOTER_CONFIG = {
   copyrightText: "© 2026 HANBI SUSHI Platform. All rights reserved.",
 };
 
-export function Footer() {
-  const pathname = usePathname();
+export function Footer({ forceVisibleInPager = false }: { forceVisibleInPager?: boolean } = {}) {
+  const routerPathname = usePathname();
+  const searchParams = useSearchParams();
+  const instantPath = useMobilePagerStore((s) => s.instantPath);
+  const pagerActive = useMobilePagerStore((s) => s.pagerActive);
+  const pathname = instantPath ?? routerPathname;
+  const authModeParam =
+    !instantPath || instantPath === routerPathname
+      ? searchParams.get("mode")
+      : null;
   const { isAuthenticated } = useAuth();
   const { contactPhone, contactPhoneTel, footerConfig: remoteFooter } =
     useStoreConfig();
 
-  // Tránh hydration mismatch khi server render và client render có route pathname hoặc dữ liệu storeConfig khác nhau
   const isMounted = React.useSyncExternalStore(
     () => () => {},
     () => true,
     () => false
   );
 
-  // Ẩn hoàn toàn Footer trên cả Mobile và Desktop khi đang ở giao diện đăng nhập / đăng ký / quên mật khẩu
   const isAuthScreen =
-    (pathname === "/account" ||
-      pathname?.startsWith("/account/") ||
-      pathname === "/login" ||
-      pathname === "/register") &&
-    !isAuthenticated;
+    !isAuthenticated &&
+    (pathname === "/login" ||
+      pathname === "/register" ||
+      ((pathname === "/account" || pathname?.startsWith("/account/")) &&
+        Boolean(authModeParam)));
 
   const isMinimalMobile =
     pathname === "/cart" ||
@@ -91,18 +98,25 @@ export function Footer() {
   }, [isMounted, remoteFooter]);
 
   const patternStyle = React.useMemo(() => {
-    if (activeFooter.patternPreset === "none" || activeFooter.patternPreset === "custom") {
+    if (
+      activeFooter.patternPreset === "none" ||
+      activeFooter.patternPreset === "custom"
+    ) {
       return {};
     }
-    const strokeAlpha = (activeFooter.patternOpacity ?? 16) / 100;
-    return getJapanesePatternDataUri(activeFooter.patternPreset, strokeAlpha, "#d4a853");
+    const strokeAlpha = (activeFooter.patternOpacity ?? 14) / 100;
+    return getJapanesePatternDataUri(
+      activeFooter.patternPreset,
+      strokeAlpha,
+      "#d4a853"
+    );
   }, [activeFooter.patternPreset, activeFooter.patternOpacity]);
 
   const hasCustomImage =
     activeFooter.patternPreset === "custom" &&
     Boolean(activeFooter.customBgImageUrl);
 
-  if (isAuthScreen) {
+  if (isAuthScreen || (pagerActive && !forceVisibleInPager)) {
     return null;
   }
 
@@ -120,11 +134,16 @@ export function Footer() {
           : {}),
       }}
       className={cn(
-        "relative z-10 overflow-hidden border-t border-amber-500/20 text-foreground scroll-mt-20 transition-colors duration-300",
+        "relative z-10 overflow-hidden border-t-2 border-amber-500/30 text-stone-200 scroll-mt-20 transition-colors duration-300",
+        forceVisibleInPager && "pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))]",
         isMounted && isMinimalMobile && "hidden sm:block"
       )}
     >
-      {/* Nếu chọn ảnh nền CDN tùy chỉnh */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-1 h-px bg-amber-400/15"
+      />
+
       {hasCustomImage && (
         <>
           <div
@@ -137,50 +156,60 @@ export function Footer() {
             className="pointer-events-none absolute inset-0"
             style={{
               backgroundColor: activeFooter.bgColor,
-              opacity: (activeFooter.overlayOpacity ?? 82) / 100,
+              opacity: (activeFooter.overlayOpacity ?? 84) / 100,
             }}
           />
         </>
       )}
 
-      {/* Lớp viền sáng nhẹ phía trên giúp tôn màu nền và họa tiết hoa văn Nhật */}
       <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/[0.02] via-transparent to-black/25"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/[0.02] via-transparent to-black/35"
         aria-hidden="true"
       />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
-          {/* Cột 1: Thông tin thương hiệu */}
-          <div className="space-y-4 md:col-span-1">
-            <div className="relative flex h-11 w-48 items-center justify-start">
-              <Image
-                src="/images/logo.svg"
-                alt="HANBI SUSHI"
-                width={220}
-                height={46}
-                unoptimized
-                className="h-full w-auto object-contain object-left"
-              />
+      <div className="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:py-16 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8">
+          <div className="space-y-4 md:col-span-4 md:pr-6">
+            <div className="flex items-center gap-3">
+              <div className="relative flex h-11.5 sm:h-12.5 items-center justify-start">
+                <Image
+                  src="/images/logo.svg"
+                  alt="HANBI SUSHI"
+                  width={461}
+                  height={95}
+                  unoptimized
+                  className="h-full w-auto object-contain object-left brightness-110"
+                />
+              </div>
+              <span className="hanko shrink-0" aria-hidden="true">
+                味
+              </span>
             </div>
             <p
               suppressHydrationWarning
-              className="text-xs text-muted-foreground leading-relaxed"
+              className="text-sm text-stone-300/90 leading-relaxed max-w-sm"
             >
               {activeFooter.brandDescription}
             </p>
+            <p className="jp-label text-xs text-amber-300/75 pt-1">
+              厳選江戸前寿司 · 心を込めて
+            </p>
           </div>
 
-          {/* Cột 2: Điều hướng nhanh */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold tracking-wide text-foreground">
-              Khám Phá
-            </h4>
-            <ul className="space-y-2 text-xs text-muted-foreground">
+          <div className="space-y-3.5 md:col-span-2">
+            <div>
+              <span className="block jp-label text-[11px] text-amber-300/80">
+                ご案内
+              </span>
+              <h4 className="mt-0.5 font-serif text-base font-semibold tracking-wide text-stone-50">
+                Khám Phá
+              </h4>
+            </div>
+            <ul className="space-y-2.5 text-sm text-stone-300">
               <li>
                 <Link
                   href="/"
-                  className="hover:text-primary transition-colors"
+                  className="inline-flex items-center gap-1 hover:text-amber-200 transition-colors"
                 >
                   Trang chủ
                 </Link>
@@ -188,51 +217,58 @@ export function Footer() {
               <li>
                 <Link
                   href="/menu"
-                  className="hover:text-primary transition-colors"
+                  className="inline-flex items-center gap-1 hover:text-amber-200 transition-colors"
                 >
-                  Thực đơn món ăn
+                  <span>Thực đơn món ăn</span>
+                  <ArrowUpRight className="size-3.5 text-amber-300/70" />
                 </Link>
               </li>
               <li>
                 <Link
                   href="/cart"
-                  className="hover:text-primary transition-colors"
+                  className="inline-flex items-center gap-1 hover:text-amber-200 transition-colors"
                 >
                   Giỏ hàng đặt món
                 </Link>
               </li>
+              {/* Tạm ẩn liên kết Tra cứu đơn hàng:
               <li>
                 <Link
                   href="/track-order"
-                  className="hover:text-primary transition-colors"
+                  className="inline-flex items-center gap-1 hover:text-amber-200 transition-colors"
                 >
                   Tra cứu đơn hàng
                 </Link>
               </li>
+              */}
             </ul>
           </div>
 
-          {/* Cột 3: Giờ phục vụ */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold tracking-wide text-foreground">
-              Thời Gian Phục Vụ
-            </h4>
-            <div className="flex items-start gap-2 text-xs text-muted-foreground">
-              <Clock className="size-4 shrink-0 text-amber-500 mt-0.5" />
+          <div className="space-y-3.5 md:col-span-3">
+            <div>
+              <span className="block jp-label text-[11px] text-amber-300/80">
+                営業時間
+              </span>
+              <h4 className="mt-0.5 font-serif text-base font-semibold tracking-wide text-stone-50">
+                Thời Gian Phục Vụ
+              </h4>
+            </div>
+            <div className="flex items-start gap-2.5 text-sm text-stone-300">
+              <Clock className="size-4 shrink-0 text-amber-400 mt-1" />
               <div>
                 <p
                   suppressHydrationWarning
-                  className="font-medium text-foreground"
+                  className="font-medium text-stone-100"
                 >
                   {activeFooter.openingDays}
                 </p>
-                <p suppressHydrationWarning className="mt-0.5">
+                <p suppressHydrationWarning className="mt-0.5 text-stone-200">
                   {activeFooter.openingHours}
                 </p>
                 {activeFooter.closingNote && (
                   <p
                     suppressHydrationWarning
-                    className="mt-1 text-[11px] text-muted-foreground/80"
+                    className="mt-1 text-xs text-stone-400"
                   >
                     {activeFooter.closingNote}
                   </p>
@@ -241,34 +277,44 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Cột 4: Hỗ trợ & Liên hệ */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold tracking-wide text-foreground">
-              Hỗ Trợ Khách Hàng
-            </h4>
-            <div className="space-y-2 text-xs text-muted-foreground">
-              <div className="flex items-center gap-2">
+          <div className="space-y-3.5 md:col-span-3">
+            <div>
+              <span className="block jp-label text-[11px] text-amber-300/80">
+                お問い合わせ
+              </span>
+              <h4 className="mt-0.5 font-serif text-base font-semibold tracking-wide text-stone-50">
+                Hỗ Trợ Khách Hàng
+              </h4>
+            </div>
+            <div className="space-y-3 text-sm text-stone-300">
+              <a
+                suppressHydrationWarning
+                href={`tel:${isMounted ? contactPhoneTel : "19006868"}`}
+                className="inline-flex items-center gap-2.5 rounded-sm border border-amber-400/30 bg-white/[0.04] px-3.5 py-2 text-stone-100 hover:border-primary hover:bg-primary/20 transition-colors"
+              >
                 <Phone className="size-4 shrink-0 text-primary" />
-                <a
-                  suppressHydrationWarning
-                  href={`tel:${isMounted ? contactPhoneTel : "19006868"}`}
-                  className="font-medium text-foreground hover:text-primary transition-colors font-mono"
-                >
+                <span className="font-mono font-semibold tracking-wide">
                   {isMounted ? contactPhone : "1900 6868"}
-                </a>
-              </div>
-              <div className="flex items-start gap-2">
-                <MapPin className="size-4 shrink-0 text-primary mt-0.5" />
-                <span suppressHydrationWarning>{activeFooter.addressNote}</span>
+                </span>
+              </a>
+              <div className="flex items-start gap-2.5">
+                <MapPin className="size-4 shrink-0 text-amber-400 mt-0.5" />
+                <span suppressHydrationWarning className="leading-relaxed">
+                  {activeFooter.addressNote}
+                </span>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="mt-10 border-t border-white/10 pt-6 text-center text-xs text-muted-foreground">
+        <div className="mt-10 border-t border-white/12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-400">
           <p suppressHydrationWarning>{activeFooter.copyrightText}</p>
+          <p className="text-stone-400/90">
+            Chế biến tươi mỗi ngày · Đóng hộp giữ lạnh chuyên dụng
+          </p>
         </div>
       </div>
     </footer>
   );
 }
+

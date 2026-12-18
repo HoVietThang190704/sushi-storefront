@@ -1,11 +1,14 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 @import "tw-animate-css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-serif: var(--font-spectral), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-noto-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-jp: var(--font-shippori), var(--font-lora), serif;
+  --color-gold: var(--gold);
+  --color-matcha: var(--matcha);
+  --font-serif: var(--font-lora, Georgia), Georgia, "Times New Roman", serif;
   --text-3xs: 0.625rem;
   --text-2xs: 0.6875rem;
   --color-background: var(--background);
@@ -36,63 +39,63 @@
 
 :root {
   color-scheme: light;
-  --radius: 0.75rem;
-  /* Light mode: Pure crisp white background */
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.18 0.015 50);
-  /* Pure crisp white card surface with subtle border & shadow depth */
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.015 50);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.015 50);
-  /* Sushi Vermilion / Cinnabar Red matching the Torii logo */
-  --primary: oklch(0.55 0.22 27);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.96 0.005 75);
+  --radius: 0.625rem;
+  /* Giấy washi kem ấm */
+  --background: oklch(0.965 0.012 85);
+  --foreground: oklch(0.22 0.02 50);
+  --card: oklch(0.985 0.008 85);
+  --card-foreground: oklch(0.22 0.02 50);
+  --popover: oklch(0.985 0.008 85);
+  --popover-foreground: oklch(0.22 0.02 50);
+  /* Đỏ chu sa (shu) */
+  --primary: oklch(0.5 0.19 28);
+  --primary-foreground: oklch(0.98 0.01 85);
+  --secondary: oklch(0.93 0.015 82);
   --secondary-foreground: oklch(0.25 0.02 50);
-  --muted: oklch(0.96 0.005 75);
-  --muted-foreground: oklch(0.50 0.015 50);
-  --accent: oklch(0.96 0.005 75);
+  --muted: oklch(0.935 0.014 82);
+  --muted-foreground: oklch(0.38 0.02 52);
+  --accent: oklch(0.92 0.025 85);
   --accent-foreground: oklch(0.25 0.02 50);
-  --destructive: oklch(0.577 0.245 27.325);
+  --gold: oklch(0.68 0.1 85);
+  --matcha: oklch(0.5 0.07 130);
+  --destructive: oklch(0.52 0.22 27);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.92 0.004 75);
-  --input: oklch(0.92 0.004 75);
-  --ring: oklch(0.55 0.22 27);
+  --border: oklch(0.88 0.02 82);
+  --input: oklch(0.88 0.02 82);
+  --ring: oklch(0.5 0.19 28);
 }
 
 .dark {
   color-scheme: dark;
-  /* Dark mode: Deep warm Japanese charcoal, elevated cards with rich contrast */
-  --background: oklch(0.14 0.01 260);
-  --foreground: oklch(0.96 0.005 80);
-  --card: oklch(0.19 0.015 260);
-  --card-foreground: oklch(0.96 0.005 80);
-  --popover: oklch(0.19 0.015 260);
-  --popover-foreground: oklch(0.96 0.005 80);
-  /* Vibrant sushi red accent in dark mode */
-  --primary: oklch(0.62 0.22 28);
+  /* Mực than ấm */
+  --background: oklch(0.15 0.008 55);
+  --foreground: oklch(0.94 0.01 85);
+  --card: oklch(0.19 0.01 55);
+  --card-foreground: oklch(0.94 0.01 85);
+  --popover: oklch(0.19 0.01 55);
+  --popover-foreground: oklch(0.94 0.01 85);
+  --primary: oklch(0.62 0.2 28);
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.24 0.015 260);
-  --secondary-foreground: oklch(0.96 0.005 80);
-  --muted: oklch(0.22 0.015 260);
-  --muted-foreground: oklch(0.68 0.01 80);
-  --accent: oklch(0.24 0.02 45);
-  --accent-foreground: oklch(0.96 0.005 80);
-  --destructive: oklch(0.45 0.18 25);
+  --secondary: oklch(0.24 0.012 55);
+  --secondary-foreground: oklch(0.94 0.01 85);
+  --muted: oklch(0.22 0.01 55);
+  --muted-foreground: oklch(0.72 0.015 80);
+  --accent: oklch(0.26 0.015 55);
+  --accent-foreground: oklch(0.94 0.01 85);
+  --gold: oklch(0.78 0.11 85);
+  --matcha: oklch(0.7 0.08 130);
+  --destructive: oklch(0.55 0.2 25);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.26 0.015 260);
-  --input: oklch(0.26 0.015 260);
-  --ring: oklch(0.62 0.22 28);
+  --border: oklch(0.28 0.012 55);
+  --input: oklch(0.28 0.012 55);
+  --ring: oklch(0.62 0.2 28);
 }
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
   html {
     overflow-x: clip;
-    scroll-behavior: smooth;
   }
   body {
     @apply bg-background text-foreground;
@@ -112,3 +115,143 @@ html[data-store-bg="active"] .store-surface {
     display: none;
   }
 }
+
+/* ===== Phong cách nhà hàng ===== */
+.washi {
+  background-image:
+    radial-gradient(oklch(0.5 0.03 70 / 0.05) 1px, transparent 1px),
+    radial-gradient(oklch(0.5 0.03 70 / 0.035) 1px, transparent 1px);
+  background-size: 22px 22px, 37px 37px;
+  background-position: 0 0, 11px 17px;
+}
+.price { font-family: var(--font-serif); font-variant-numeric: tabular-nums lining-nums; font-weight: 600; }
+.eyebrow { font-size: 0.8125rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--primary); font-weight: 600; }
+.jp-label { font-family: var(--font-jp); letter-spacing: 0.3em; color: var(--gold); }
+.brush-rule {
+  height: 6px; border: 0; opacity: .8;
+  background: radial-gradient(ellipse 50% 100% at 50% 50%, var(--primary) 0, var(--primary) 40%, transparent 72%);
+  mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+}
+.double-rule { border-top: 1px solid var(--border); position: relative; }
+.double-rule::after { content: ""; position: absolute; inset: 3px 0 auto; border-top: 1px solid var(--border); }
+.dot-leader { flex: 1; border-bottom: 2px dotted color-mix(in oklch, var(--foreground) 28%, transparent); transform: translateY(-4px); min-width: 1rem; }
+.hanko {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--primary); color: var(--primary-foreground);
+  font-family: var(--font-jp); font-size: .75rem; line-height: 1;
+  padding: .3rem .35rem; border-radius: 3px; transform: rotate(-4deg);
+  box-shadow: inset 0 0 0 1px oklch(1 0 0 / .35);
+}
+.order-slip {
+  --tooth: 8px;
+  background: var(--card);
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
+  padding-bottom: 12px;
+}
+.soft-card { background: var(--card); border: 1px solid color-mix(in oklch, var(--border) 60%, transparent); box-shadow: 0 1px 2px oklch(0.3 0.03 60 / .05), 0 12px 32px -16px oklch(0.3 0.03 60 / .18); }
+.img-zoom img { transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+.img-zoom:hover img { transform: scale(1.06); }
+@keyframes seal-pop { 0% { transform: scale(.4) rotate(-20deg); opacity: 0; } 70% { transform: scale(1.1) rotate(4deg); opacity: 1; } 100% { transform: scale(1) rotate(-4deg); } }
+.seal-pop { animation: seal-pop .7s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .img-zoom img { transition: none; } .seal-pop { animation: none; } }
+
+/* ===== Tối ưu di động ===== */
+@media (max-width: 767px) {
+  main { padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px)); }
+}
+@media (pointer: coarse) {
+  button:not(.min-h-0), [role="button"]:not(.min-h-0) { min-height: 2.5rem; }
+  input, select, textarea { font-size: 16px !important; } /* chống iOS tự zoom khi focus */
+}
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+[data-sonner-toast] { font-family: var(--font-sans) !important; border-radius: 8px !important; }
+
+
+
+
+
+@keyframes mobile-slide-from-right {
+  0% { opacity: 0.45; transform: translate3d(28px, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes mobile-slide-from-left {
+  0% { opacity: 0.45; transform: translate3d(-28px, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@media (max-width: 767px) {
+  .mobile-slide-from-right {
+    animation: mobile-slide-from-right 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .mobile-slide-from-left {
+    animation: mobile-slide-from-left 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-slide-from-right, .mobile-slide-from-left { animation: none; }
+}
+
+/* Hiệu ứng bóng đèn chiếu xuống cho tab đang chọn trên BottomNav */
+.nav-spotlight-beam {
+  clip-path: polygon(28% 0%, 72% 0%, 98% 100%, 2% 100%);
+  background:
+    radial-gradient(
+      ellipse 70% 42% at 50% 0%,
+      color-mix(in oklch, var(--primary) 34%, transparent) 0%,
+      transparent 78%
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--primary) 24%, transparent) 0%,
+      color-mix(in oklch, var(--primary) 11%, transparent) 46%,
+      color-mix(in oklch, var(--primary) 2%, transparent) 84%,
+      transparent 100%
+    );
+}
+.dark .nav-spotlight-beam {
+  background:
+    radial-gradient(
+      ellipse 72% 45% at 50% 0%,
+      color-mix(in oklch, var(--primary) 46%, transparent) 0%,
+      transparent 78%
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--primary) 34%, transparent) 0%,
+      color-mix(in oklch, var(--primary) 16%, transparent) 48%,
+      color-mix(in oklch, var(--primary) 3%, transparent) 85%,
+      transparent 100%
+    );
+}
+
+/* ===== Mobile Keep-Alive ViewPager (0ms instant slide + giữ vị trí cuộn từng tab) ===== */
+@media (max-width: 767px) {
+  html[data-mobile-pager="active"],
+  html[data-mobile-pager="active"] body {
+    height: 100dvh;
+    overflow: hidden;
+  }
+  html[data-mobile-pager="active"] main {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+
+  /* Khung trượt có transform nên position:fixed bị tính theo khung đó (lệch ra ngoài màn hình).
+     Trong ViewPager, các thanh đáy chuyển sang sticky ngay trong vùng cuộn của tab. */
+  html[data-mobile-pager="active"] .pager-sticky-bar {
+    position: sticky !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+  }
+  /* Tab Thực đơn: thanh giỏ gắn liền ngay trên BottomNav (không lơ lửng đè lên món) */
+  html[data-mobile-pager="active"] .pager-sticky-bar-above-nav {
+    bottom: var(--bottom-nav-h, 56px) !important;
+    margin-inline: 0;
+  }
+}
+
+
+/* pager bars */

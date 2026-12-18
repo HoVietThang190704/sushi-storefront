@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -185,14 +185,14 @@ export function CheckoutView() {
             href={`tel:${contactPhoneTel}`}
             className={cn(
               buttonVariants({ variant: "default", size: "lg" }),
-              "w-full rounded-xl font-semibold gap-2 bg-primary text-primary-foreground",
+              "w-full rounded-md font-semibold gap-2 bg-primary text-primary-foreground",
             )}
           >
             <Phone className="size-4" />
             <span>Gọi hotline: {contactPhone}</span>
           </a>
           <Link href="/menu" className="w-full sm:w-auto">
-            <Button variant="outline" size="lg" className="w-full rounded-xl">
+            <Button variant="outline" size="lg" className="w-full rounded-md">
               Xem thực đơn
             </Button>
           </Link>
@@ -212,7 +212,7 @@ export function CheckoutView() {
           Vui lòng chọn món ăn trước khi thực hiện thanh toán.
         </p>
         <Link href="/menu" className="mt-6">
-          <Button size="lg" className="rounded-xl font-semibold">
+          <Button size="lg" className="rounded-md font-semibold">
             Quay lại Thực đơn
           </Button>
         </Link>
@@ -378,12 +378,12 @@ export function CheckoutView() {
           <h1 className="font-bold text-sm text-foreground tracking-tight leading-tight">
             {step === 1 ? "Giao hàng tận nơi" : "Thanh toán đơn hàng"}
           </h1>
-          <p className="text-[10px] text-muted-foreground font-medium">
+          <p className="text-xs text-muted-foreground font-medium">
             {step === 1 ? "TP. Hồ Chí Minh" : "Xác nhận & Hoàn tất"}
           </p>
         </div>
         <div className="size-9 flex items-center justify-center">
-          <span className="text-[11px] font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full font-mono">
+          <span className="text-xs font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full font-mono">
             {step}/2
           </span>
         </div>
@@ -567,3 +567,4 @@ export function CheckoutView() {
     </div>
   );
 }
+

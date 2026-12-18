@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -192,8 +192,13 @@ export function TrackOrderView() {
     void executeTrack(recent.code, recent.token, undefined, false);
   };
 
-  const handleCopyCode = (code: string) => {
-    navigator.clipboard.writeText(code);
+  const handleCopyCode = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+    } catch {
+      toast.error("Không thể sao chép. Vui lòng sao chép thủ công.");
+      return;
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
     toast.success("Đã sao chép mã đơn hàng!");
@@ -246,29 +251,29 @@ export function TrackOrderView() {
       <div className="mx-auto max-w-xl px-4 sm:px-6 pt-6 sm:pt-10">
         {/* ĐƠN HÀNG GẦN ĐÂY */}
         {recentOrders.length > 0 && !order && (
-          <div className="mb-6 rounded-2xl border border-border/70 bg-card overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-border/60 bg-muted/20 flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">
+          <div className="mb-6 rounded-sm border border-border/80 bg-card overflow-hidden soft-card">
+            <div className="px-4 py-2.5 border-b border-dashed border-border bg-secondary/40 flex items-center justify-between">
+              <span className="font-serif text-sm font-semibold text-foreground">
                 Đơn đặt gần đây
               </span>
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {recentOrders.length} đơn
               </span>
             </div>
-            <div className="divide-y divide-border/50">
+            <div className="divide-y divide-dashed divide-border">
               {recentOrders.map((ro) => (
                 <button
                   key={ro.code}
                   type="button"
                   onClick={() => handleSelectRecentOrder(ro)}
-                  className="w-full px-4 py-3 hover:bg-muted/40 text-left transition-colors flex items-center justify-between gap-3 group cursor-pointer"
+                  className="w-full px-4 py-3 hover:bg-secondary/40 text-left transition-colors flex items-center justify-between gap-3 group cursor-pointer"
                 >
                   <div className="min-w-0">
                     <span className="font-mono text-xs sm:text-sm font-semibold text-foreground group-hover:text-primary transition-colors block truncate">
                       {ro.code}
                     </span>
                     {ro.createdAt && (
-                      <span className="text-[11px] text-muted-foreground block mt-0.5">
+                      <span className="text-xs text-muted-foreground block mt-0.5">
                         {new Date(ro.createdAt).toLocaleString("vi-VN", {
                           hour: "2-digit",
                           minute: "2-digit",
@@ -294,7 +299,7 @@ export function TrackOrderView() {
 
         {/* THANH TRA CỨU ĐƠN KHÁC KHI ĐANG XEM ĐƠN */}
         {order && (
-          <div className="mb-4 px-4 py-2.5 rounded-xl border border-border/70 bg-card flex items-center justify-between text-xs">
+          <div className="mb-4 px-4 py-2.5 rounded-sm border border-border/80 border-l-2 border-l-primary bg-card flex items-center justify-between text-xs">
             <div className="flex items-center gap-2 min-w-0">
               <span className="size-2 rounded-full bg-primary shrink-0" />
               <span className="text-muted-foreground truncate">
@@ -321,7 +326,12 @@ export function TrackOrderView() {
 
         {/* FORM TRA CỨU */}
         {(!order || showSearchForm) && (
-          <div className="rounded-2xl border border-border/70 bg-card p-4 sm:p-6 mb-8">
+          <div className="rounded-sm border border-border/80 bg-card p-4 sm:p-6 mb-8 soft-card">
+            <div className="flex items-center pb-3.5 mb-4 border-b border-dashed border-border">
+              <h2 className="font-serif text-base sm:text-lg font-semibold text-foreground">
+                Nhập thông tin đơn hàng
+              </h2>
+            </div>
             <form onSubmit={handleSearchSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div className="space-y-1.5">
@@ -336,7 +346,7 @@ export function TrackOrderView() {
                     placeholder="ORD-2026..."
                     value={inputCode}
                     onChange={(e) => setInputCode(e.target.value)}
-                    className="h-10 font-mono uppercase rounded-xl text-xs sm:text-sm"
+                    className="h-10 font-mono uppercase rounded-sm text-xs sm:text-sm"
                     required
                   />
                 </div>
@@ -354,7 +364,7 @@ export function TrackOrderView() {
                     placeholder="0901 234 567"
                     value={inputPhone}
                     onChange={(e) => setInputPhone(e.target.value)}
-                    className="h-10 rounded-xl text-xs sm:text-sm"
+                    className="h-10 rounded-sm text-xs sm:text-sm"
                   />
                 </div>
               </div>
@@ -362,7 +372,7 @@ export function TrackOrderView() {
               <Button
                 type="submit"
                 disabled={loading}
-                className="w-full h-10.5 rounded-xl text-xs sm:text-sm font-semibold gap-2"
+                className="w-full h-11 rounded-sm text-sm font-semibold tracking-wide gap-2 shadow-md"
               >
                 {loading ? (
                   <>
@@ -414,3 +424,4 @@ export function TrackOrderView() {
     </div>
   );
 }
+

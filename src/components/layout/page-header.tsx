@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 export interface BreadcrumbItem {
   label: string;
   href?: string;
+  /** Cho phép trang con tự xử lý khi bấm (ví dụ quay lại đúng trạng thái Thực đơn đã lưu) */
+  onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
 interface PageBreadcrumbProps {
@@ -41,6 +43,7 @@ export function PageBreadcrumb({ items, className }: PageBreadcrumbProps) {
             {item.href && !isLast ? (
               <Link
                 href={item.href}
+                onClick={item.onClick}
                 className="hover:text-foreground transition-colors"
               >
                 {item.label}
@@ -119,14 +122,22 @@ export function PageHeader({
 
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-6">
           <div>
+            {eyebrow?.includes("•") && (
+              <span
+                className="sm:hidden jp-label text-[11px] block mb-0.5"
+                aria-hidden="true"
+              >
+                {eyebrow.split("•").pop()?.trim()}
+              </span>
+            )}
             {eyebrow && (
-              <div className="hidden sm:inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary dark:text-red-400 mb-1">
-                <span className="h-0.5 w-6 bg-primary dark:bg-red-500" />
+              <div className="hidden sm:inline-flex items-center gap-2.5 eyebrow mb-1.5">
+                <span className="h-px w-6 bg-primary" />
                 <span>{eyebrow}</span>
               </div>
             )}
 
-            <h1 className="text-xl sm:text-3xl md:text-4xl font-bold tracking-tight text-foreground font-serif">
+            <h1 className="font-serif text-2xl sm:text-4xl md:text-[44px] font-medium tracking-[0.01em] leading-[1.15] text-foreground">
               {mobileTitle ? (
                 <>
                   <span className="sm:hidden">{mobileTitle}</span>

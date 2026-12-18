@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import { Store, X, Truck, Check } from "lucide-react";
@@ -35,7 +35,7 @@ export function BranchSelectionModal({
     <ModalPortal isOpen={isOpen} onClose={onClose}>
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md bg-card border border-border/80 shadow-2xl rounded-t-3xl sm:rounded-2xl flex flex-col max-h-[85vh] sm:max-h-[75vh] overflow-hidden animate-in slide-in-from-bottom duration-250"
+        className="w-full max-w-md bg-card border border-border/80 shadow-2xl rounded-t-3xl sm:rounded-lg flex flex-col max-h-[85vh] sm:max-h-[75vh] overflow-hidden animate-in slide-in-from-bottom duration-250"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-branch-title"
@@ -84,7 +84,7 @@ export function BranchSelectionModal({
                   onClose();
                 }}
                 className={cn(
-                  "w-full text-left p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3",
+                  "w-full text-left p-3.5 rounded-md border transition-all flex items-center justify-between gap-3",
                   isSelected
                     ? "border-primary bg-primary/10 shadow-xs"
                     : "border-border/70 hover:bg-muted/40 active:bg-muted/60"
@@ -144,3 +144,4 @@ export function BranchSelectionModal({
     </ModalPortal>
   );
 }
+

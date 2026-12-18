@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import { Eye, EyeOff, Loader2, Lock, Mail, Phone, User } from "lucide-react";
@@ -14,10 +14,12 @@ import {
 
 export interface ProfileTabProps {
   customer: CustomerProfile;
+  /** Chọn khối hiển thị: thông tin cá nhân, đổi mật khẩu hoặc cả hai (desktop) */
+  show?: "both" | "info" | "password";
   onProfileUpdated: (profile: CustomerProfile) => void;
 }
 
-export function ProfileTab({ customer, onProfileUpdated }: ProfileTabProps) {
+export function ProfileTab({ customer, onProfileUpdated, show = "both" }: ProfileTabProps) {
   const [draftFullName, setDraftFullName] = React.useState<string | null>(null);
   const [draftPhone, setDraftPhone] = React.useState<string | null>(null);
   const [profileError, setProfileError] = React.useState<string | null>(null);
@@ -122,9 +124,10 @@ export function ProfileTab({ customer, onProfileUpdated }: ProfileTabProps) {
   };
 
   return (
-    <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
+    <div className={show === "both" ? "grid gap-4 sm:gap-6 lg:grid-cols-2" : "grid gap-4"}>
       {/* Personal Information Card */}
-      <section className="rounded-2xl border border-border/75 bg-card p-5 sm:p-6 shadow-xs">
+      {show !== "password" && (
+      <section className="rounded-lg border border-border/75 bg-card p-5 sm:p-6 shadow-xs">
         <div className="mb-4">
           <h2 className="font-serif text-lg sm:text-xl font-bold tracking-tight text-foreground">
             Thông tin cá nhân
@@ -137,7 +140,7 @@ export function ProfileTab({ customer, onProfileUpdated }: ProfileTabProps) {
         {profileError && (
           <div
             role="alert"
-            className="mb-4 rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs sm:text-sm text-destructive"
+            className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs sm:text-sm text-destructive"
           >
             {profileError}
           </div>
@@ -159,7 +162,7 @@ export function ProfileTab({ customer, onProfileUpdated }: ProfileTabProps) {
                 value={customer.email}
                 readOnly
                 disabled
-                className="h-11 rounded-xl bg-muted/40 pl-10 pr-3.5 text-sm"
+                className="h-11 rounded-md bg-muted/40 pl-10 pr-3.5 text-sm"
               />
             </div>
           </div>
@@ -181,7 +184,7 @@ export function ProfileTab({ customer, onProfileUpdated }: ProfileTabProps) {
                   onChange={(e) => setDraftFullName(e.target.value)}
                   disabled={isSavingProfile}
                   placeholder="Nguyễn Văn An"
-                  className="h-11 rounded-xl border-border/80 bg-background pl-10 pr-3.5 text-sm"
+                  className="h-11 rounded-md border-border/80 bg-background pl-10 pr-3.5 text-sm"
                 />
               </div>
             </div>
@@ -202,7 +205,7 @@ export function ProfileTab({ customer, onProfileUpdated }: ProfileTabProps) {
                   onChange={(e) => setDraftPhone(e.target.value)}
                   disabled={isSavingProfile}
                   placeholder="0901234567"
-                  className="h-11 rounded-xl border-border/80 bg-background pl-10 pr-3.5 text-sm"
+                  className="h-11 rounded-md border-border/80 bg-background pl-10 pr-3.5 text-sm"
                 />
               </div>
             </div>
@@ -212,7 +215,7 @@ export function ProfileTab({ customer, onProfileUpdated }: ProfileTabProps) {
             <Button
               type="submit"
               disabled={isSavingProfile}
-              className="h-11 w-full rounded-full font-semibold shadow-sm shadow-primary/15 sm:w-auto sm:px-6"
+              className="h-11 w-full rounded-sm font-semibold shadow-xs sm:w-auto sm:px-6"
             >
               {isSavingProfile ? (
                 <>
@@ -226,9 +229,11 @@ export function ProfileTab({ customer, onProfileUpdated }: ProfileTabProps) {
           </div>
         </form>
       </section>
+      )}
 
       {/* Change Password Card */}
-      <section className="rounded-2xl border border-border/75 bg-card p-5 sm:p-6 shadow-xs">
+      {show !== "info" && (
+      <section className="rounded-lg border border-border/75 bg-card p-5 sm:p-6 shadow-xs">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <h2 className="font-serif text-lg sm:text-xl font-bold tracking-tight text-foreground">
@@ -262,7 +267,7 @@ export function ProfileTab({ customer, onProfileUpdated }: ProfileTabProps) {
         {passwordError && (
           <div
             role="alert"
-            className="mb-4 rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs sm:text-sm text-destructive"
+            className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs sm:text-sm text-destructive"
           >
             {passwordError}
           </div>
@@ -286,7 +291,7 @@ export function ProfileTab({ customer, onProfileUpdated }: ProfileTabProps) {
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 disabled={isChangingPassword}
                 placeholder="Nhập mật khẩu hiện tại"
-                className="h-11 rounded-xl border-border/80 bg-background pl-10 pr-3.5 text-sm"
+                className="h-11 rounded-md border-border/80 bg-background pl-10 pr-3.5 text-sm"
               />
             </div>
           </div>
@@ -309,7 +314,7 @@ export function ProfileTab({ customer, onProfileUpdated }: ProfileTabProps) {
                   onChange={(e) => setNewPassword(e.target.value)}
                   disabled={isChangingPassword}
                   placeholder="Tối thiểu 8 ký tự"
-                  className="h-11 rounded-xl border-border/80 bg-background pl-10 pr-3.5 text-sm"
+                  className="h-11 rounded-md border-border/80 bg-background pl-10 pr-3.5 text-sm"
                 />
               </div>
             </div>
@@ -331,7 +336,7 @@ export function ProfileTab({ customer, onProfileUpdated }: ProfileTabProps) {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   disabled={isChangingPassword}
                   placeholder="Nhập lại mật khẩu mới"
-                  className="h-11 rounded-xl border-border/80 bg-background pl-10 pr-3.5 text-sm"
+                  className="h-11 rounded-md border-border/80 bg-background pl-10 pr-3.5 text-sm"
                 />
               </div>
             </div>
@@ -342,7 +347,7 @@ export function ProfileTab({ customer, onProfileUpdated }: ProfileTabProps) {
               type="submit"
               variant="outline"
               disabled={isChangingPassword}
-              className="h-11 w-full rounded-full font-semibold sm:w-auto sm:px-6"
+              className="h-11 w-full rounded-sm font-semibold sm:w-auto sm:px-6"
             >
               {isChangingPassword ? (
                 <>
@@ -356,6 +361,8 @@ export function ProfileTab({ customer, onProfileUpdated }: ProfileTabProps) {
           </div>
         </form>
       </section>
+      )}
     </div>
   );
 }
+

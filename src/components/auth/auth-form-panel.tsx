@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -15,77 +15,19 @@ import {
   AlertCircle,
   CheckCircle2,
   ShoppingBag,
-  Package,
+  // Package,
 } from "lucide-react";
 import { toast } from "sonner";
+import { PillInputField } from "@/components/auth/pill-input-field";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { VIETNAM_PHONE_REGEX } from "@/config/site.config";
 import { useAuth } from "@/hooks/use-auth";
 import { queryKeys } from "@/hooks/use-queries";
 import { useStoreConfig } from "@/hooks/use-store-config";
 import type { CustomerProfile } from "@/lib/api";
 import type { AuthMode } from "@/lib/auth-store";
-import { cn } from "@/lib/utils";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const PILL_INPUT_CLASS =
-  "h-12 lg:h-11 w-full rounded-full border border-border/70 bg-card pl-11 pr-4 text-sm text-foreground shadow-xs placeholder:text-muted-foreground/75 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15 outline-none transition-all disabled:cursor-not-allowed disabled:opacity-60";
-
-interface PillInputFieldProps {
-  id: string;
-  label: string;
-  type: React.HTMLInputTypeAttribute;
-  value: string;
-  onChange: (value: string) => void;
-  placeholder: string;
-  autoComplete?: string;
-  disabled?: boolean;
-  icon: React.ComponentType<{ className?: string }>;
-  rightSlot?: React.ReactNode;
-  hasRightSlot?: boolean;
-}
-
-function PillInputField({
-  id,
-  label,
-  type,
-  value,
-  onChange,
-  placeholder,
-  autoComplete,
-  disabled,
-  icon: Icon,
-  rightSlot,
-  hasRightSlot = false,
-}: PillInputFieldProps) {
-  return (
-    <div className="relative group">
-      <label htmlFor={id} className="sr-only">
-        {label}
-      </label>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 flex size-6.5 items-center justify-center rounded-full bg-muted/70 text-muted-foreground transition-colors group-focus-within:bg-primary/10 group-focus-within:text-primary"
-      >
-        <Icon className="size-3.5 stroke-[2.2]" />
-      </span>
-      <Input
-        id={id}
-        type={type}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        autoComplete={autoComplete}
-        aria-label={label}
-        disabled={disabled}
-        className={cn(PILL_INPUT_CLASS, hasRightSlot && "pr-10")}
-      />
-      {rightSlot}
-    </div>
-  );
-}
 
 interface AuthFormPanelProps {
   activeMode: AuthMode;
@@ -289,7 +231,7 @@ export function AuthFormPanel({
           <ChevronLeft className="size-4.5 stroke-[2]" />
         </button>
 
-        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground/80">
+        <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground/80">
           HANBI SUSHI • 会員
         </span>
       </div>
@@ -315,7 +257,7 @@ export function AuthFormPanel({
         <div
           role="alert"
           aria-live="assertive"
-          className="mb-3.5 flex items-center gap-2.5 rounded-2xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs text-destructive animate-in fade-in duration-150"
+          className="mb-3.5 flex items-center gap-2.5 rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs text-destructive animate-in fade-in duration-150"
         >
           <AlertCircle className="size-4 shrink-0" />
           <span className="leading-snug">{formError}</span>
@@ -393,7 +335,7 @@ export function AuthFormPanel({
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="mt-1.5 h-12 lg:h-11 w-full rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold tracking-wide shadow-md shadow-primary/20 transition-all active:scale-[0.99] cursor-pointer"
+            className="mt-1.5 h-12 lg:h-11 w-full rounded-md bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold tracking-wide shadow-md shadow-primary/20 transition-all active:scale-[0.99] cursor-pointer"
           >
             {isSubmitting ? (
               <>
@@ -517,7 +459,7 @@ export function AuthFormPanel({
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="mt-1.5 h-12 lg:h-11 w-full rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold tracking-wide shadow-md shadow-primary/20 transition-all active:scale-[0.99] cursor-pointer"
+            className="mt-1.5 h-12 lg:h-11 w-full rounded-md bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold tracking-wide shadow-md shadow-primary/20 transition-all active:scale-[0.99] cursor-pointer"
           >
             {isSubmitting ? (
               <>
@@ -535,7 +477,7 @@ export function AuthFormPanel({
       {activeMode === "forgot" && (
         <div className="space-y-3.5">
           {forgotSubmittedEmail ? (
-            <div className="rounded-2xl border border-primary/25 bg-card p-4 text-xs leading-relaxed text-foreground space-y-3 shadow-xs">
+            <div className="rounded-lg border border-primary/25 bg-card p-4 text-xs leading-relaxed text-foreground space-y-3 shadow-xs">
               <div className="flex items-start gap-2.5">
                 <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
                 <p>
@@ -584,7 +526,7 @@ export function AuthFormPanel({
 
               <Button
                 type="submit"
-                className="h-12 lg:h-11 w-full rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold tracking-wide shadow-md shadow-primary/20 transition-all active:scale-[0.99] cursor-pointer"
+                className="h-12 lg:h-11 w-full rounded-md bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold tracking-wide shadow-md shadow-primary/20 transition-all active:scale-[0.99] cursor-pointer"
               >
                 Tiếp tục
               </Button>
@@ -643,21 +585,26 @@ export function AuthFormPanel({
         <div className="flex flex-wrap items-center justify-center gap-2.5">
           <Link
             href={redirectTarget === "/checkout" ? "/checkout" : "/menu"}
-            className="inline-flex items-center justify-center gap-2 h-9 px-3.5 rounded-full bg-card border border-border/70 shadow-xs text-xs font-medium text-foreground hover:border-primary/40 hover:text-primary transition-all active:scale-95"
+            className="inline-flex items-center justify-center gap-2 h-9 px-3.5 rounded-md bg-card border border-border/70 shadow-xs text-xs font-medium text-foreground hover:border-primary/40 hover:text-primary transition-all active:scale-95"
           >
             <ShoppingBag className="size-3.5 text-primary" />
             <span>Đặt món vãng lai</span>
           </Link>
 
+          {/* Tạm ẩn nút Tra cứu đơn mua:
           <Link
             href="/track-order"
-            className="inline-flex items-center justify-center gap-2 h-9 px-3.5 rounded-full bg-card border border-border/70 shadow-xs text-xs font-medium text-foreground hover:border-primary/40 hover:text-primary transition-all active:scale-95"
+            className="inline-flex items-center justify-center gap-2 h-9 px-3.5 rounded-md bg-card border border-border/70 shadow-xs text-xs font-medium text-foreground hover:border-primary/40 hover:text-primary transition-all active:scale-95"
           >
             <Package className="size-3.5 text-primary" />
             <span>Tra cứu đơn mua</span>
           </Link>
+          */}
         </div>
       </div>
     </div>
   );
 }
+
+
+

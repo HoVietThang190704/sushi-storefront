@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -21,7 +21,7 @@ interface CategoryHighlight {
 const CATEGORIES: CategoryHighlight[] = [
   {
     id: "sashimi",
-    title: "SASHIMI",
+    title: "Sashimi",
     japanese: "刺身",
     desc: "Cá hồi Na Uy, cá ngừ đại dương và sò điệp tươi ngon chuẩn lát cắt tinh tế.",
     image:
@@ -31,7 +31,7 @@ const CATEGORIES: CategoryHighlight[] = [
   },
   {
     id: "sushi",
-    title: "SUSHI NIGIRI",
+    title: "Sushi Nigiri",
     japanese: "握り寿司",
     desc: "Hạt cơm dẻo hòa quyện giấm ủ kết hợp tinh tế cùng hải sản tươi cao cấp.",
     image:
@@ -41,7 +41,7 @@ const CATEGORIES: CategoryHighlight[] = [
   },
   {
     id: "combo",
-    title: "SET COMBO & ROLL",
+    title: "Set Combo & Roll",
     japanese: "盛り合わせ",
     desc: "Hộp sushi cuộn Maki và Nigiri phong phú, lựa chọn trọn vẹn cho bữa ăn tiện lợi.",
     image:
@@ -51,7 +51,7 @@ const CATEGORIES: CategoryHighlight[] = [
   },
   {
     id: "grilled",
-    title: "MÓN NƯỚNG & KHAI VỊ",
+    title: "Món nướng & Khai vị",
     japanese: "焼き物・前菜",
     desc: "Lươn nướng sốt Kabayaki óng ánh, cá hồi áp chảo cùng các món khai vị hấp dẫn.",
     image:
@@ -61,7 +61,7 @@ const CATEGORIES: CategoryHighlight[] = [
   },
   {
     id: "rice-noodle",
-    title: "CƠM & MÌ NHẬT",
+    title: "Cơm & Mì Nhật",
     japanese: "丼・麺類",
     desc: "Cơm bát Donburi ấm nóng, mì Udon cùng Ramen nước dùng hầm thanh ngọt tự nhiên.",
     image:
@@ -71,7 +71,7 @@ const CATEGORIES: CategoryHighlight[] = [
   },
   {
     id: "dessert",
-    title: "ĐỒ UỐNG & TRÁNG MIỆNG",
+    title: "Đồ uống & Tráng miệng",
     japanese: "甘味・お飲み物",
     desc: "Trà xanh gạo rang Genmaicha, kem Matcha Hokkaido cùng bánh Mochi thanh ngọt.",
     image:
@@ -149,21 +149,21 @@ export function CuratedCategoriesSection() {
           )}
         >
           <div>
-            <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-primary dark:text-red-400">
+            <div className="inline-flex items-center gap-2 eyebrow">
               <span className="h-0.5 w-6 bg-primary dark:bg-red-500" />
               <span>厳選メニュー • MENU HIGHLIGHTS</span>
             </div>
-            <h2 className="mt-2 font-serif text-2xl font-bold tracking-tight text-foreground dark:text-white sm:text-3xl md:text-4xl">
-              THỰC ĐƠN ĐẶC SẮC
+            <h2 className="mt-2 font-serif text-3xl font-medium tracking-[0.01em] text-foreground dark:text-white sm:text-4xl md:text-5xl">
+              Thực đơn đặc sắc
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-muted-foreground dark:text-stone-400 max-w-xl">
+            <p className="mt-1.5 text-xs sm:text-sm text-muted-foreground dark:text-stone-400 max-w-xl">
               Lựa chọn danh mục yêu thích để chuyển đến trang thực đơn và đặt món trực tuyến mang về.
             </p>
           </div>
 
           <Link
             href="/menu"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-muted-foreground hover:text-foreground dark:text-stone-300 dark:hover:text-white transition-colors group shrink-0"
+            className="inline-flex items-center gap-1.5 border-b border-primary/50 pb-0.5 text-sm font-medium text-foreground hover:border-primary hover:text-primary dark:text-stone-200 dark:hover:text-white transition-colors group shrink-0"
           >
             <span>Xem toàn bộ menu</span>
             <ArrowUpRight className="size-4 text-primary dark:text-red-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -171,13 +171,16 @@ export function CuratedCategoriesSection() {
         </div>
 
         {/* Category Tiles Grid (2 cols mobile, 2 cols tablet, 3 cols desktop) */}
-        <div className="mt-6 sm:mt-8 grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
-          {displayCategories.map((item) => (
+        <div className="mt-6 sm:mt-10 grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
+          {displayCategories.map((item, itemIdx) => (
             <Link
               key={item.id}
               href={`/menu?category=${encodeURIComponent(item.targetCategory || "")}`}
               className={cn(
-                "group relative flex flex-col overflow-hidden rounded-xl sm:rounded-2xl border border-border/70 bg-card shadow-xs transition-all duration-500 ease-out hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5 dark:border-stone-800/80 dark:bg-stone-900/60 dark:shadow-md dark:hover:translate-y-0 dark:hover:border-red-500/50 dark:hover:bg-stone-900 dark:hover:shadow-xl dark:hover:shadow-red-950/20",
+                itemIdx === 0
+                  ? "col-span-2 aspect-[16/10] sm:aspect-[16/9] lg:col-span-2 lg:row-span-2 lg:aspect-auto lg:min-h-[440px]"
+                  : "aspect-[4/5] sm:aspect-[4/3]",
+                "img-zoom group relative flex flex-col justify-end overflow-hidden rounded-sm border border-border/50 bg-[#151210] shadow-md transition-all duration-500 ease-out hover:-translate-y-0.5 hover:border-amber-300/50 hover:shadow-xl hover:shadow-black/20 dark:border-stone-800/80 dark:hover:border-amber-300/40",
                 "motion-reduce:transition-none motion-reduce:transform-none motion-reduce:opacity-100",
                 item.delayClass,
                 isSectionRevealed
@@ -185,41 +188,74 @@ export function CuratedCategoriesSection() {
                   : "opacity-0 translate-y-8"
               )}
             >
-              {/* Image Frame */}
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted/30 dark:bg-stone-950">
-                <SafeImage
-                  src={item.image}
-                  alt={item.title}
-                  fill
-                  sizes="(max-width: 1024px) 50vw, 33vw"
-                  className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-106"
-                  fallbackSrc="/images/placeholder-dish.svg"
-                  fallbackText={item.title}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent dark:from-stone-950 dark:via-stone-950/15" />
-              </div>
+              {/* Full-bleed Food Image */}
+              <SafeImage
+                src={item.image}
+                alt={item.title}
+                fill
+                sizes={
+                  itemIdx === 0
+                    ? "(max-width: 1024px) 100vw, 66vw"
+                    : "(max-width: 1024px) 50vw, 33vw"
+                }
+                className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+                fallbackSrc="/images/placeholder-dish.svg"
+                fallbackText={item.title}
+              />
 
-              {/* Card Content */}
-              <div className="flex flex-1 flex-col justify-between p-3 sm:p-5">
-                <div>
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 sm:gap-2">
-                    <h3 className="font-serif text-xs sm:text-base lg:text-lg font-bold tracking-tight text-foreground dark:text-white group-hover:text-primary dark:group-hover:text-red-300 transition-colors line-clamp-1 sm:line-clamp-none">
-                      {item.title}
-                    </h3>
-                    <span className="text-[10px] sm:text-xs text-muted-foreground/80 dark:text-stone-400 font-serif">
-                      {item.japanese}
-                    </span>
-                  </div>
-                  <p className="mt-1 sm:mt-2 text-[11px] sm:text-[13px] leading-relaxed text-muted-foreground dark:text-stone-300 line-clamp-2 sm:line-clamp-none">
+              {/* Subtle moody gradient for legibility */}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#120f0d]/92 via-[#120f0d]/35 to-black/15 transition-opacity duration-500 group-hover:from-[#120f0d]/95" />
+
+              {/* Inner hairline frame on hover */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-2 sm:inset-2.5 rounded-[2px] border border-white/10 transition-colors duration-500 group-hover:border-amber-200/35"
+              />
+
+              {/* Vertical Japanese Label (Top Right) */}
+              {item.japanese && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-3 right-3 sm:top-4 sm:right-4 z-10 rounded-[2px] border border-amber-200/25 bg-black/65 px-1.5 py-2 text-[11px] sm:text-xs tracking-[0.22em] text-amber-100/90 font-jp"
+                  style={{ writingMode: "vertical-rl" }}
+                >
+                  {item.japanese}
+                </span>
+              )}
+
+              {/* Bottom Editorial Caption */}
+              <div className="relative z-10 p-3.5 sm:p-5 lg:p-6">
+                <div className="flex items-center gap-2 text-[11px] text-amber-200/80">
+                  <span className="font-serif italic tabular-nums">
+                    {String(itemIdx + 1).padStart(2, "0")}
+                  </span>
+                  <span className="h-px w-5 bg-amber-200/40 transition-all duration-300 group-hover:w-8 group-hover:bg-primary" />
+                </div>
+
+                <div className="mt-1.5 flex items-end justify-between gap-2">
+                  <h3
+                    className={cn(
+                      "font-serif font-medium tracking-[0.01em] text-stone-50 leading-snug transition-colors group-hover:text-amber-100",
+                      itemIdx === 0
+                        ? "text-2xl sm:text-3xl lg:text-4xl"
+                        : "text-lg sm:text-xl lg:text-2xl"
+                    )}
+                  >
+                    {item.title}
+                  </h3>
+                  <ArrowUpRight className="mb-0.5 size-4 shrink-0 text-amber-200/75 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-amber-100" />
+                </div>
+
+                {item.desc && (
+                  <p
+                    className={cn(
+                      "mt-1.5 text-xs sm:text-[13px] leading-relaxed text-stone-200/80 line-clamp-2",
+                      itemIdx === 0 ? "block max-w-md" : "hidden sm:block"
+                    )}
+                  >
                     {item.desc}
                   </p>
-                </div>
-
-                <div className="mt-2.5 sm:mt-4 flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-primary dark:text-red-400 group-hover:text-primary/80 dark:group-hover:text-red-300 transition-colors pt-2 sm:pt-3 border-t border-border/60 dark:border-stone-800/60">
-                  <span className="hidden sm:inline">Xem món trong danh mục</span>
-                  <span className="sm:hidden">Xem món</span>
-                  <ArrowUpRight className="size-3 sm:size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </div>
+                )}
               </div>
             </Link>
           ))}
@@ -228,3 +264,6 @@ export function CuratedCategoriesSection() {
     </section>
   );
 }
+
+
+

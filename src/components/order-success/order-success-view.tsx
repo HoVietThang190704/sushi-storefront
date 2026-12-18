@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -189,7 +189,7 @@ export function OrderSuccessView() {
                 <div
                   aria-hidden="true"
                   className={cn(
-                    "select-none size-11 sm:size-12 border-[1.5px] p-0.5 flex items-center justify-center -rotate-3",
+                    "select-none size-12 sm:size-13 border-[1.5px] p-0.5 flex items-center justify-center -rotate-3 seal-pop",
                     isCancelled
                       ? "border-destructive/80 text-destructive/90"
                       : "border-primary text-primary"
@@ -407,6 +407,7 @@ export function OrderSuccessView() {
 
               {/* 4. Thanh hành động cuối cánh trái */}
               <footer className="p-4 sm:px-6 sm:py-4 lg:px-7 bg-muted/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                {/* Tạm ẩn nút chuyển sang trang Tra cứu đơn:
                 <Link
                   href={`/track-order?code=${encodeURIComponent(orderCode)}${token ? `&token=${encodeURIComponent(token)}` : ""}`}
                   className={cn(
@@ -417,13 +418,24 @@ export function OrderSuccessView() {
                   <span>Theo dõi hành trình đơn</span>
                   <ArrowUpRight className="size-3.5" />
                 </Link>
+                */}
+                <Link
+                  href="/menu"
+                  className={cn(
+                    buttonVariants({ variant: "default", size: "default" }),
+                    "h-9.5 rounded-sm px-4.5 text-xs font-semibold tracking-wide bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5 justify-center"
+                  )}
+                >
+                  <span>Tiếp tục xem thực đơn</span>
+                  <ArrowUpRight className="size-3.5" />
+                </Link>
 
                 <div className="flex items-center justify-between sm:justify-end gap-4 text-xs font-medium pt-0.5 sm:pt-0">
                   <Link
-                    href="/menu"
+                    href="/"
                     className="text-muted-foreground hover:text-foreground underline-offset-4 hover:underline transition-colors"
                   >
-                    Đặt thêm món
+                    Về trang chủ
                   </Link>
                   <span className="text-border select-none" aria-hidden="true">
                     /
@@ -551,3 +563,4 @@ export function OrderSuccessView() {
     </div>
   );
 }
+
