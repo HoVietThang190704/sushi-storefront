@@ -1,13 +1,13 @@
-// Lưu và khôi phục vị trí cuộn + số trang "Xem thêm món" khi người dùng vào chi tiết món rồi quay lại
+// Lưu và khôi phục vị trí cuộn khi người dùng vào chi tiết món rồi quay lại.
+// (Lưới menu ảo giữ chiều cao thật của các hàng nên chỉ cần lưu scrollTop.)
 
-const STORAGE_KEY = "hanbi:menu-scroll-v1";
+const STORAGE_KEY = "hanbi:menu-scroll-v2";
 const MAX_AGE_MS = 30 * 60 * 1000; // 30 phút
 
 export interface MenuScrollSnapshot {
   href: string;
   categoryParam: string | null;
   searchParam: string;
-  currentPage: number;
   scrollTop: number;
   pendingRestore: boolean;
   detailDepth: number;
@@ -24,13 +24,7 @@ function readStorage(): MenuScrollSnapshot | null {
     const raw = window.sessionStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as MenuScrollSnapshot;
-    if (
-      !parsed ||
-      typeof parsed.scrollTop !== "number" ||
-      typeof parsed.currentPage !== "number"
-    ) {
-      return null;
-    }
+    if (!parsed || typeof parsed.scrollTop !== "number") return null;
     memorySnapshot = parsed;
     return parsed;
   } catch {
@@ -80,7 +74,6 @@ export function updateMenuScrollPosition(params: {
   href: string;
   categoryParam: string | null;
   searchParam: string;
-  currentPage: number;
   scrollTop: number;
 }): void {
   const prev = readStorage();
@@ -88,7 +81,6 @@ export function updateMenuScrollPosition(params: {
     href: params.href,
     categoryParam: params.categoryParam,
     searchParam: params.searchParam,
-    currentPage: Math.max(1, params.currentPage),
     scrollTop: Math.max(0, Math.round(params.scrollTop)),
     pendingRestore: prev?.pendingRestore ?? false,
     detailDepth: prev?.detailDepth ?? 0,
@@ -100,14 +92,12 @@ export function markLeavingMenuForDetail(params: {
   href: string;
   categoryParam: string | null;
   searchParam: string;
-  currentPage: number;
   scrollTop: number;
 }): void {
   writeStorage({
     href: params.href,
     categoryParam: params.categoryParam,
     searchParam: params.searchParam,
-    currentPage: Math.max(1, params.currentPage),
     scrollTop: Math.max(0, Math.round(params.scrollTop)),
     pendingRestore: true,
     detailDepth: 1,

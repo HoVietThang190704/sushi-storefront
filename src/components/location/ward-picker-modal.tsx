@@ -1,14 +1,15 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
-import { Search, X, MapPin, Check } from "lucide-react";
+import { Search, X, MapPin } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ModalPortal } from "@/components/ui/modal-portal";
-import { cn } from "@/lib/utils";
 import type { WardLocationItem } from "@/lib/api";
+import { normalizeViText } from "@/lib/geo/text";
+import { cn } from "@/lib/utils";
 
-interface AddressSelectionModalProps {
+interface WardPickerModalProps {
   isOpen: boolean;
   onClose: () => void;
   locations: WardLocationItem[];
@@ -16,15 +17,19 @@ interface AddressSelectionModalProps {
   onSelectWard: (ward: string, district: string) => void;
 }
 
-const QUICK_SEARCH_TAGS = ["Bến Nghé", "Đa Kao", "Võ Thị Sáu", "Thảo Điền", "An Khánh", "Tân Định"];
 
-export function AddressSelectionModal({
+const byWardOrder = (a: WardLocationItem, b: WardLocationItem) => {
+  if (a.isSupported !== b.isSupported) return a.isSupported ? -1 : 1;
+  return a.ward.localeCompare(b.ward, "vi");
+};
+
+export function WardPickerModal({
   isOpen,
   onClose,
   locations,
   selectedWard,
   onSelectWard,
-}: AddressSelectionModalProps) {
+}: WardPickerModalProps) {
   const [searchWardQuery, setSearchWardQuery] = React.useState("");
   const [wardFilterTab, setWardFilterTab] = React.useState<"all" | "supported">("all");
 
@@ -38,40 +43,24 @@ export function AddressSelectionModal({
       list = list.filter((l) => l.isSupported);
     }
 
-    const q = searchWardQuery.trim().toLowerCase();
-    if (!q) {
-      return list.slice().sort((a, b) => {
-        if (a.isSupported !== b.isSupported) {
-          return a.isSupported ? -1 : 1;
-        }
-        return a.ward.localeCompare(b.ward, "vi");
-      });
-    }
+    // Không phân biệt dấu / hoa thường: gõ không dấu vẫn tìm ra
+    const q = normalizeViText(searchWardQuery);
+    if (!q) return list.slice().sort(byWardOrder);
 
     return list
-      .filter((loc) => {
-        const matchName = loc.ward.toLowerCase().includes(q);
-        const matchFormer = loc.formerWards
-          ? loc.formerWards.toLowerCase().includes(q)
-          : false;
-        const matchDistrict = loc.district
-          ? loc.district.toLowerCase().includes(q)
-          : false;
-        return matchName || matchFormer || matchDistrict;
-      })
-      .sort((a, b) => {
-        if (a.isSupported !== b.isSupported) {
-          return a.isSupported ? -1 : 1;
-        }
-        return a.ward.localeCompare(b.ward, "vi");
-      });
+      .filter((loc) =>
+        normalizeViText(
+          `${loc.ward} ${loc.formerWards ?? ""} ${loc.district ?? ""}`
+        ).includes(q)
+      )
+      .sort(byWardOrder);
   }, [locations, searchWardQuery, wardFilterTab]);
 
   return (
     <ModalPortal isOpen={isOpen} onClose={onClose}>
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg bg-card border border-border/80 shadow-2xl rounded-t-3xl sm:rounded-lg flex flex-col max-h-[90vh] sm:max-h-[82vh] overflow-hidden animate-in slide-in-from-bottom duration-250"
+        className="w-full max-w-lg bg-card border border-border/80 shadow-2xl rounded-t-3xl sm:rounded-lg flex flex-col max-h-[85vh] sm:max-h-[78vh] overflow-hidden animate-in slide-in-from-bottom duration-250"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-address-title"
@@ -90,7 +79,7 @@ export function AddressSelectionModal({
                 Chọn Phường / Xã TP.HCM
               </h3>
               <p className="text-3xs text-muted-foreground">
-                Chuẩn 168 đơn vị hành chính & tra cứu tên cũ
+                {locations.length} phường / xã · tra cứu được cả tên cũ
               </p>
             </div>
           </div>
@@ -105,13 +94,13 @@ export function AddressSelectionModal({
         </div>
 
         {/* Ô tìm kiếm thông minh & Tabs lọc */}
-        <div className="p-3 sm:p-3.5 border-b border-border/60 shrink-0 bg-card space-y-2.5">
+        <div className="p-3 sm:p-3.5 border-b border-border/60 shrink-0 bg-card space-y-2">
           <div className="relative">
             <Search className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <Input
               type="text"
               autoFocus
-              placeholder="Tìm tên mới hoặc tên cũ (Bến Nghé, Đa Kao, Võ Thị Sáu...)"
+              placeholder="Tìm theo tên phường mới hoặc tên cũ..."
               value={searchWardQuery}
               onChange={(e) => setSearchWardQuery(e.target.value)}
               className="pl-9.5 pr-8 h-10.5 rounded-md text-sm bg-muted/30 focus-visible:bg-background"
@@ -128,16 +117,16 @@ export function AddressSelectionModal({
             )}
           </div>
 
-          {/* Tabs lọc: Tất cả vs Có giao hàng */}
-          <div className="flex items-center gap-1.5 pt-0.5">
+          {/* Lọc: Tất cả / Có giao hàng (số lượng lấy từ API) */}
+          <div className="flex items-center gap-1.5 text-2xs">
             <button
               type="button"
               onClick={() => setWardFilterTab("all")}
               className={cn(
-                "px-3 py-1 rounded-lg text-xs font-semibold transition-all",
+                "min-h-0 h-7 px-2.5 rounded-md font-semibold shrink-0 transition-colors border",
                 wardFilterTab === "all"
-                  ? "bg-primary text-primary-foreground shadow-xs"
-                  : "bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted"
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-muted/40 text-muted-foreground border-border/40 hover:text-foreground"
               )}
             >
               Tất cả ({locations.length})
@@ -146,39 +135,17 @@ export function AddressSelectionModal({
               type="button"
               onClick={() => setWardFilterTab("supported")}
               className={cn(
-                "px-3 py-1 rounded-lg text-xs font-semibold transition-all flex items-center gap-1",
+                "min-h-0 h-7 px-2.5 rounded-md font-semibold shrink-0 transition-colors border flex items-center gap-1",
                 wardFilterTab === "supported"
-                  ? "bg-emerald-600 text-white shadow-xs"
-                  : "bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted"
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-muted/40 text-muted-foreground border-border/40 hover:text-foreground"
               )}
             >
-              <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="size-1.5 rounded-full bg-emerald-500" />
               <span>Có giao hàng ({supportedWardsCount})</span>
             </button>
           </div>
 
-          {/* Gợi ý tìm nhanh 1-chạm */}
-          <div className="flex flex-wrap items-center gap-1.5 py-0.5 text-2xs text-muted-foreground">
-            <span className="shrink-0 text-muted-foreground/70">Gợi ý:</span>
-            {QUICK_SEARCH_TAGS.map((tag) => {
-              const isTagActive = searchWardQuery.trim().toLowerCase() === tag.toLowerCase();
-              return (
-                <button
-                  key={tag}
-                  type="button"
-                  onClick={() => setSearchWardQuery(isTagActive ? "" : tag)}
-                  className={cn(
-                    "px-2 py-0.5 rounded-md shrink-0 transition-colors border cursor-pointer",
-                    isTagActive
-                      ? "bg-primary/15 border-primary/40 text-primary font-medium"
-                      : "bg-muted/40 hover:bg-muted text-foreground/80 hover:text-primary border-border/40"
-                  )}
-                >
-                  {tag}
-                </button>
-              );
-            })}
-          </div>
         </div>
 
         {/* Danh sách Phường / Xã */}
@@ -196,7 +163,7 @@ export function AddressSelectionModal({
                   onClick={() => setWardFilterTab("all")}
                   className="mt-2 text-xs"
                 >
-                  Xem tất cả 168 phường/xã
+                  Xem tất cả {locations.length} phường / xã
                 </Button>
               )}
             </div>
@@ -212,9 +179,9 @@ export function AddressSelectionModal({
                     onClose();
                   }}
                   className={cn(
-                    "w-full text-left px-3.5 py-3 rounded-md flex items-start justify-between gap-3 transition-colors",
+                    "w-full text-left px-3.5 py-3 rounded-md flex items-center justify-between gap-3 transition-colors",
                     isSelected
-                      ? "bg-primary/10 border border-primary/30"
+                      ? "bg-primary/10 border border-primary/35"
                       : "hover:bg-muted/40 active:bg-muted/60"
                   )}
                 >
@@ -239,7 +206,7 @@ export function AddressSelectionModal({
                       )}
                     </div>
 
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                       {w.district}
                       {w.formerWards && (
                         <span className="text-muted-foreground/80"> • Trước đây: {w.formerWards}</span>
@@ -247,11 +214,6 @@ export function AddressSelectionModal({
                     </p>
                   </div>
 
-                  {isSelected && (
-                    <div className="size-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0 mt-0.5">
-                      <Check className="size-3.5 stroke-[3]" />
-                    </div>
-                  )}
                 </button>
               );
             })

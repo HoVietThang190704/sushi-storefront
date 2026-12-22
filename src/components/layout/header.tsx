@@ -13,7 +13,6 @@ import { Badge } from "@/components/ui/badge";
 import { useCartStore } from "@/lib/cart-store";
 import { useStoreConfig } from "@/hooks/use-store-config";
 import { useAuth } from "@/hooks/use-auth";
-import { useScrollDirection } from "@/hooks/use-scroll-direction";
 import { useMobilePagerStore } from "@/lib/mobile-tabs";
 import { cn } from "@/lib/utils";
 
@@ -97,9 +96,6 @@ export function Header() {
     pathname === "/order-success" ||
     (pathname.startsWith("/menu/") && pathname !== "/menu");
 
-  const isScrollVisible = useScrollDirection({ threshold: 12 });
-  const shouldShowHeader = isScrollVisible || isSearchOpen;
-
   if (isDedicatedAuthForm) {
     return null;
   }
@@ -112,8 +108,7 @@ export function Header() {
         isScrolled
           ? "border-primary/25 shadow-sm shadow-black/5"
           : "border-border/60",
-        isMounted && isMinimalMobile && "hidden sm:block",
-        !shouldShowHeader && "-translate-y-full md:translate-y-0"
+        isMounted && isMinimalMobile && "hidden sm:block"
       )}
     >
       <div

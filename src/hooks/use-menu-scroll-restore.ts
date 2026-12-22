@@ -12,11 +12,12 @@ import {
 export interface UseMenuScrollRestoreOptions {
   rootRef: React.RefObject<HTMLDivElement | null>;
   isMounted: boolean;
+  /** Danh sách ảo đã gắn vào DOM với chiều cao thật (tránh cuộn sớm khi chiều cao còn 0px). */
+  isReady?: boolean;
   isLoading: boolean;
   visibleCount: number;
   activeCategoryParam: string | null;
   searchQuery: string;
-  safeCurrentPage: number;
 }
 
 /**
@@ -26,11 +27,11 @@ export interface UseMenuScrollRestoreOptions {
 export function useMenuScrollRestore({
   rootRef,
   isMounted,
+  isReady = true,
   isLoading,
   visibleCount,
   activeCategoryParam,
   searchQuery,
-  safeCurrentPage,
 }: UseMenuScrollRestoreOptions) {
   const isRestoringScrollRef = React.useRef(false);
 
@@ -44,10 +45,9 @@ export function useMenuScrollRestore({
       href: currentHref,
       categoryParam: activeCategoryParam,
       searchParam: searchQuery,
-      currentPage: safeCurrentPage,
       scrollTop: liveScrollTop,
     });
-  }, [rootRef, activeCategoryParam, searchQuery, safeCurrentPage]);
+  }, [rootRef, activeCategoryParam, searchQuery]);
 
   React.useEffect(() => {
     ensureMenuPopstateTracker();
@@ -71,7 +71,6 @@ export function useMenuScrollRestore({
         href: `${window.location.pathname}${window.location.search}`,
         categoryParam: activeCategoryParam,
         searchParam: searchQuery,
-        currentPage: safeCurrentPage,
         scrollTop: top,
       });
     };
@@ -86,17 +85,16 @@ export function useMenuScrollRestore({
       target.removeEventListener("scroll", onScroll);
       if (rafId !== 0) window.cancelAnimationFrame(rafId);
     };
-  }, [rootRef, isMounted, activeCategoryParam, searchQuery, safeCurrentPage]);
+  }, [rootRef, isMounted, activeCategoryParam, searchQuery]);
 
   React.useLayoutEffect(() => {
-    if (!isMounted || isLoading || visibleCount === 0) return;
+    if (!isMounted || !isReady || isLoading || visibleCount === 0) return;
 
     const pending = peekPendingMenuRestore(activeCategoryParam, searchQuery);
     if (!pending) return;
 
     const targetTop = pending.scrollTop;
     isRestoringScrollRef.current = true;
-    consumePendingMenuRestore();
 
     const applyScroll = () => {
       const pagerEl =
@@ -109,18 +107,30 @@ export function useMenuScrollRestore({
     };
 
     applyScroll();
+    let raf2 = 0;
     const raf1 = window.requestAnimationFrame(() => {
       applyScroll();
-      window.requestAnimationFrame(() => {
+      // Chỉ xoá cờ chờ sau khi đã áp dụng vị trí cuộn trên danh sách thật (an toàn với Strict Mode)
+      consumePendingMenuRestore();
+      raf2 = window.requestAnimationFrame(() => {
         isRestoringScrollRef.current = false;
       });
     });
 
     return () => {
       window.cancelAnimationFrame(raf1);
+      if (raf2 !== 0) window.cancelAnimationFrame(raf2);
       isRestoringScrollRef.current = false;
     };
-  }, [rootRef, isMounted, isLoading, visibleCount, activeCategoryParam, searchQuery]);
+  }, [
+    rootRef,
+    isMounted,
+    isReady,
+    isLoading,
+    visibleCount,
+    activeCategoryParam,
+    searchQuery,
+  ]);
 
   return { handleBeforeNavigateDetail };
 }

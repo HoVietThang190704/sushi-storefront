@@ -65,9 +65,12 @@ export function RelatedProductsSection({
                   </h3>
                 </div>
               </div>
-              <div className="px-3 sm:px-4 pb-3 sm:pb-4 pt-1 flex items-center gap-2">
+              <div className="px-3 sm:px-4 pb-3 sm:pb-4 pt-1 flex items-baseline gap-2">
+                <span className="text-xs text-muted-foreground shrink-0">
+                  Giá
+                </span>
                 <span className="dot-leader" aria-hidden="true" />
-                <span className="price text-sm sm:text-base text-primary">
+                <span className="price text-sm sm:text-base text-primary shrink-0">
                   {formatPrice(relPrice)}
                 </span>
               </div>

@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useStoreConfig } from "@/hooks/use-store-config";
 
@@ -146,26 +145,6 @@ export function HeroSection() {
     return () => clearTimeout(timer);
   }, [safeActiveIndex, slides.length]);
 
-  const scrollToNextSection = React.useCallback(() => {
-    const targetElement = document.getElementById("brand-story");
-    if (!targetElement) return;
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    const behavior = prefersReducedMotion ? "auto" : "smooth";
-    const scroller = targetElement.closest<HTMLElement>("[data-pager-scroll]");
-    if (scroller) {
-      // Trong ViewPager mobile: chỉ cuộn khung của tab, tránh scrollIntoView làm lệch layout
-      const top =
-        targetElement.getBoundingClientRect().top -
-        scroller.getBoundingClientRect().top +
-        scroller.scrollTop;
-      scroller.scrollTo({ top, behavior });
-      return;
-    }
-    targetElement.scrollIntoView({ behavior });
-  }, []);
-
   React.useEffect(() => {
     if (slides.length <= 1) return;
 
@@ -217,7 +196,7 @@ export function HeroSection() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_35%,rgba(195,60,38,0.16),transparent_60%)]" />
       </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-5 pb-6 sm:px-6 sm:pt-8 sm:pb-8 lg:px-8 lg:pt-8 lg:pb-6">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-5 pb-6 sm:px-6 sm:pt-8 sm:pb-8 lg:px-8 lg:pt-8 lg:pb-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-7 order-2 lg:order-1">
 
@@ -373,19 +352,6 @@ export function HeroSection() {
               </div>
             </div>
           </div>
-        </div>
-
-        <div className="mt-5 sm:mt-7 flex items-center justify-center text-xs sm:text-sm text-stone-200">
-          
-          <button
-            type="button"
-            onClick={scrollToNextSection}
-            className="inline-flex flex-col items-center gap-1 text-xs font-medium tracking-[0.24em] uppercase text-stone-200/90 hover:text-amber-200 transition-colors cursor-pointer shrink-0 min-h-0"
-            aria-label="Cuộn xuống xem câu chuyện và thực đơn"
-          >
-            <span>Khám phá</span>
-            <ChevronDown className="size-4 animate-bounce text-amber-200/80" />
-          </button>
         </div>
       </div>
     </section>

@@ -40,7 +40,7 @@ export function BottomNav() {
   const routerPathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const isScrollVisible = useScrollDirection({ threshold: 12 });
+  const isScrollVisible = useScrollDirection();
   const { isAuthenticated } = useAuth();
   const { customerOrderingEnabled } = useStoreConfig();
 
@@ -98,7 +98,7 @@ export function BottomNav() {
   }
 
   const slotWidthPercent = 100 / TABS.length;
-  const isVisible = pagerActive || isScrollVisible;
+  const isVisible = isScrollVisible;
 
   return (
     <nav

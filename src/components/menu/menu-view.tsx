@@ -1,28 +1,23 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Phone, RotateCw } from "lucide-react";
-import type { Product } from "@/lib/api";
 import { useCategories, useProducts } from "@/hooks/use-queries";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useMenuScrollRestore } from "@/hooks/use-menu-scroll-restore";
 import { useStoreConfig } from "@/hooks/use-store-config";
 import { useCartStore } from "@/lib/cart-store";
-import {
-  clearMenuScrollRestore,
-  peekPendingMenuRestore,
-} from "@/lib/menu-scroll-memory";
+import { clearMenuScrollRestore } from "@/lib/menu-scroll-memory";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SushiEmptyState } from "@/components/ui/sushi-empty-state";
 import { MenuCategoryBar } from "@/components/menu/menu-category-bar";
-import { MenuProductCard } from "@/components/menu/menu-product-card";
 import { MenuCartSidebar } from "@/components/menu/menu-cart-sidebar";
 import { MenuMobileCartBar } from "@/components/menu/menu-mobile-cart-bar";
+import { getMenuGridClass } from "@/components/menu/menu-virtual-rows";
+import { VirtualMenuGrid } from "@/components/menu/virtual-menu-grid";
 import { cn } from "@/lib/utils";
-
-const ITEMS_PER_PAGE = 12;
 
 export function MenuView() {
   const searchParams = useSearchParams();
@@ -58,15 +53,18 @@ export function MenuView() {
   const [internalSearchQuery, setInternalSearchQuery] = React.useState<
     string | null
   >(null);
-  const [currentPage, setCurrentPage] = React.useState(() => {
-    const pending = peekPendingMenuRestore(
-      urlCategoryParam,
-      urlSearchParam || ""
-    );
-    return pending ? Math.max(1, pending.currentPage) : 1;
-  });
 
   const rootRef = React.useRef<HTMLDivElement | null>(null);
+  const [rootEl, setRootEl] = React.useState<HTMLDivElement | null>(null);
+  const handleRootRef = React.useCallback((node: HTMLDivElement | null) => {
+    rootRef.current = node;
+    setRootEl(node);
+  }, []);
+
+  const scroller: HTMLElement | null | undefined =
+    isMounted && rootEl
+      ? (rootEl.closest<HTMLElement>("[data-pager-scroll]") ?? null)
+      : undefined;
 
   const selectedCategoryId = React.useMemo(() => {
     if (internalCategoryId !== undefined) {
@@ -139,50 +137,14 @@ export function MenuView() {
   const activeCategoryParam =
     internalCategoryId !== undefined ? internalCategoryId : urlCategoryParam;
 
-  const pendingSnap = isMounted
-    ? peekPendingMenuRestore(activeCategoryParam ?? null, searchQuery)
-    : null;
-  const effectivePage = pendingSnap
-    ? Math.max(currentPage, pendingSnap.currentPage)
-    : currentPage;
-
-  const itemsPerPage = customerOrderingEnabled ? ITEMS_PER_PAGE : 16;
-  const totalItems = filteredProducts.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
-  const safeCurrentPage = Math.min(Math.max(1, effectivePage), totalPages);
-
-  const visibleProducts = React.useMemo(() => {
-    return filteredProducts.slice(0, safeCurrentPage * itemsPerPage);
-  }, [filteredProducts, safeCurrentPage, itemsPerPage]);
-
   const shouldGroupByCategory =
     selectedCategoryId === null &&
     searchQuery.trim() === "" &&
     categories.length > 0;
 
-  const groupedSections = React.useMemo(() => {
-    if (!shouldGroupByCategory) return [];
-    const groups: { id: string; name: string; items: Product[] }[] = [];
-    const map = new Map<string, { id: string; name: string; items: Product[] }>();
-
-    for (const prod of visibleProducts) {
-      const gid = prod.categoryId || "other";
-      const gname = prod.category?.name || "Món đặc sắc khác";
-      let group = map.get(gid);
-      if (!group) {
-        group = { id: gid, name: gname, items: [] };
-        map.set(gid, group);
-        groups.push(group);
-      }
-      group.items.push(prod);
-    }
-    return groups;
-  }, [shouldGroupByCategory, visibleProducts]);
-
   const handleCategorySelect = (catId: string | null) => {
     clearMenuScrollRestore();
     setInternalCategoryId(catId);
-    setCurrentPage(1);
     const params = new URLSearchParams(window.location.search);
     if (catId) {
       params.set("category", catId);
@@ -197,30 +159,27 @@ export function MenuView() {
     clearMenuScrollRestore();
     setInternalCategoryId(null);
     setInternalSearchQuery("");
-    setCurrentPage(1);
     router.replace("/menu", { scroll: false });
   };
 
   const { handleBeforeNavigateDetail } = useMenuScrollRestore({
     rootRef,
     isMounted,
+    isReady: scroller !== undefined,
     isLoading,
-    visibleCount: visibleProducts.length,
+    visibleCount: filteredProducts.length,
     activeCategoryParam: activeCategoryParam ?? null,
     searchQuery,
-    safeCurrentPage,
   });
 
-  const gridClass = customerOrderingEnabled
-    ? "-mx-2 sm:mx-0 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-2.5 sm:gap-4"
-    : "-mx-2 sm:mx-0 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4";
+  const gridClass = getMenuGridClass(customerOrderingEnabled);
 
   const hasMobileCartBar =
     isMounted && customerOrderingEnabled && hasCartItems;
 
   return (
     <div
-      ref={rootRef}
+      ref={handleRootRef}
       className={cn(
         "min-h-screen bg-background store-surface text-foreground md:pb-24 lg:pb-20",
         hasMobileCartBar
@@ -315,78 +274,16 @@ export function MenuView() {
 
             {!isLoading && !error && filteredProducts.length > 0 && (
               <div id="menu-product-grid" className="mt-6 sm:mt-8 scroll-mt-24">
-                {shouldGroupByCategory && groupedSections.length > 0 ? (
-                  <div className="space-y-10 sm:space-y-12">
-                    {groupedSections.map((group, groupIdx) => (
-                      <section key={group.id} aria-label={group.name}>
-                        <div className="mb-4 sm:mb-5 flex items-baseline gap-3">
-                          <span className="font-serif italic text-base sm:text-lg text-primary/75 tabular-nums">
-                            {String(groupIdx + 1).padStart(2, "0")}
-                          </span>
-                          <h2 className="font-serif text-2xl sm:text-3xl font-medium tracking-[0.01em] text-foreground shrink-0">
-                            {group.name}
-                          </h2>
-                          <span className="dot-leader" aria-hidden="true" />
-                          <span className="text-xs text-muted-foreground shrink-0">
-                            {group.items.length} món
-                          </span>
-                        </div>
-                        <div className={gridClass}>
-                          {group.items.map((product, idx) => (
-                            <MenuProductCard
-                              key={product.id}
-                              product={product}
-                              priority={groupIdx === 0 && idx === 0}
-                              showCategoryTag={!shouldGroupByCategory}
-                              isMounted={isMounted}
-                              customerOrderingEnabled={customerOrderingEnabled}
-                              contactPhone={contactPhone}
-                              contactPhoneTel={contactPhoneTel}
-                              onBeforeNavigateDetail={handleBeforeNavigateDetail}
-                            />
-                          ))}
-                        </div>
-                      </section>
-                    ))}
-                  </div>
-                ) : (
-                  <div className={gridClass}>
-                    {visibleProducts.map((product, index) => (
-                      <MenuProductCard
-                        key={product.id}
-                        product={product}
-                        priority={index === 0}
-                        showCategoryTag={!shouldGroupByCategory}
-                        isMounted={isMounted}
-                        customerOrderingEnabled={customerOrderingEnabled}
-                        contactPhone={contactPhone}
-                        contactPhoneTel={contactPhoneTel}
-                        onBeforeNavigateDetail={handleBeforeNavigateDetail}
-                      />
-                    ))}
-                  </div>
-                )}
-
-                {safeCurrentPage < totalPages && (
-                  <div className="mt-10 sm:mt-14 flex flex-col items-center gap-3">
-                    <span className="jp-label text-sm">もっと見る</span>
-                    <p className="text-sm text-muted-foreground">
-                      Đang hiển thị{" "}
-                      <strong className="text-foreground">
-                        {visibleProducts.length}
-                      </strong>{" "}
-                      / {totalItems} món
-                    </p>
-                    <Button
-                      variant="outline"
-                      size="lg"
-                      className="min-w-52 h-11 rounded-sm font-medium tracking-[0.03em]"
-                      onClick={() => setCurrentPage(safeCurrentPage + 1)}
-                    >
-                      Xem thêm món
-                    </Button>
-                  </div>
-                )}
+                <VirtualMenuGrid
+                  products={filteredProducts}
+                  shouldGroupByCategory={shouldGroupByCategory}
+                  isMounted={isMounted}
+                  scroller={scroller}
+                  customerOrderingEnabled={customerOrderingEnabled}
+                  contactPhone={contactPhone}
+                  contactPhoneTel={contactPhoneTel}
+                  onBeforeNavigateDetail={handleBeforeNavigateDetail}
+                />
               </div>
             )}
 

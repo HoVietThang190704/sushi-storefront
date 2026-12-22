@@ -57,6 +57,18 @@ export interface CreateOrderPayload {
   }>;
 }
 
+export interface StoreBranch {
+  id: string;
+  code: string;
+  name: string;
+  address: string;
+  mapUrl?: string | null;
+  phone?: string | null;
+  isActive?: boolean;
+  latitude?: number | null;
+  longitude?: number | null;
+}
+
 export interface WardLocationItem {
   district: string;
   ward: string;

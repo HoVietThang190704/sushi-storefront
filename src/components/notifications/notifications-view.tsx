@@ -4,15 +4,27 @@ import { SushiEmptyState } from "@/components/ui/sushi-empty-state";
 export function NotificationsView() {
   return (
     <div className="min-h-[70vh] bg-background store-surface text-foreground">
-      <div className="border-b border-border/70 bg-gradient-to-b from-muted/35 via-muted/10 to-transparent px-4 py-4 sm:py-8">
-        <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
-          <span className="jp-label text-[11px] block" aria-hidden="true">お知らせ</span>
-          <h1 className="mt-0.5 flex items-center gap-2 font-serif text-2xl sm:text-4xl font-semibold text-foreground">
-            <Bell className="size-5 sm:size-7 text-primary" aria-hidden="true" />
-            Thông báo
-          </h1>
+      <header className="relative border-b border-border/70 bg-gradient-to-b from-muted/35 via-muted/10 to-transparent py-3.5 sm:py-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-end justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="flex items-center gap-2 font-serif text-2xl sm:text-4xl font-semibold text-foreground">
+              <Bell className="size-5 sm:size-7 text-primary shrink-0" aria-hidden="true" />
+              <span>Thông báo</span>
+            </h1>
+            <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
+              Cập nhật trạng thái đơn hàng và ưu đãi từ Hanbi Sushi.
+            </p>
+          </div>
+
+          <span
+            aria-hidden="true"
+            className="shrink-0 select-none border-l border-primary/35 pl-2.5 font-jp text-xs sm:text-sm tracking-[0.32em] text-primary/80"
+            style={{ writingMode: "vertical-rl" }}
+          >
+            お知らせ
+          </span>
         </div>
-      </div>
+      </header>
 
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
         <SushiEmptyState
