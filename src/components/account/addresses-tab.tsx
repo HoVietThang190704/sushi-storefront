@@ -1,10 +1,9 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   CheckCircle2,
-  ChevronRight,
   Loader2,
   MapPin,
   Pencil,
@@ -13,12 +12,16 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
-import { AddressSelectionModal } from "@/components/checkout/address-selection-modal";
+import { WardPickerModal } from "@/components/location/ward-picker-modal";
+import { DeliveryLocationCard } from "@/components/location/delivery-location-card";
+import { DeliveryWardField } from "@/components/location/delivery-ward-field";
+import { BranchPickerModal } from "@/components/location/branch-picker-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { VIETNAM_PHONE_REGEX } from "@/config/site.config";
+import { branchServesWard, useBranchPicker } from "@/hooks/use-branch-picker";
 import {
   queryKeys,
   useCustomerAddresses,
@@ -30,10 +33,12 @@ import {
   updateCustomerAddress,
   type CustomerAddress,
   type CustomerProfile,
+  type WardLocationItem,
 } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 const ADDRESS_LABEL_PRESETS = ["Nhà riêng", "Văn phòng", "Khác"];
+const EMPTY_LOCATIONS: WardLocationItem[] = [];
 
 export interface AddressesTabProps {
   customer: CustomerProfile;
@@ -47,7 +52,7 @@ export function AddressesTab({ customer }: AddressesTabProps) {
     isError,
     refetch,
   } = useCustomerAddresses(true);
-  const { data: locations = [] } = useShippingLocations();
+  const { data: locations = EMPTY_LOCATIONS } = useShippingLocations();
 
   const [isFormOpen, setIsFormOpen] = React.useState(false);
   const [editingId, setEditingId] = React.useState<string | null>(null);
@@ -65,12 +70,47 @@ export function AddressesTab({ customer }: AddressesTabProps) {
   const [formError, setFormError] = React.useState<string | null>(null);
   const [isSaving, setIsSaving] = React.useState(false);
 
-  const [isWardModalOpen, setIsWardModalOpen] = React.useState(false);
+  const [isWardPickerOpen, setIsWardPickerOpen] = React.useState(false);
+  const [selectedBranchId, setSelectedBranchId] = React.useState<string>("");
   const [confirmDeleteId, setConfirmDeleteId] = React.useState<string | null>(
     null,
   );
   const [pendingActionId, setPendingActionId] = React.useState<string | null>(
     null,
+  );
+
+  const effectiveBranchId = React.useMemo(() => {
+    if (selectedBranchId) return selectedBranchId;
+    if (!ward) return "";
+    const matched = locations.find((l) => l.ward === ward);
+    return (
+      matched?.defaultBranch?.id || matched?.supportedBranches[0]?.id || ""
+    );
+  }, [selectedBranchId, ward, locations]);
+
+  // Đổi phường -> bỏ chi nhánh đã chọn nếu chi nhánh đó không giao tới phường mới
+  const applyWard = React.useCallback(
+    (nextWard: string, nextDistrict: string) => {
+      setWard(nextWard);
+      setDistrict(nextDistrict);
+      setSelectedBranchId((prev) =>
+        prev && !branchServesWard(locations, nextWard, prev) ? "" : prev,
+      );
+    },
+    [locations],
+  );
+
+  const branchPicker = useBranchPicker({
+    locations,
+    currentWard: ward,
+    onWardDetected: applyWard,
+    currentStreet: streetAddress,
+    onStreetDetected: setStreetAddress,
+  });
+
+  const currentWardInfo = React.useMemo(
+    () => (ward ? locations.find((l) => l.ward === ward) : undefined),
+    [locations, ward],
   );
 
   const openCreateForm = () => {
@@ -81,6 +121,7 @@ export function AddressesTab({ customer }: AddressesTabProps) {
     setStreetAddress("");
     setWard("");
     setDistrict("");
+    setSelectedBranchId("");
     setIsDefault(addresses.length === 0);
     setFormError(null);
     setIsFormOpen(true);
@@ -94,6 +135,7 @@ export function AddressesTab({ customer }: AddressesTabProps) {
     setStreetAddress(addr.address || "");
     setWard(addr.ward || "");
     setDistrict(addr.district || "");
+    setSelectedBranchId("");
     setIsDefault(addr.isDefault);
     setFormError(null);
     setIsFormOpen(true);
@@ -348,33 +390,22 @@ export function AddressesTab({ customer }: AddressesTabProps) {
               </div>
             </div>
 
-            {/* Ward / District Selector */}
-            <div className="space-y-1.5">
-              <span className="block text-sm font-medium text-foreground">
-                Khu vực giao hàng (TP. Hồ Chí Minh){" "}
-                <span className="text-destructive">*</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => setIsWardModalOpen(true)}
-                disabled={isSaving}
-                className="flex h-11 w-full items-center justify-between rounded-lg border border-input bg-background px-3.5 text-left text-sm transition-colors hover:border-primary/50"
-              >
-                <span
-                  className={cn(
-                    "truncate",
-                    ward
-                      ? "font-medium text-foreground"
-                      : "text-muted-foreground",
-                  )}
-                >
-                  {ward
-                    ? `${ward}${district ? ` — ${district}` : ""}`
-                    : "Chọn Phường / Xã (TP. Hồ Chí Minh)"}
-                </span>
-                <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-              </button>
-            </div>
+            {/* Chọn Chi nhánh cửa hàng */}
+            <DeliveryLocationCard
+              mode="address-book"
+              branchesWithGeo={branchPicker.branchesWithGeo}
+              selectedBranchId={effectiveBranchId}
+              userCoords={branchPicker.userCoords}
+              onOpenBranchPicker={branchPicker.openPicker}
+            />
+
+            <DeliveryWardField
+              ward={ward}
+              district={district}
+              isSupported={currentWardInfo?.isSupported}
+              disabled={isSaving}
+              onOpenWardPicker={() => setIsWardPickerOpen(true)}
+            />
 
             <div className="space-y-1.5">
               <label
@@ -391,8 +422,12 @@ export function AddressesTab({ customer }: AddressesTabProps) {
                 onChange={(e) => setStreetAddress(e.target.value)}
                 disabled={isSaving}
                 placeholder="Ví dụ: 123 Nguyễn Huệ, Lầu 3"
+                aria-describedby="addr-street-hint"
                 className="h-10.5 rounded-lg"
               />
+              <p id="addr-street-hint" className="text-xs text-muted-foreground leading-relaxed">
+                Vui lòng ghi rõ số nhà, hẻm, tên đường, tòa nhà / căn hộ để shipper giao đúng chỗ.
+              </p>
             </div>
 
             <label className="flex cursor-pointer items-center gap-2.5 select-none">
@@ -625,15 +660,26 @@ export function AddressesTab({ customer }: AddressesTabProps) {
         </div>
       )}
 
-      <AddressSelectionModal
-        isOpen={isWardModalOpen}
-        onClose={() => setIsWardModalOpen(false)}
+      <BranchPickerModal
+        isOpen={branchPicker.isOpen}
+        onClose={branchPicker.closePicker}
+        locations={locations}
+        branchesWithGeo={branchPicker.branchesWithGeo}
+        userCoords={branchPicker.userCoords}
+        isLocating={branchPicker.isLocating}
+        hasDeniedGps={branchPicker.hasDeniedGps}
+        onRequestLocation={branchPicker.requestLocation}
+        selectedBranchId={effectiveBranchId}
+        customerWard={ward}
+        onSelectBranch={setSelectedBranchId}
+      />
+
+      <WardPickerModal
+        isOpen={isWardPickerOpen}
+        onClose={() => setIsWardPickerOpen(false)}
         locations={locations}
         selectedWard={ward}
-        onSelectWard={(selectedWard, selectedDistrict) => {
-          setWard(selectedWard);
-          setDistrict(selectedDistrict);
-        }}
+        onSelectWard={applyWard}
       />
     </div>
   );

@@ -11,6 +11,8 @@ import {
   PackageCheck,
   Phone,
   AlertCircle,
+  HelpCircle,
+  X,
 } from "lucide-react";
 import { CartItemRow } from "@/components/cart/cart-item-row";
 import { PageHeader } from "@/components/layout/page-header";
@@ -30,6 +32,7 @@ export function CartView() {
   const { items, updateQuantity, removeItem, clearCart, totalPrice } =
     useCartStore();
   const [swipedItemId, setSwipedItemId] = React.useState<string | null>(null);
+  const [showCartTips, setShowCartTips] = React.useState(false);
 
   const handleRemoveSingleItem = React.useCallback(
     (id: string, name: string) => {
@@ -200,14 +203,64 @@ export function CartView() {
                 {/* CỘT TRÁI: DANH SÁCH MÓN ĂN */}
                 <div className="lg:col-span-8 space-y-3">
                   {/* Tiêu đề phiếu order (mobile) */}
-                  <div className="sm:hidden flex items-end justify-between px-0.5">
-                    <span className="font-serif text-lg font-semibold text-foreground leading-tight">
-                      Món đã chọn
-                    </span>
-                    <span className="text-xs text-muted-foreground pb-0.5">
+                  <div className="sm:hidden flex items-center justify-between px-0.5">
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-serif text-lg font-semibold text-foreground leading-tight">
+                        Món đã chọn
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setShowCartTips((prev) => !prev)}
+                        aria-label="Mẹo thao tác giỏ hàng"
+                        aria-expanded={showCartTips}
+                        className={cn(
+                          "min-h-0 size-6 inline-flex items-center justify-center rounded-full border transition-colors",
+                          showCartTips
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border/80 bg-card text-muted-foreground hover:text-primary hover:border-primary/50"
+                        )}
+                      >
+                        <HelpCircle className="size-3.5" />
+                      </button>
+                    </div>
+                    <span className="text-xs text-muted-foreground">
                       {totalPortions} phần
                     </span>
                   </div>
+
+                  {showCartTips && (
+                    <div
+                      role="note"
+                      className="sm:hidden rounded-sm border border-primary/25 bg-primary/5 p-3 text-xs text-foreground/90 space-y-1.5 animate-in fade-in slide-in-from-top-1 duration-200"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-primary">
+                          Mẹo thao tác nhanh trên giỏ hàng
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setShowCartTips(false)}
+                          aria-label="Đóng mẹo giỏ hàng"
+                          className="min-h-0 size-5 inline-flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
+                        >
+                          <X className="size-3.5" />
+                        </button>
+                      </div>
+                      <ul className="space-y-1 text-muted-foreground list-disc pl-4 leading-relaxed">
+                        <li>
+                          <strong className="text-foreground">Vuốt từ phải sang trái</strong>{" "}
+                          trên món ăn để hiện nút xóa, hoặc vuốt mạnh hết cỡ sang trái để xóa ngay.
+                        </li>
+                        <li>
+                          Chạm dấu <strong className="text-foreground">+</strong> /{" "}
+                          <strong className="text-foreground">−</strong> để tăng giảm số lượng phần ăn.
+                        </li>
+                        <li>
+                          Chạm <strong className="text-foreground">Xóa hết</strong> ở góc trên bên phải để làm trống giỏ hàng.
+                        </li>
+                      </ul>
+                    </div>
+                  )}
 
                   <div className="rounded-sm border border-border/80 bg-card divide-y divide-dashed divide-border overflow-hidden soft-card">
                     {items.map((item) => (

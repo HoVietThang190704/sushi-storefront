@@ -30,7 +30,7 @@ export function AppearancePanel() {
   }> = [
     {
       id: "light",
-      title: "Chế độ Sáng (Giấy Washi)",
+      title: "Chế độ sáng",
       description: "Nền giấy kem ấm dịu mắt, rõ nét khi xem thực đơn ban ngày.",
       icon: Sun,
       previewBg: "bg-[#f8f4ec] border-[#dfd6c7]",
@@ -40,7 +40,7 @@ export function AppearancePanel() {
     },
     {
       id: "dark",
-      title: "Chế độ Tối (Mực than trầm)",
+      title: "Chế độ tối",
       description: "Tông nền tối sang trọng, giảm mỏi mắt khi đặt món buổi tối.",
       icon: Moon,
       previewBg: "bg-[#151210] border-[#2e2723]",
