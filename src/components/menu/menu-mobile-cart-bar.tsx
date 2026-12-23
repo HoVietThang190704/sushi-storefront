@@ -9,6 +9,7 @@ import { formatPrice } from "@/lib/api";
 import { useCartStore } from "@/lib/cart-store";
 import { useMobilePagerStore } from "@/lib/mobile-tabs";
 import { useHydrated } from "@/hooks/use-hydrated";
+import { useScrollDirection } from "@/hooks/use-scroll-direction";
 import { useStoreConfig } from "@/hooks/use-store-config";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -20,6 +21,7 @@ export function MenuMobileCartBar() {
   const pathname = instantPath ?? routerPathname;
   const { customerOrderingEnabled, contactPhone, contactPhoneTel } =
     useStoreConfig();
+  const isNavVisible = useScrollDirection();
 
   const items = useCartStore((state) => state.items);
   const activeItems = React.useMemo(
@@ -50,9 +52,18 @@ export function MenuMobileCartBar() {
     <div
       role="region"
       aria-label="Tóm tắt giỏ hàng"
-      className="lg:hidden fixed inset-x-0 md:inset-x-6 bottom-[var(--bottom-nav-h,58px)] md:bottom-4 z-40 animate-in fade-in slide-in-from-bottom-3 duration-200"
+      className={cn(
+        "lg:hidden fixed inset-x-0 md:inset-x-6 bottom-[var(--bottom-nav-h,58px)] md:bottom-4 z-40 animate-in fade-in slide-in-from-bottom-3 duration-200",
+        "transition-transform duration-300 ease-in-out will-change-transform",
+        !isNavVisible && "translate-y-[var(--bottom-nav-h,58px)] md:translate-y-0"
+      )}
     >
-      <div className="mx-auto max-w-2xl rounded-none md:rounded-sm border-0 border-t-2 border-t-primary/70 md:border md:border-border/80 bg-card/95 backdrop-blur-md shadow-[0_-4px_16px_rgba(0,0,0,0.08)] md:shadow-[0_8px_28px_rgba(0,0,0,0.14)] dark:shadow-[0_8px_28px_rgba(0,0,0,0.5)] px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+      <div
+        className={cn(
+          "mx-auto max-w-2xl rounded-none md:rounded-sm border-0 border-t-2 border-t-primary/70 md:border md:border-border/80 bg-card/95 backdrop-blur-md shadow-[0_-4px_16px_rgba(0,0,0,0.08)] md:shadow-[0_8px_28px_rgba(0,0,0,0.14)] dark:shadow-[0_8px_28px_rgba(0,0,0,0.5)] px-3.5 py-2.5 flex items-center justify-between gap-2.5 transition-[padding] duration-300",
+          !isNavVisible && "pb-[max(0.625rem,env(safe-area-inset-bottom,0px))] md:pb-2.5"
+        )}
+      >
         <Link
           href="/cart"
           className="flex items-center gap-2.5 min-w-0 flex-1 group"

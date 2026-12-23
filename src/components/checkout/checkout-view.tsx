@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -6,18 +6,19 @@ import { useRouter } from "next/navigation";
 import { Check, ChevronLeft, Phone, ShoppingBag } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { AddressSelectionModal } from "@/components/checkout/address-selection-modal";
-import { BranchSelectionModal } from "@/components/checkout/branch-selection-modal";
+import { WardPickerModal } from "@/components/location/ward-picker-modal";
 import { CheckoutDeliveryStep } from "@/components/checkout/checkout-delivery-step";
 import {
   CheckoutDesktopSummary,
   CheckoutMobileSummary,
 } from "@/components/checkout/checkout-order-summary";
 import { CheckoutPaymentStep } from "@/components/checkout/checkout-payment-step";
+import { BranchPickerModal } from "@/components/location/branch-picker-modal";
 import { PageBreadcrumbBar } from "@/components/layout/page-header";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { VIETNAM_PHONE_REGEX } from "@/config/site.config";
 import { useAuth } from "@/hooks/use-auth";
+import { branchServesWard, useBranchPicker } from "@/hooks/use-branch-picker";
 import {
   queryKeys,
   useCustomerAddresses,
@@ -26,12 +27,19 @@ import {
   useShippingLocations,
 } from "@/hooks/use-queries";
 import { useStoreConfig } from "@/hooks/use-store-config";
-import { createOrder, type CustomerAddress } from "@/lib/api";
+import {
+  createOrder,
+  type CustomerAddress,
+  type WardLocationItem,
+} from "@/lib/api";
 import { useCartStore } from "@/lib/cart-store";
+import { buildFullDeliveryAddress } from "@/lib/geo/address-format";
 import { saveRecentOrder } from "@/lib/recent-orders";
 import { cn } from "@/lib/utils";
 
 const emptySubscribe = () => () => {};
+
+const EMPTY_LOCATIONS: WardLocationItem[] = [];
 
 export function CheckoutView() {
   const router = useRouter();
@@ -121,9 +129,30 @@ export function CheckoutView() {
   };
 
   const { data: paymentConfig = null } = usePaymentConfig();
-  const [isAddressModalOpen, setIsAddressModalOpen] = React.useState(false);
-  const [isBranchModalOpen, setIsBranchModalOpen] = React.useState(false);
-  const { data: locations = [] } = useShippingLocations();
+  const [isWardPickerOpen, setIsWardPickerOpen] = React.useState(false);
+
+  const { data: locations = EMPTY_LOCATIONS } = useShippingLocations();
+
+  // Đổi phường -> bỏ chi nhánh đã chọn nếu chi nhánh đó không giao tới phường mới
+  // (hệ thống sẽ tự chọn chi nhánh mặc định của phường).
+  const applyWard = React.useCallback(
+    (ward: string, district: string) => {
+      setDraftWard(ward);
+      setDraftDistrict(district);
+      setSelectedBranchId((prev) =>
+        prev && !branchServesWard(locations, ward, prev) ? "" : prev,
+      );
+    },
+    [locations],
+  );
+
+  const branchPicker = useBranchPicker({
+    locations,
+    currentWard: selectedWard,
+    onWardDetected: applyWard,
+    currentStreet: streetAddress,
+    onStreetDetected: setDraftStreetAddress,
+  });
 
   const currentWardInfo = React.useMemo(() => {
     if (!selectedWard) return null;
@@ -248,7 +277,7 @@ export function CheckoutView() {
       return;
     }
     if (!selectedWard) {
-      toast.error("Vui lòng chọn Phường / Xã nhận hàng tại TP.HCM");
+      toast.error("Vui lòng chọn phường / xã nhận hàng");
       return;
     }
     if (currentWardInfo && !currentWardInfo.isSupported) {
@@ -294,9 +323,12 @@ export function CheckoutView() {
 
     try {
       const districtName = selectedDistrict || currentWardInfo?.district || "";
-      const fullAddress = `${streetAddress.trim()}, ${selectedWard}, ${
-        districtName ? districtName + ", " : ""
-      }TP. Hồ Chí Minh`;
+      // Luôn ghép từ các phần riêng để phường trên đơn = phường dùng tính phí ship
+      const fullAddress = buildFullDeliveryAddress(
+        streetAddress,
+        selectedWard,
+        districtName,
+      );
 
       const res = await createOrder({
         customerName: customerName.trim(),
@@ -306,7 +338,7 @@ export function CheckoutView() {
         province: "TP. Hồ Chí Minh",
         district: districtName,
         ward: selectedWard,
-        branchId: selectedBranchId || undefined,
+        branchId: validBranchIdForWard ?? shippingCalc.branch?.id,
         paymentMethod,
         note: note.trim() || undefined,
         items: items.map((i) => ({
@@ -496,12 +528,16 @@ export function CheckoutView() {
                 onChangeStreetAddress={setDraftStreetAddress}
                 note={note}
                 onChangeNote={setNote}
-                selectedWard={selectedWard}
-                currentWardInfo={currentWardInfo}
                 calculatingFee={calculatingFee}
                 shippingCalc={shippingCalc}
-                onOpenAddressModal={() => setIsAddressModalOpen(true)}
-                onOpenBranchModal={() => setIsBranchModalOpen(true)}
+                branchesWithGeo={branchPicker.branchesWithGeo}
+                selectedBranchId={selectedBranchId}
+                userCoords={branchPicker.userCoords}
+                onOpenBranchPicker={branchPicker.openPicker}
+                selectedWard={selectedWard}
+                selectedDistrict={selectedDistrict || currentWardInfo?.district || ""}
+                wardSupported={currentWardInfo?.isSupported}
+                onOpenWardPicker={() => setIsWardPickerOpen(true)}
                 onSubmit={handleProceedToPayment}
               />
             )}
@@ -542,27 +578,26 @@ export function CheckoutView() {
         </div>
       </div>
 
-      <AddressSelectionModal
-        isOpen={isAddressModalOpen}
-        onClose={() => setIsAddressModalOpen(false)}
+      <BranchPickerModal
+        isOpen={branchPicker.isOpen}
+        onClose={branchPicker.closePicker}
         locations={locations}
-        selectedWard={selectedWard}
-        onSelectWard={(ward, district) => {
-          setDraftWard(ward);
-          setDraftDistrict(district);
-          setSelectedBranchId("");
-        }}
+        branchesWithGeo={branchPicker.branchesWithGeo}
+        userCoords={branchPicker.userCoords}
+        isLocating={branchPicker.isLocating}
+        hasDeniedGps={branchPicker.hasDeniedGps}
+        onRequestLocation={branchPicker.requestLocation}
+        selectedBranchId={selectedBranchId || shippingCalc?.branch?.id}
+        customerWard={selectedWard}
+        onSelectBranch={setSelectedBranchId}
       />
 
-      <BranchSelectionModal
-        isOpen={isBranchModalOpen}
-        onClose={() => setIsBranchModalOpen(false)}
-        currentWardInfo={currentWardInfo}
+      <WardPickerModal
+        isOpen={isWardPickerOpen}
+        onClose={() => setIsWardPickerOpen(false)}
+        locations={locations}
         selectedWard={selectedWard}
-        selectedDistrict={selectedDistrict}
-        selectedBranchId={selectedBranchId}
-        defaultBranchId={shippingCalc?.branch?.id}
-        onSelectBranchId={setSelectedBranchId}
+        onSelectWard={applyWard}
       />
     </div>
   );

@@ -5,6 +5,7 @@ import {
   fetchCategories,
   fetchProducts,
   fetchShippingLocations,
+  fetchBranches,
   calculateShippingFee,
   fetchPaymentConfig,
   trackOrder,
@@ -13,6 +14,7 @@ import {
   type Category,
   type Product,
   type WardLocationItem,
+  type StoreBranch,
   type ShippingCalculationResult,
   type StorePaymentConfig,
   type TrackOrderResponse,
@@ -25,6 +27,7 @@ export const queryKeys = {
   categories: ["catalog", "categories"] as const,
   products: (categoryId?: string) => ["catalog", "products", categoryId || "all"] as const,
   shippingLocations: ["shipping", "locations"] as const,
+  branches: ["shipping", "branches"] as const,
   shippingFee: (district?: string, ward?: string, branchId?: string) =>
     ["shipping", "calculate", district || "", ward || "", branchId || ""] as const,
   paymentConfig: ["orders", "payment-config"] as const,
@@ -52,6 +55,14 @@ export function useShippingLocations() {
   return useQuery<WardLocationItem[]>({
     queryKey: queryKeys.shippingLocations,
     queryFn: fetchShippingLocations,
+  });
+}
+
+export function useBranches() {
+  return useQuery<StoreBranch[]>({
+    queryKey: queryKeys.branches,
+    queryFn: fetchBranches,
+    staleTime: 60_000,
   });
 }
 

@@ -4,6 +4,7 @@ import type {
   ApiResponse,
   CreateOrderPayload,
   WardLocationItem,
+  StoreBranch,
   ShippingCalculationResult,
   CreatedOrderResponse,
   TrackOrderResponse,
@@ -383,6 +384,19 @@ export async function fetchShippingLocations(): Promise<WardLocationItem[]> {
   }
   const json: ApiResponse<WardLocationItem[]> = await res.json();
   return json.data || [];
+}
+
+export async function fetchBranches(): Promise<StoreBranch[]> {
+  const baseUrl = getBaseUrl();
+  const res = await fetch(`${baseUrl}/api/shipping/branches`, {
+    next: { revalidate: 60 },
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch branches: ${res.statusText}`);
+  }
+  const json: unknown = await res.json();
+  const list = unwrapApiData<StoreBranch[]>(json);
+  return Array.isArray(list) ? normalizeUnicodeDeep(list) : [];
 }
 
 export async function calculateShippingFee(params: {
