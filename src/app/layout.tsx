@@ -107,9 +107,6 @@ async function getCachedBrandingConfig(): Promise<StoreBrandingConfig | null> {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  "use cache";
-  cacheLife({ revalidate: 30 });
-
   let siteName = DEFAULT_SITE_NAME;
   let title = DEFAULT_SITE_TITLE;
   let description = DEFAULT_SITE_DESCRIPTION;

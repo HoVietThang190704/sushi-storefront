@@ -30,6 +30,11 @@ const DEFAULT_FOOTER_CONFIG = {
   tiktokUrl: "",
   instagramUrl: "",
   youtubeUrl: "",
+  businessName: "",
+  taxCode: "",
+  businessAddress: "",
+  foodSafetyCert: "",
+  legalEmail: "",
 };
 
 export function Footer({ forceVisibleInPager = false }: { forceVisibleInPager?: boolean } = {}) {
@@ -105,6 +110,11 @@ export function Footer({ forceVisibleInPager = false }: { forceVisibleInPager?: 
       tiktokUrl: remoteFooter.tiktokUrl?.trim() || "",
       instagramUrl: remoteFooter.instagramUrl?.trim() || "",
       youtubeUrl: remoteFooter.youtubeUrl?.trim() || "",
+      businessName: remoteFooter.businessName?.trim() || "",
+      taxCode: remoteFooter.taxCode?.trim() || "",
+      businessAddress: remoteFooter.businessAddress?.trim() || "",
+      foodSafetyCert: remoteFooter.foodSafetyCert?.trim() || "",
+      legalEmail: remoteFooter.legalEmail?.trim() || "",
     };
   }, [isMounted, remoteFooter]);
 
@@ -243,6 +253,30 @@ export function Footer({ forceVisibleInPager = false }: { forceVisibleInPager?: 
                   Giỏ hàng đặt món
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/terms"
+                  className="inline-flex items-center gap-1 hover:text-amber-200 transition-colors"
+                >
+                  Điều kiện giao dịch
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/policies"
+                  className="inline-flex items-center gap-1 hover:text-amber-200 transition-colors"
+                >
+                  Vận chuyển &amp; Đổi trả
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/privacy"
+                  className="inline-flex items-center gap-1 hover:text-amber-200 transition-colors"
+                >
+                  Bảo vệ dữ liệu cá nhân
+                </Link>
+              </li>
               {/* Tạm ẩn liên kết Tra cứu đơn hàng:
               <li>
                 <Link
@@ -319,7 +353,39 @@ export function Footer({ forceVisibleInPager = false }: { forceVisibleInPager?: 
           </div>
         </div>
 
-        <div className="mt-10 border-t border-white/12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-400">
+        {(activeFooter.businessName ||
+          activeFooter.taxCode ||
+          activeFooter.businessAddress ||
+          activeFooter.foodSafetyCert ||
+          activeFooter.legalEmail) && (
+          <div className="mt-8 rounded-md border border-white/10 bg-white/[0.03] px-4 py-3 text-xs text-stone-300/90 leading-relaxed space-y-1">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              {activeFooter.businessName && (
+                <span className="font-semibold text-stone-100">
+                  {activeFooter.businessName}
+                </span>
+              )}
+              {activeFooter.taxCode && (
+                <span>MST / ĐKKD: {activeFooter.taxCode}</span>
+              )}
+              {activeFooter.foodSafetyCert && (
+                <span>GCN ATTP: {activeFooter.foodSafetyCert}</span>
+              )}
+            </div>
+            {(activeFooter.businessAddress || activeFooter.legalEmail) && (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-stone-400">
+                {activeFooter.businessAddress && (
+                  <span>Trụ sở: {activeFooter.businessAddress}</span>
+                )}
+                {activeFooter.legalEmail && (
+                  <span>Email: {activeFooter.legalEmail}</span>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="mt-6 border-t border-white/12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-400">
           <p suppressHydrationWarning>{activeFooter.copyrightText}</p>
           <p className="text-stone-400/90">
             Chế biến tươi mỗi ngày · Đóng hộp giữ lạnh chuyên dụng

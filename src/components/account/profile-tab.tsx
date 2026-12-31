@@ -1,13 +1,16 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
-import { Eye, EyeOff, Loader2, Lock, Mail, Phone, User } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { AlertTriangle, Eye, EyeOff, Loader2, Lock, Mail, Phone, Trash2, User } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { VIETNAM_PHONE_REGEX } from "@/config/site.config";
+import { useAuth } from "@/hooks/use-auth";
 import {
   changeCustomerPassword,
+  deleteCustomerAccount,
   updateCustomerProfile,
   type CustomerProfile,
 } from "@/lib/api";
@@ -20,6 +23,8 @@ export interface ProfileTabProps {
 }
 
 export function ProfileTab({ customer, onProfileUpdated, show = "both" }: ProfileTabProps) {
+  const router = useRouter();
+  const { logout } = useAuth();
   const [draftFullName, setDraftFullName] = React.useState<string | null>(null);
   const [draftPhone, setDraftPhone] = React.useState<string | null>(null);
   const [profileError, setProfileError] = React.useState<string | null>(null);
@@ -31,6 +36,11 @@ export function ProfileTab({ customer, onProfileUpdated, show = "both" }: Profil
   const [showPasswords, setShowPasswords] = React.useState(false);
   const [passwordError, setPasswordError] = React.useState<string | null>(null);
   const [isChangingPassword, setIsChangingPassword] = React.useState(false);
+
+  const [showDeleteConfirm, setShowDeleteConfirm] = React.useState(false);
+  const [deletePassword, setDeletePassword] = React.useState("");
+  const [deleteError, setDeleteError] = React.useState<string | null>(null);
+  const [isDeletingAccount, setIsDeletingAccount] = React.useState(false);
 
   const fullNameValue = draftFullName ?? customer.fullName ?? "";
   const phoneValue = draftPhone ?? customer.phone ?? "";
@@ -120,6 +130,33 @@ export function ProfileTab({ customer, onProfileUpdated, show = "both" }: Profil
       );
     } finally {
       setIsChangingPassword(false);
+    }
+  };
+
+  const handleDeleteAccount = async (
+    event: React.FormEvent<HTMLFormElement>,
+  ) => {
+    event.preventDefault();
+    setDeleteError(null);
+    if (!deletePassword.trim()) {
+      setDeleteError("Vui lòng nhập mật khẩu để xác nhận xóa tài khoản.");
+      return;
+    }
+
+    setIsDeletingAccount(true);
+    try {
+      await deleteCustomerAccount(deletePassword);
+      toast.success("Tài khoản và dữ liệu cá nhân đã được xóa.");
+      await logout().catch(() => undefined);
+      router.replace("/");
+    } catch (error) {
+      setDeleteError(
+        error instanceof Error && error.message
+          ? error.message
+          : "Không thể xóa tài khoản. Vui lòng kiểm tra lại mật khẩu.",
+      );
+    } finally {
+      setIsDeletingAccount(false);
     }
   };
 
@@ -361,6 +398,99 @@ export function ProfileTab({ customer, onProfileUpdated, show = "both" }: Profil
           </div>
         </form>
       </section>
+      )}
+
+      {/* Privacy & Account Deletion Card (Luật Bảo vệ Dữ liệu Cá nhân 2026) */}
+      {show !== "password" && (
+        <section className="rounded-lg border border-destructive/25 bg-card p-5 sm:p-6 shadow-xs lg:col-span-2">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-destructive">
+                <AlertTriangle className="size-4 shrink-0" />
+                <h3 className="font-serif text-base font-bold">
+                  Quyền riêng tư &amp; Xóa dữ liệu cá nhân
+                </h3>
+              </div>
+              <p className="text-xs sm:text-sm text-muted-foreground">
+                Theo Luật Bảo vệ Dữ liệu Cá nhân, bạn có quyền rút lại sự đồng ý
+                và yêu cầu xóa tài khoản cùng thông tin cá nhân khỏi hệ thống.
+              </p>
+            </div>
+
+            {!showDeleteConfirm && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowDeleteConfirm(true)}
+                className="shrink-0 border-destructive/40 text-destructive hover:bg-destructive/10"
+              >
+                <Trash2 className="mr-1.5 size-4" />
+                Yêu cầu xóa tài khoản
+              </Button>
+            )}
+          </div>
+
+          {showDeleteConfirm && (
+            <form
+              onSubmit={handleDeleteAccount}
+              className="mt-4 border-t border-border/70 pt-4 space-y-3 max-w-md"
+            >
+              {deleteError && (
+                <div
+                  role="alert"
+                  className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+                >
+                  {deleteError}
+                </div>
+              )}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="delete-account-pw"
+                  className="block text-xs font-medium text-muted-foreground"
+                >
+                  Nhập mật khẩu hiện tại để xác nhận xóa vĩnh viễn tài khoản
+                </label>
+                <Input
+                  id="delete-account-pw"
+                  type="password"
+                  value={deletePassword}
+                  onChange={(e) => setDeletePassword(e.target.value)}
+                  disabled={isDeletingAccount}
+                  placeholder="Nhập mật khẩu xác nhận"
+                  className="h-10 rounded-md border-border/80 bg-background text-sm"
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="submit"
+                  variant="destructive"
+                  disabled={isDeletingAccount}
+                >
+                  {isDeletingAccount ? (
+                    <>
+                      <Loader2 className="mr-1.5 size-4 animate-spin" />
+                      Đang xóa...
+                    </>
+                  ) : (
+                    "Xác nhận xóa tài khoản"
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={isDeletingAccount}
+                  onClick={() => {
+                    setShowDeleteConfirm(false);
+                    setDeletePassword("");
+                    setDeleteError(null);
+                  }}
+                >
+                  Hủy
+                </Button>
+              </div>
+            </form>
+          )}
+        </section>
       )}
     </div>
   );
