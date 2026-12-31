@@ -245,6 +245,11 @@ export interface FooterConfig {
   closingNote?: string;
   addressNote?: string;
   copyrightText?: string;
+  facebookUrl?: string;
+  zaloUrl?: string;
+  tiktokUrl?: string;
+  instagramUrl?: string;
+  youtubeUrl?: string;
 }
 
 export interface StoreBackgroundConfig {
@@ -259,8 +264,11 @@ export interface StoreBackgroundConfig {
 
 export interface StoreBrandingConfig {
   faviconUrl?: string;
+  ogImageUrl?: string;
+  siteName?: string;
   siteTitle?: string;
   siteDescription?: string;
+  keywords?: string;
 }
 
 export interface StoreConfig {
