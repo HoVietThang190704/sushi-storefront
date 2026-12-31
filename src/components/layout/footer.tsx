@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -10,6 +10,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useMobilePagerStore } from "@/lib/mobile-tabs";
 import { useStoreConfig } from "@/hooks/use-store-config";
 import { getJapanesePatternDataUri } from "@/lib/japanese-patterns";
+import { FooterSocialLinks } from "./footer-social-links";
 
 const DEFAULT_FOOTER_CONFIG = {
   patternPreset: "seigaiha",
@@ -24,6 +25,11 @@ const DEFAULT_FOOTER_CONFIG = {
   closingNote: "(Nhận đơn giao hàng đến 21:30)",
   addressNote: "Giao hàng tận nơi tại các chi nhánh khu vực TP. Hồ Chí Minh",
   copyrightText: "© 2026 HANBI SUSHI Platform. All rights reserved.",
+  facebookUrl: "",
+  zaloUrl: "",
+  tiktokUrl: "",
+  instagramUrl: "",
+  youtubeUrl: "",
 };
 
 export function Footer({ forceVisibleInPager = false }: { forceVisibleInPager?: boolean } = {}) {
@@ -94,6 +100,11 @@ export function Footer({ forceVisibleInPager = false }: { forceVisibleInPager?: 
       copyrightText:
         remoteFooter.copyrightText?.trim() ||
         DEFAULT_FOOTER_CONFIG.copyrightText,
+      facebookUrl: remoteFooter.facebookUrl?.trim() || "",
+      zaloUrl: remoteFooter.zaloUrl?.trim() || "",
+      tiktokUrl: remoteFooter.tiktokUrl?.trim() || "",
+      instagramUrl: remoteFooter.instagramUrl?.trim() || "",
+      youtubeUrl: remoteFooter.youtubeUrl?.trim() || "",
     };
   }, [isMounted, remoteFooter]);
 
@@ -194,6 +205,7 @@ export function Footer({ forceVisibleInPager = false }: { forceVisibleInPager?: 
             <p className="jp-label text-xs text-amber-300/75 pt-1">
               厳選江戸前寿司 · 心を込めて
             </p>
+            <FooterSocialLinks footer={activeFooter} />
           </div>
 
           <div className="space-y-3.5 md:col-span-2">
