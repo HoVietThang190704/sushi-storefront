@@ -1,4 +1,4 @@
-﻿// Sushi Platform Storefront Root Layout - Light mode white background
+// Sushi Platform Storefront Root Layout - Light mode white background
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
@@ -38,6 +38,7 @@ const lora = Lora({
   display: "swap",
 });
 
+const DEFAULT_SITE_NAME = "Hanbi Sushi";
 const DEFAULT_SITE_TITLE = "Hanbi Sushi | Thưởng Thức Sushi Nhật Bản Chuẩn Vị";
 const DEFAULT_SITE_DESCRIPTION =
   "Đặt món sushi trực tuyến mang đi (Take Away) nhanh chóng, tiện lợi và tươi ngon mỗi ngày";
@@ -56,6 +57,30 @@ function resolveSafeFaviconUrl(url?: string | null): string {
   return DEFAULT_FAVICON_URL;
 }
 
+function resolveZaloFriendlyOgImage(url?: string | null): string | undefined {
+  const trimmed = url?.trim();
+  if (!trimmed) return undefined;
+  if (
+    !trimmed.startsWith("/") &&
+    !trimmed.startsWith("https://") &&
+    !trimmed.startsWith("http://")
+  ) {
+    return undefined;
+  }
+  // Zalo and several social crawlers skip .webp/.svg og:image URLs.
+  // Force 1200x630 JPG via Cloudinary transformation when hosted on Cloudinary.
+  const uploadMarker = "/image/upload/";
+  if (trimmed.includes("res.cloudinary.com") && trimmed.includes(uploadMarker)) {
+    const idx = trimmed.indexOf(uploadMarker) + uploadMarker.length;
+    const prefix = trimmed.slice(0, idx);
+    const rest = trimmed.slice(idx);
+    if (!rest.startsWith("f_jpg")) {
+      return `${prefix}f_jpg,q_auto,w_1200,h_630,c_fill,g_auto/${rest}`;
+    }
+  }
+  return trimmed;
+}
+
 async function getCachedBrandingConfig(): Promise<StoreBrandingConfig | null> {
   "use cache";
   cacheLife({ revalidate: 30 });
@@ -66,39 +91,89 @@ async function getCachedBrandingConfig(): Promise<StoreBrandingConfig | null> {
       signal: AbortSignal.timeout(3000),
     });
     if (!res.ok) return null;
-    const data = (await res.json()) as {
+    const raw = (await res.json()) as {
+      success?: boolean;
+      data?: { brandingConfig?: StoreBrandingConfig | null } | null;
       brandingConfig?: StoreBrandingConfig | null;
     };
-    return data?.brandingConfig ?? null;
+    const configPayload =
+      raw && typeof raw === "object" && "data" in raw && raw.data
+        ? raw.data
+        : raw;
+    return configPayload?.brandingConfig ?? null;
   } catch {
     return null;
   }
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  "use cache";
-  cacheLife({ revalidate: 30 });
-
+  let siteName = DEFAULT_SITE_NAME;
   let title = DEFAULT_SITE_TITLE;
   let description = DEFAULT_SITE_DESCRIPTION;
   let favicon = DEFAULT_FAVICON_URL;
+  let keywords: string[] | undefined;
 
   const branding = await getCachedBrandingConfig();
+  if (branding?.siteName?.trim()) {
+    siteName = branding.siteName.trim();
+  }
   if (branding?.siteTitle?.trim()) {
     title = branding.siteTitle.trim();
   }
   if (branding?.siteDescription?.trim()) {
     description = branding.siteDescription.trim();
   }
+  if (branding?.keywords?.trim()) {
+    keywords = branding.keywords
+      .split(",")
+      .map((kw) => kw.trim())
+      .filter(Boolean);
+  }
   favicon = resolveSafeFaviconUrl(branding?.faviconUrl);
+  const ogImage = resolveZaloFriendlyOgImage(branding?.ogImageUrl);
+
+  const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL || "https://hanbi.vn";
+  let metadataBase: URL | undefined;
+  try {
+    metadataBase = new URL(siteOrigin);
+  } catch {
+    metadataBase = undefined;
+  }
 
   return {
+    ...(metadataBase ? { metadataBase } : {}),
     title,
     description,
+    ...(keywords && keywords.length > 0 ? { keywords } : {}),
     icons: {
       icon: favicon,
       shortcut: favicon,
       apple: favicon,
+    },
+    openGraph: {
+      type: "website",
+      locale: "vi_VN",
+      siteName,
+      title,
+      description,
+      ...(ogImage
+        ? {
+            images: [
+              {
+                url: ogImage,
+                width: 1200,
+                height: 630,
+                alt: title,
+              },
+            ],
+          }
+        : {}),
+    },
+    twitter: {
+      card: ogImage ? "summary_large_image" : "summary",
+      title,
+      description,
+      ...(ogImage ? { images: [ogImage] } : {}),
     },
   };
 }
