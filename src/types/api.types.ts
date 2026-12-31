@@ -250,6 +250,14 @@ export interface FooterConfig {
   tiktokUrl?: string;
   instagramUrl?: string;
   youtubeUrl?: string;
+  businessName?: string;
+  taxCode?: string;
+  businessAddress?: string;
+  foodSafetyCert?: string;
+  legalEmail?: string;
+  privacyPolicyContent?: string;
+  termsContent?: string;
+  policiesContent?: string;
 }
 
 export interface StoreBackgroundConfig {
