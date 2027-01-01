@@ -6,6 +6,7 @@ import { Noto_Sans, Lora, Shippori_Mincho } from "next/font/google";
 import type { StoreBrandingConfig } from "@/types/api.types";
 import { ThemeProvider } from "@/components/theme-provider";
 import { QueryProvider } from "@/components/providers/query-provider";
+import { TrafficTracker } from "@/components/providers/traffic-tracker";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { BottomNav } from "@/components/layout/bottom-nav";
@@ -198,6 +199,9 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <QueryProvider>
+            <Suspense fallback={null}>
+              <TrafficTracker />
+            </Suspense>
             <Suspense fallback={null}>
               <StoreBackground />
             </Suspense>
