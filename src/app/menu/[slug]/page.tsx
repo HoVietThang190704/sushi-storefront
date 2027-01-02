@@ -11,11 +11,15 @@ interface ProductPageProps {
   }>;
 }
 
+const getProductBySlug = React.cache(async (slug: string) => {
+  return fetchProductBySlug(slug);
+});
+
 export async function generateMetadata({
   params,
 }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = await fetchProductBySlug(slug);
+  const product = await getProductBySlug(slug);
 
   if (!product) {
     return {
@@ -26,14 +30,33 @@ export async function generateMetadata({
 
   const priceFormatted = formatPrice(product.sellingPrice);
   const categoryName = product.category?.name || "Sushi Nhật Bản";
+  const customDescription = product.description?.trim();
+  const shareTitle = `${product.name} - ${priceFormatted} | Hanbi Sushi`;
+  const shareDescription =
+    customDescription ||
+    `Khám phá món ${product.name} tươi ngon chuẩn vị tại Hanbi Sushi.`;
+  const cleanImageUrl = product.imageUrl?.trim();
+  const shareImages = cleanImageUrl
+    ? [{ url: cleanImageUrl, alt: product.name }]
+    : undefined;
 
   return {
     title: `${product.name} | Hanbi Sushi`,
-    description: `Thưởng thức ${product.name} (${categoryName}) tươi ngon chuẩn vị tại Hanbi Sushi. Đơn giá: ${priceFormatted}. Đặt món mang về (Take Away) tiện lợi và nhanh chóng.`,
+    description:
+      customDescription ||
+      `Thưởng thức ${product.name} (${categoryName}) tươi ngon chuẩn vị tại Hanbi Sushi. Đơn giá: ${priceFormatted}. Đặt món mang về (Take Away) tiện lợi và nhanh chóng.`,
     openGraph: {
-      title: `${product.name} - ${priceFormatted} | Hanbi Sushi`,
-      description: `Khám phá món ${product.name} tươi ngon tại Hanbi Sushi.`,
-      images: product.imageUrl ? [{ url: product.imageUrl }] : undefined,
+      type: "website",
+      siteName: "Hanbi Sushi",
+      title: shareTitle,
+      description: shareDescription,
+      images: shareImages,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: shareTitle,
+      description: shareDescription,
+      images: cleanImageUrl ? [cleanImageUrl] : undefined,
     },
   };
 }
@@ -66,7 +89,7 @@ async function ProductDetailContent({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = await fetchProductBySlug(slug);
+  const product = await getProductBySlug(slug);
 
   if (!product) {
     notFound();

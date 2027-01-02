@@ -45,6 +45,23 @@ const DEFAULT_SITE_DESCRIPTION =
   "Đặt món sushi trực tuyến mang đi (Take Away) nhanh chóng, tiện lợi và tươi ngon mỗi ngày";
 const DEFAULT_FAVICON_URL = "/icon.svg";
 
+function resolveMetadataBase(): URL {
+  const storeDomain = process.env.STOREFRONT_DOMAIN?.trim();
+  const raw =
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    process.env.SITE_URL?.trim() ||
+    (storeDomain && !storeDomain.startsWith(":")
+      ? `https://${storeDomain.replace(/^https?:\/\//, "")}`
+      : "") ||
+    "https://hanbi.vn";
+
+  try {
+    return new URL(raw.startsWith("http") ? raw : `https://${raw}`);
+  } catch {
+    return new URL("https://hanbi.vn");
+  }
+}
+
 function resolveSafeFaviconUrl(url?: string | null): string {
   const trimmed = url?.trim();
   if (!trimmed) return DEFAULT_FAVICON_URL;
@@ -142,7 +159,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 
   return {
-    ...(metadataBase ? { metadataBase } : {}),
+    metadataBase: resolveMetadataBase(),
     title,
     description,
     ...(keywords && keywords.length > 0 ? { keywords } : {}),
