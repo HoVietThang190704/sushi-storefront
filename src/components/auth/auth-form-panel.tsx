@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -65,6 +65,7 @@ export function AuthFormPanel({
   const [showRegPassword, setShowRegPassword] = React.useState(false);
   const [showRegConfirmPassword, setShowRegConfirmPassword] =
     React.useState(false);
+  const [regConsent, setRegConsent] = React.useState(false);
 
   // Forgot password state
   const [forgotEmail, setForgotEmail] = React.useState("");
@@ -162,6 +163,12 @@ export function AuthFormPanel({
     }
     if (regConfirmPassword !== regPassword) {
       setFormError("Xác nhận mật khẩu chưa trùng khớp. Vui lòng kiểm tra lại.");
+      return;
+    }
+    if (!regConsent) {
+      setFormError(
+        "Vui lòng đọc và tích chọn đồng ý với Điều kiện giao dịch & Chính sách bảo vệ dữ liệu cá nhân.",
+      );
       return;
     }
 
@@ -332,6 +339,35 @@ export function AuthFormPanel({
             </button>
           </div>
 
+          <label className="flex items-start gap-2.5 pt-1 text-xs text-muted-foreground leading-relaxed cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={regConsent}
+              onChange={(e) => setRegConsent(e.target.checked)}
+              disabled={isSubmitting}
+              className="mt-0.5 size-4 shrink-0 rounded border-border accent-primary cursor-pointer"
+            />
+            <span>
+              Tôi đã đọc và đồng ý với{" "}
+              <Link
+                href="/terms"
+                target="_blank"
+                className="font-medium text-primary hover:underline"
+              >
+                Điều kiện giao dịch chung
+              </Link>{" "}
+              và{" "}
+              <Link
+                href="/privacy"
+                target="_blank"
+                className="font-medium text-primary hover:underline"
+              >
+                Chính sách bảo vệ dữ liệu cá nhân
+              </Link>
+              .
+            </span>
+          </label>
+
           <Button
             type="submit"
             disabled={isSubmitting}
@@ -455,6 +491,35 @@ export function AuthFormPanel({
               }
             />
           </div>
+
+          <label className="flex items-start gap-2.5 pt-1 text-xs text-muted-foreground leading-relaxed cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={regConsent}
+              onChange={(e) => setRegConsent(e.target.checked)}
+              disabled={isSubmitting}
+              className="mt-0.5 size-4 shrink-0 rounded border-border accent-primary cursor-pointer"
+            />
+            <span>
+              Tôi đã đọc và đồng ý với{" "}
+              <Link
+                href="/terms"
+                target="_blank"
+                className="font-medium text-primary hover:underline"
+              >
+                Điều kiện giao dịch chung
+              </Link>{" "}
+              và{" "}
+              <Link
+                href="/privacy"
+                target="_blank"
+                className="font-medium text-primary hover:underline"
+              >
+                Chính sách bảo vệ dữ liệu cá nhân
+              </Link>
+              .
+            </span>
+          </label>
 
           <Button
             type="submit"

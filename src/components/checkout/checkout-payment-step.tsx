@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import {
   ArrowLeft,
   Banknote,
@@ -61,14 +62,27 @@ export function CheckoutPaymentStep({
   onBackToStep1,
   onSubmit,
 }: CheckoutPaymentStepProps) {
+  const [acceptedTerms, setAcceptedTerms] = React.useState(false);
+  const [termsError, setTermsError] = React.useState(false);
+
   const fullAddress = buildFullDeliveryAddress(
     streetAddress,
     selectedWard,
     selectedDistrict || currentWardInfo?.district || ""
   );
 
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!acceptedTerms) {
+      setTermsError(true);
+      return;
+    }
+    setTermsError(false);
+    onSubmit(e);
+  };
+
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form onSubmit={handleFormSubmit} className="space-y-4">
       {/* Tóm tắt thông tin nhận hàng */}
       <section className="rounded-lg border border-border/80 bg-card p-3.5 sm:p-5 shadow-xs space-y-2.5">
         <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-border/60">
@@ -258,6 +272,61 @@ export function CheckoutPaymentStep({
           </div>
         )}
       </section>
+
+      {/* Đồng ý điều khoản giao dịch & bảo vệ dữ liệu cá nhân (Luật 2026) */}
+      <div
+        className={cn(
+          "rounded-md border p-3.5 text-xs leading-relaxed transition-colors",
+          termsError && !acceptedTerms
+            ? "border-destructive/60 bg-destructive/5 text-foreground"
+            : "border-border/75 bg-card text-muted-foreground"
+        )}
+      >
+        <label className="flex items-start gap-2.5 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={acceptedTerms}
+            onChange={(e) => {
+              setAcceptedTerms(e.target.checked);
+              if (e.target.checked) setTermsError(false);
+            }}
+            disabled={isSubmitting}
+            className="mt-0.5 size-4 shrink-0 rounded border-border accent-primary cursor-pointer"
+          />
+          <span>
+            Tôi xác nhận đã đọc và đồng ý với{" "}
+            <Link
+              href="/terms"
+              target="_blank"
+              className="font-semibold text-primary hover:underline"
+            >
+              Điều kiện giao dịch chung
+            </Link>
+            ,{" "}
+            <Link
+              href="/policies"
+              target="_blank"
+              className="font-semibold text-primary hover:underline"
+            >
+              Chính sách vận chuyển &amp; đổi trả
+            </Link>{" "}
+            và cho phép xử lý dữ liệu đặt hàng theo{" "}
+            <Link
+              href="/privacy"
+              target="_blank"
+              className="font-semibold text-primary hover:underline"
+            >
+              Chính sách bảo vệ dữ liệu cá nhân
+            </Link>
+            .
+          </span>
+        </label>
+        {termsError && !acceptedTerms && (
+          <p className="mt-1.5 pl-6.5 text-[11px] font-medium text-destructive">
+            Vui lòng tích chọn đồng ý trước khi xác nhận đặt hàng.
+          </p>
+        )}
+      </div>
 
       {/* Các nút điều hướng Bước 2 */}
       <div className="pt-1">

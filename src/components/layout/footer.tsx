@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -10,6 +10,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useMobilePagerStore } from "@/lib/mobile-tabs";
 import { useStoreConfig } from "@/hooks/use-store-config";
 import { getJapanesePatternDataUri } from "@/lib/japanese-patterns";
+import { FooterSocialLinks } from "./footer-social-links";
 
 const DEFAULT_FOOTER_CONFIG = {
   patternPreset: "seigaiha",
@@ -24,6 +25,16 @@ const DEFAULT_FOOTER_CONFIG = {
   closingNote: "(Nhận đơn giao hàng đến 21:30)",
   addressNote: "Giao hàng tận nơi tại các chi nhánh khu vực TP. Hồ Chí Minh",
   copyrightText: "© 2026 HANBI SUSHI Platform. All rights reserved.",
+  facebookUrl: "",
+  zaloUrl: "",
+  tiktokUrl: "",
+  instagramUrl: "",
+  youtubeUrl: "",
+  businessName: "",
+  taxCode: "",
+  businessAddress: "",
+  foodSafetyCert: "",
+  legalEmail: "",
 };
 
 export function Footer({ forceVisibleInPager = false }: { forceVisibleInPager?: boolean } = {}) {
@@ -94,6 +105,16 @@ export function Footer({ forceVisibleInPager = false }: { forceVisibleInPager?: 
       copyrightText:
         remoteFooter.copyrightText?.trim() ||
         DEFAULT_FOOTER_CONFIG.copyrightText,
+      facebookUrl: remoteFooter.facebookUrl?.trim() || "",
+      zaloUrl: remoteFooter.zaloUrl?.trim() || "",
+      tiktokUrl: remoteFooter.tiktokUrl?.trim() || "",
+      instagramUrl: remoteFooter.instagramUrl?.trim() || "",
+      youtubeUrl: remoteFooter.youtubeUrl?.trim() || "",
+      businessName: remoteFooter.businessName?.trim() || "",
+      taxCode: remoteFooter.taxCode?.trim() || "",
+      businessAddress: remoteFooter.businessAddress?.trim() || "",
+      foodSafetyCert: remoteFooter.foodSafetyCert?.trim() || "",
+      legalEmail: remoteFooter.legalEmail?.trim() || "",
     };
   }, [isMounted, remoteFooter]);
 
@@ -194,6 +215,7 @@ export function Footer({ forceVisibleInPager = false }: { forceVisibleInPager?: 
             <p className="jp-label text-xs text-amber-300/75 pt-1">
               厳選江戸前寿司 · 心を込めて
             </p>
+            <FooterSocialLinks footer={activeFooter} />
           </div>
 
           <div className="space-y-3.5 md:col-span-2">
@@ -229,6 +251,30 @@ export function Footer({ forceVisibleInPager = false }: { forceVisibleInPager?: 
                   className="inline-flex items-center gap-1 hover:text-amber-200 transition-colors"
                 >
                   Giỏ hàng đặt món
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/terms"
+                  className="inline-flex items-center gap-1 hover:text-amber-200 transition-colors"
+                >
+                  Điều kiện giao dịch
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/policies"
+                  className="inline-flex items-center gap-1 hover:text-amber-200 transition-colors"
+                >
+                  Vận chuyển &amp; Đổi trả
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/privacy"
+                  className="inline-flex items-center gap-1 hover:text-amber-200 transition-colors"
+                >
+                  Bảo vệ dữ liệu cá nhân
                 </Link>
               </li>
               {/* Tạm ẩn liên kết Tra cứu đơn hàng:
@@ -307,7 +353,39 @@ export function Footer({ forceVisibleInPager = false }: { forceVisibleInPager?: 
           </div>
         </div>
 
-        <div className="mt-10 border-t border-white/12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-400">
+        {(activeFooter.businessName ||
+          activeFooter.taxCode ||
+          activeFooter.businessAddress ||
+          activeFooter.foodSafetyCert ||
+          activeFooter.legalEmail) && (
+          <div className="mt-8 rounded-md border border-white/10 bg-white/[0.03] px-4 py-3 text-xs text-stone-300/90 leading-relaxed space-y-1">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              {activeFooter.businessName && (
+                <span className="font-semibold text-stone-100">
+                  {activeFooter.businessName}
+                </span>
+              )}
+              {activeFooter.taxCode && (
+                <span>MST / ĐKKD: {activeFooter.taxCode}</span>
+              )}
+              {activeFooter.foodSafetyCert && (
+                <span>GCN ATTP: {activeFooter.foodSafetyCert}</span>
+              )}
+            </div>
+            {(activeFooter.businessAddress || activeFooter.legalEmail) && (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-stone-400">
+                {activeFooter.businessAddress && (
+                  <span>Trụ sở: {activeFooter.businessAddress}</span>
+                )}
+                {activeFooter.legalEmail && (
+                  <span>Email: {activeFooter.legalEmail}</span>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="mt-6 border-t border-white/12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-400">
           <p suppressHydrationWarning>{activeFooter.copyrightText}</p>
           <p className="text-stone-400/90">
             Chế biến tươi mỗi ngày · Đóng hộp giữ lạnh chuyên dụng

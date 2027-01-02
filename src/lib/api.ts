@@ -267,6 +267,15 @@ export async function changeCustomerPassword(
   });
 }
 
+export async function deleteCustomerAccount(
+  password: string
+): Promise<{ message: string }> {
+  return fetchAuthApi<{ message: string }>("/api/auth/account", {
+    method: "DELETE",
+    body: JSON.stringify({ password }),
+  });
+}
+
 export async function fetchCustomerAddresses(): Promise<CustomerAddress[]> {
   const data = await fetchAuthApi<
     RawCustomerAddress[] | { addresses?: RawCustomerAddress[]; items?: RawCustomerAddress[] }
